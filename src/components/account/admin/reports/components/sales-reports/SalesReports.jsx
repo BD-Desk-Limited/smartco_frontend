@@ -19,6 +19,9 @@ const SalesReports = ({ pageDescription }) => {
     ...presetRange('today'),
     branchIds: [],
     compare: null, // { from, to } once a comparison is chosen in the Compare window
+    // Filters panel (tabs with `filterPanel`): sales left out, and how days without sales count
+    exclude: null, // { aboveAmount: number | null, scheduledOrders: boolean }
+    emptyDays: 'count', // 'count' | 'closed' (left out of daily averages, gaps in charts)
   }));
   const [branches, setBranches] = useState([]);
   const [loaded, setLoaded] = useState(null); // { insight, export } from the active tab
@@ -90,6 +93,7 @@ const SalesReports = ({ pageDescription }) => {
               setFilters={setFilters}
               branches={branches}
               canExport={Boolean(loaded?.export)}
+              filterPanel={Boolean(activeNav.filterPanel)}
               onExport={openExport}
             />
 

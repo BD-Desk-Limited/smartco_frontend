@@ -31,13 +31,15 @@ const METRICS = [
   other. Gives the page its branch list, insight and export through onLoaded.
 */
 const DailySales = ({ filters, setFilters, onLoaded }) => {
-  const { from, to, branchIds, compare } = filters;
+  const { from, to, branchIds, compare, exclude = null } = filters;
+  // days without sales: 'count' (a ₦0 day) or 'closed' (left out of daily averages, chart gaps)
+  const closedDays = filters.emptyDays === 'closed';
   const span = daysBetween(from, to);
   const compareSpan = compare ? daysBetween(compare.from, compare.to) : 0;
   const tooLong = span > MAX_DAYS;
   const compareTooLong = compareSpan > MAX_DAYS;
 
-  const requestKey = JSON.stringify({ from, to, branchIds, compare });
+  const requestKey = JSON.stringify({ from, to, branchIds, compare, exclude });
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState(null);
   const [result, setResult] = useState({ key: null, error: null });
@@ -78,6 +80,43 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
     ? rangeLabel(shownCompare.from, shownCompare.to)
     : null;
 
+  // the daily average over every day, or only the days with sales
+  const totals = useMemo(() => {
+    if (!data) return {};
+    const adjust = (tot) =>
+      tot && {
+        ...tot,
+        perDay: closedDays
+          ? tot.daysWithSales
+            ? Math.round((tot.sales / tot.daysWithSales) * 100) / 100
+            : 0
+          : tot.perDay,
+        dayBase: closedDays ? tot.daysWithSales : tot.days,
+      };
+    const t = adjust(data.totals);
+    const ct = data.compareDays ? adjust(data.compareTotals) : null;
+    const change = data.change && {
+      ...data.change,
+      perDay: ct?.perDay
+        ? Math.round(((t.perDay - ct.perDay) / Math.abs(ct.perDay)) * 1000) / 10
+        : null,
+    };
+    return { t, ct, change };
+  }, [data, closedDays]);
+
+  // what the filters left out, in words ("12 sales above ₦50,000 (₦2.1M)")
+  const exclusion = data?.exclude;
+  const excludedText = useCallback((summary) => {
+    if (!exclusion || !summary) return null;
+    const why = [
+      exclusion.aboveAmount && `above ${money(exclusion.aboveAmount)}`,
+      exclusion.scheduledOrders && 'scheduled orders',
+    ]
+      .filter(Boolean)
+      .join(' or ');
+    return `${formatCount(summary.count)} sale${summary.count === 1 ? '' : 's'} left out (${why}): ${money(summary.amount)}`;
+  }, [exclusion, money]);
+
   // day 1 with day 1: one row per position in the longer period
   const rows = useMemo(() => {
     if (!data) return [];
@@ -90,21 +129,30 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
     }));
   }, [data, shownCompare]);
 
+  // a day's point: none for a missing day; no average without sales; none on closed days
+  const pointOf = (day) => {
+    if (!day) return null;
+    if (!day.transactions && (metricKey === 'average' || closedDays))
+      return null;
+    return day[metricKey];
+  };
   const chartRows = useMemo(
     () =>
       rows.map((r) => ({
         date: r.date || r.compare?.date,
-        value: r.date ? r[metricKey] : null,
+        value: pointOf(r.date ? r : null),
         compareDate: r.compare?.date || null,
-        compareValue: r.compare ? r.compare[metricKey] : null,
+        compareValue: pointOf(r.compare),
       })),
-    [rows, metricKey]
+    // pointOf depends only on metricKey and closedDays
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rows, metricKey, closedDays]
   );
 
   // insight and export for the page
   useEffect(() => {
     if (!data || tooLong || compareTooLong) return;
-    const t = data.totals;
+    const { t } = totals;
     const branchNames = branchIds.length
       ? data.filters.branches
           .filter((b) => branchIds.includes(b._id))
@@ -113,11 +161,14 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
     const quiet = t.days - t.daysWithSales;
     let insight =
       `${periodName}: ${money(t.sales)} from ${formatCount(t.transactions)} sale(s), ` +
-      `${money(t.perDay)} a day on average.` +
+      `${money(t.perDay)} a day on average${closedDays ? ' (days with sales only)' : ''}.` +
       (t.best?.sales > 0
         ? ` Best day: ${dayLabel(t.best.date, { weekday: true })} (${money(t.best.sales)}).`
         : '') +
-      (quiet > 0 ? ` No sales on ${quiet} day${quiet === 1 ? '' : 's'}.` : '');
+      (quiet > 0
+        ? ` No sales on ${quiet} day${quiet === 1 ? '' : 's'}${closedDays ? ', treated as closed' : ''}.`
+        : '') +
+      (excludedText(data.excluded) ? ` ${excludedText(data.excluded)}.` : '');
     if (shownCompare && data.change) {
       const c = formatChange(data.change.sales);
       insight += c
@@ -137,6 +188,19 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
             ? { 'Compared with': `${compareName} (day 1 with day 1)` }
             : {}),
           Branches: branchNames,
+          ...(data.exclude
+            ? {
+                'Left out': [
+                  data.exclude.aboveAmount &&
+                    `sales above ${money(data.exclude.aboveAmount)}`,
+                  data.exclude.scheduledOrders && 'scheduled orders',
+                ].filter(Boolean),
+                'Sales left out': excludedText(data.excluded),
+              }
+            : {}),
+          'Days with no sales': closedDays
+            ? 'treated as closed (not in the daily average)'
+            : 'counted as ₦0 days',
           Generated: new Date().toLocaleString(),
         },
         data: rows.map((r) => ({
@@ -175,6 +239,9 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
     });
   }, [
     data,
+    excludedText,
+    totals,
+    closedDays,
     rows,
     shownCompare,
     compareName,
@@ -258,9 +325,9 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
   }
   if (!data) return <Spinner />;
 
-  const t = data.totals;
-  const ct = shownCompare ? data.compareTotals : null;
-  const change = shownCompare ? data.change : null;
+  const { t } = totals;
+  const ct = shownCompare ? totals.ct : null;
+  const change = shownCompare ? totals.change : null;
   const cards = [
     {
       title: 'Total Sales',
@@ -283,7 +350,9 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
     {
       title: 'Average per Day',
       value: money(t.perDay),
-      subText: `over ${t.days} days`,
+      subText: closedDays
+        ? `over ${t.dayBase} day${t.dayBase === 1 ? '' : 's'} with sales`
+        : `over ${t.days} days`,
       change: change?.perDay,
       color: 'bg-brand-green',
     },
@@ -310,6 +379,35 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
       className={`flex flex-col gap-4 bg-white transition-opacity ${loading ? 'opacity-60' : ''}`}
     >
       {error && <ErrorInterface error={error} />}
+
+      {/* what the Filters panel changed */}
+      {(data.exclude || closedDays) && (
+        <div className="mx-3 sm:mx-5 mt-3 rounded-lg bg-green-shadow7 px-3 py-2 text-xs text-text-black flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-semibold">Filters on:</span>
+          {excludedText(data.excluded) && (
+            <span>{excludedText(data.excluded)}</span>
+          )}
+          {shownCompare && excludedText(data.compareExcluded) && (
+            <span>
+              {compareName}: {excludedText(data.compareExcluded)}
+            </span>
+          )}
+          {closedDays && <span>Days with no sales treated as closed</span>}
+          <button
+            type="button"
+            onClick={() =>
+              setFilters((prev) => ({
+                ...prev,
+                exclude: null,
+                emptyDays: 'count',
+              }))
+            }
+            className="text-brand-blue hover:underline"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
 
       <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 p-3 sm:p-4 justify-items-center">
         {cards.map((card) => (

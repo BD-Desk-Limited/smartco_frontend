@@ -26,12 +26,14 @@ const post = async (path, body) => {
   }
 };
 
-// filters: { from, to, branchIds: [] (empty = all), compare: null | { from, to } }, dates 'YYYY-MM-DD'
-const toBody = ({ from, to, branchIds = [], compare }) => ({
+// filters: { from, to, branchIds: [] (empty = all), compare: null | { from, to },
+//            exclude: null | { aboveAmount, scheduledOrders } }, dates 'YYYY-MM-DD'
+const toBody = ({ from, to, branchIds = [], compare, exclude }) => ({
   from,
   to,
   ...(branchIds.length ? { branchIds } : {}),
   ...(compare ? { compare: { from: compare.from, to: compare.to } } : {}),
+  ...(exclude ? { exclude } : {}),
 });
 
 // -> { totals: { totalSales, transactionCount, averagePerTransaction, branchesWithSales, branchCount },

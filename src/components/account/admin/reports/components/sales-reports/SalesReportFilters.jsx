@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { FaDownload, FaExchangeAlt, FaTimes } from 'react-icons/fa';
+import { FaDownload, FaExchangeAlt, FaFilter, FaTimes } from 'react-icons/fa';
 import { rangeLabel } from '../../reportFormat';
 import DateRangeButton, { pillClass } from '../DateRangeButton';
 import BranchMultiSelect from '../BranchMultiSelect';
 import CompareModal from '../CompareModal';
+import ReportFilterPanel, { activeFilterCount } from '../ReportFilterPanel';
 
 // Period, branches, compare and export controls above every sales report tab.
 const SalesReportFilters = ({
@@ -12,8 +13,11 @@ const SalesReportFilters = ({
   branches = [],
   onExport,
   canExport,
+  filterPanel = false, // the active tab supports the Filters panel
 }) => {
   const [comparing, setComparing] = useState(false);
+  const [filtering, setFiltering] = useState(false);
+  const filterCount = activeFilterCount(filters);
   const period = { from: filters.from, to: filters.to };
 
   return (
@@ -63,6 +67,22 @@ const SalesReportFilters = ({
         </button>
       )}
 
+      {filterPanel && (
+        <button
+          type="button"
+          onClick={() => setFiltering(true)}
+          className={`${pillClass} ${filterCount ? 'bg-green-shadow9 border-brand-green' : ''}`}
+        >
+          <FaFilter />
+          Filters
+          {filterCount > 0 && (
+            <span className="rounded-full bg-brand-green text-white text-xs px-1.5 leading-5">
+              {filterCount}
+            </span>
+          )}
+        </button>
+      )}
+
       <button
         type="button"
         onClick={onExport}
@@ -72,6 +92,17 @@ const SalesReportFilters = ({
         <FaDownload />
         Export
       </button>
+
+      {filtering && (
+        <ReportFilterPanel
+          filters={filters}
+          onClose={() => setFiltering(false)}
+          onApply={(next) => {
+            setFilters((prev) => ({ ...prev, ...next }));
+            setFiltering(false);
+          }}
+        />
+      )}
 
       {comparing && (
         <CompareModal

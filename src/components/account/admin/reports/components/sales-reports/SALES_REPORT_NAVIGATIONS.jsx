@@ -21,6 +21,7 @@ export const SALES_REPORT_NAVS = [
     name: 'daily-sales',
     label: 'Daily Sales',
     ready: true,
+    filterPanel: true, // shows the Filters button (sales left out, days without sales)
     component: DailySales,
   },
   { name: 'sales-by-product', label: 'Sales by Product', ready: false },
