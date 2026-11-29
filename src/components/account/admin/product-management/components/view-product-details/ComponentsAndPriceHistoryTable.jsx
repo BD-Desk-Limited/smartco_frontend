@@ -78,7 +78,8 @@ const ComponentsAndPriceHistoryTable = ({
                           <div key={idx} className="w-full mb-3 my-1 text-sm">
                             <p>
                               Item:{' '}
-                              {materialObj?.material?.name || 'Unnamed Material'}
+                              {materialObj?.material?.name ||
+                                'Unnamed Material'}
                             </p>
                             <p className="text-text-gray mb-1">
                               Qty: {materialObj?.quantity || 0}
@@ -109,7 +110,8 @@ const ComponentsAndPriceHistoryTable = ({
                                   header: 'Effective date',
                                   mobile: 'subtitle',
                                   cell: (h) =>
-                                    ISOStringToLocalTime(h?.effectiveDate) || ' - ',
+                                    ISOStringToLocalTime(h?.effectiveDate) ||
+                                    ' - ',
                                 },
                                 {
                                   key: 'setBy',

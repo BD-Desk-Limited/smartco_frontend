@@ -1,365 +1,346 @@
-import { ISOStringToLocalTime } from '@/utilities/formatTime';
 import React from 'react';
+import { FaHistory, FaTimes } from 'react-icons/fa';
+import Modal from '@/components/account/admin/ui/Modal';
+import { ISOStringToLocalTime } from '@/utilities/formatTime';
+import {
+  chargedPrice,
+  componentLines,
+  moneyFormatter,
+} from '../product-editor/productChecks';
+import { toEditorShape } from './productView';
 import ProductPriceHistory from './ProductPriceHistory';
-import Spinner from '@/components/account/common/Spinner';
-import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 
-const ProductComponentsPriceAndTaxDetails = ({ productData, loading }) => {
-  const [activeTab, setActiveTab] = React.useState('components-and-price');
-  const [currencySymbol, setCurrencySymbol] = React.useState('');
-  const [selectedBand, setSelectedBand] = React.useState(null);
+/*
+  Two sections of the product details page:
+    Price & tax  each price band: its price, then what the customer pays in each tax band, worked
+                 out like the till (price + the product's own tax + the tax band's VAT; an exempt
+                 product pays the price only). A band opens its price history.
+    Components   what the product is made of, the choices and their extra charge per band.
+*/
+const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
+  const [historyBand, setHistoryBand] = React.useState(null);
   const [taxAndPriceHistory, setTaxAndPriceHistory] = React.useState({
     priceHistory: [],
     components: [],
   });
 
-  const tabs = [
-    { label: 'Components and Prices', value: 'components-and-price' },
-    { label: 'Tax Details', value: 'tax-details' },
-  ];
+  const { product, bands, taxBands, materials } = React.useMemo(
+    () => toEditorShape(productData),
+    [productData]
+  );
+  const currency = productData?.company_id?.currency;
+  const money = React.useMemo(() => moneyFormatter({ currency }), [currency]);
+  const lines = componentLines(product, materials, money, bands[0]);
 
-  // Update currency symbol when productData changes
-  React.useEffect(() => {
-    const symbol = productData?.company_id?.currency?.symbol || '';
-    setCurrencySymbol(symbol);
-  }, [productData]);
-
-  const getBaseTax = (rate, basePrice) => {
-    // calculate base tax based on tax band rate and base price
-    return `${currencySymbol}${((rate / 100) * basePrice).toFixed(2)}`;
-  };
-
-  const getAdditionalTax = (tax, basePrice) => {
-    // calculate additional tax based on additional tax rate and base price
-    const amountFromTax = (tax?.taxPercentage / 100) * basePrice;
-    const additionalAmount = tax?.additionalTaxAmount || 0;
-    return (
-      <span>
-        {amountFromTax > 0 && (
-          <>
-            {currencySymbol}
-            {amountFromTax?.toFixed(2)}
-            <em className="text-error text-sm">({tax?.taxPercentage}%) </em> +
-          </>
-        )}{' '}
-        {currencySymbol}
-        {additionalAmount?.toFixed(2)}
-      </span>
-    );
-  };
-
-  const getTotalTax = (tax, basePrice) => {
-    const amountFromTax = (tax.taxDetails?.taxPercentage / 100) * basePrice;
-    const additionalAmount = tax?.taxDetails?.additionalTaxAmount || 0;
-    const baseTax = (tax?.taxBand?.rates?.rate / 100) * basePrice;
-    const totalTax = amountFromTax + additionalAmount + baseTax;
-    return totalTax.toFixed(2) || 0;
-  };
-
-  const getNetPrice = (basePrice, totalTax) => {
-    const netPrice = basePrice - totalTax;
-    return `${currencySymbol}${netPrice.toFixed(2)}`;
+  const taxOf = (taxBandId) =>
+    product.productTax.find((t) => t.taxBand === taxBandId);
+  // "Lagos: VAT 7.5% + this product's 5% + ₦50" / "Export: exempt"
+  const taxNote = (tb) => {
+    const t = taxOf(tb._id);
+    if (t?.isTaxExcluded) return 'this product is exempt';
+    const parts = [`VAT ${tb.rate}%`];
+    if (t?.taxPercentage > 0) parts.push(`product tax ${t.taxPercentage}%`);
+    if (t?.additionalTaxAmount > 0)
+      parts.push(`${money(t.additionalTaxAmount)} fixed`);
+    return parts.join(' + ');
   };
 
   return (
     <>
-      {!loading ? (
-        <div className="text-sm">
-          {/* Navigation Tabs */}
-          <div className="flex flex-row gap-4 mb-4 border-b overflow-x-auto no-scrollbar">
-            {tabs.map((tab) => (
-              <button
-                key={tab.value}
-                className={`py-2 text-sm font-semibold whitespace-nowrap shrink-0 ${activeTab === tab.value ? 'text-brand-green border-b-2 border-brand-green' : 'bg-transparent text-text-gray'} hover:border-b-2 transition`}
-                onClick={() => setActiveTab(tab.value)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Tab Content */}
-          <div>
-            {activeTab === 'components-and-price' && (
-              <>
-                {!selectedBand ? (
-                  <div>
-                    <h2 className="text-sm text-brand-green mb-4">
-                      Components and Price Details by price bands
-                    </h2>
-                    <div>
-                      {/* Base prices of product by bands */}
-                      <div>
-                        <p className="font-semibold">
-                          Base prices of product by bands:
-                        </p>
-                        {productData?.pricing?.length > 0 ? (
-                          <div className="w-full text-text-gray">
-                            <ResponsiveTable
-                              className="mb-3 my-1"
-                              align="left"
-                              dense
-                              maxHeightClass=""
-                              rows={productData.pricing}
-                              getRowKey={(_, i) => i}
-                              onRowClick={(band) => setSelectedBand(band)}
-                              columns={[
-                                {
-                                  key: 'band',
-                                  header: 'Price Band',
-                                  mobile: 'title',
-                                  cell: (band) => band?.band || 'Unnamed Band',
-                                },
-                                {
-                                  key: 'price',
-                                  header: 'Base Price',
-                                  mobile: 'badge',
-                                  cell: (band) =>
-                                    band?.price
-                                      ? `${currencySymbol}${band.price.toFixed(2)}`
-                                      : 'N/A',
-                                },
-                                {
-                                  key: 'date',
-                                  header: 'Effective Date',
-                                  cell: (band) =>
-                                    ISOStringToLocalTime(band.effectiveDate),
-                                },
-                                {
-                                  key: 'setBy',
-                                  header: 'Set By',
-                                  cell: (band) =>
-                                    band.setBy?.fullName || 'unknown',
-                                },
-                              ]}
-                            />
-                            <p className="text-xs text-text-gray">
-                              Tap a band to see its price history.
-                            </p>
-                          </div>
-                        ) : (
-                          <p className="text-text-gray">
-                            No price bands available for this product.
-                          </p>
-                        )}
-                      </div>
-
-                      {productData?.components?.length > 0 ? (
-                        <div className="">
-                          <h2 className="flex flex-row justify-between items-center mb-1">
-                            <span className="font-semibold">
-                              Components and Price Details for options
-                            </span>
-                            <span className="text-text-gray">
-                              {productData.components.length} Components
-                            </span>
-                          </h2>
-                          {productData.components.map((component, index) => (
-                            <div key={index} className="mb-3 p-3 rounded-lg">
-                              <div className="border w-full p-1">
-                                <div className="flex flex-row flex-wrap gap-3 justify-between items-center w-full">
-                                  <h3 className="font-semibold">
-                                    {component?.categoryName ||
-                                      'Unnamed Category'}
-                                    {' - '}
-                                    {component.isOptional && (
-                                      <span className=" text-yellow-400">
-                                        (optional)
-                                      </span>
-                                    )}
-                                  </h3>
-                                  <span className="text-text-gray">
-                                    Alternatives:{' '}
-                                    {component?.materialChoices?.length || 0}
-                                  </span>
-                                </div>
-                                <ul className="mt-2 p-3 flex flex-row flex-wrap gap-1">
-                                  {component?.materialChoices &&
-                                  component?.materialChoices.length > 0 ? (
-                                    component.materialChoices.map(
-                                      (material, idx) => (
-                                        <li
-                                          key={idx}
-                                          className="flex flex-row items-center"
-                                        >
-                                          <span className="border p-2 rounded-lg flex flex-col gap-1">
-                                            <span>
-                                              {material?.material?.name ||
-                                                'Unnamed Material'}
-                                            </span>
-                                            <span className="text-text-gray">
-                                              Qty: {material?.quantity || 0}
-                                            </span>
-                                            <span>
-                                              <span className="text-xs font-semibold text-text-gray">
-                                                Additional price for
-                                                alternatives
-                                              </span>
-                                              <span>
-                                                {material.additionalPrice
-                                                  ?.length > 0 &&
-                                                  material.additionalPrice.map(
-                                                    (priceBand, pIdx) => (
-                                                      <span
-                                                        key={pIdx}
-                                                        className="flex flex-row gap-1 text-sm text-text-gray justify-between"
-                                                      >
-                                                        <span>
-                                                          {priceBand?.band ||
-                                                            'Unnamed Band'}
-                                                        </span>
-                                                        <span>
-                                                          {priceBand?.price
-                                                            ? `+${currencySymbol}${priceBand.price.toFixed(2)}`
-                                                            : `+${currencySymbol}0.00`}
-                                                        </span>
-                                                      </span>
-                                                    )
-                                                  )}
-                                              </span>
-                                            </span>
-                                          </span>
-                                          {component.materialChoices.length -
-                                            1 !==
-                                            idx && (
-                                            <span className="mx-1"> or </span>
-                                          )}
-                                        </li>
-                                      )
-                                    )
-                                  ) : (
-                                    <li>No materials available</li>
-                                  )}
-                                </ul>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-text-gray">
-                          No components available for this product.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <ProductPriceHistory
-                    band={selectedBand}
-                    setSelectedBand={setSelectedBand}
-                    taxAndPriceHistory={taxAndPriceHistory}
-                    setTaxAndPriceHistory={setTaxAndPriceHistory}
-                    currencySymbol={currencySymbol}
-                    productData={productData}
-                    activeTab={activeTab}
-                  />
-                )}
-              </>
-            )}
-            {activeTab === 'tax-details' && (
-              <div>
-                <h2 className="text-sm text-brand-green mb-4">
-                  Product Tax Details by price band
-                </h2>
-                <div className="w-full text-text-gray">
-                  {productData?.productTax?.length > 0 ? (
-                    <>
-                      {productData?.productTax?.map((tax) => (
-                        <div
-                          key={tax?.taxBand?._id}
-                          className="mb-2 p-2 border-b"
-                        >
-                          <div className="flex flex-row flex-wrap gap-2 items-center justify-between mb-2">
-                            <h3 className="font-semibold">
-                              {`${tax?.taxBand?.name} branch(es)` ||
-                                'Unnamed Tax Band'}
-                            </h3>
-                            {tax?.isTaxExcluded && (
-                              <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-1 rounded">
-                                Tax Excluded
-                              </span>
-                            )}
-                          </div>
-
-                          {tax?.isTaxExcluded ? (
-                            <p className="text-sm italic text-text-gray p-2 bg-gray-100 rounded">
-                              This product is exempt from all taxes in this tax
-                              band.
-                            </p>
-                          ) : productData?.pricing?.length > 0 ? (
-                            <ResponsiveTable
-                              className="mb-3 my-1"
-                              align="left"
-                              dense
-                              maxHeightClass=""
-                              rows={productData?.pricing || []}
-                              getRowKey={(_, i) => i}
-                              onRowClick={(band) => setSelectedBand(band)}
-                              columns={[
-                                {
-                                  key: 'band',
-                                  header: 'Price Band',
-                                  mobile: 'title',
-                                  cell: (band) => band?.band || 'Unnamed Band',
-                                },
-                                {
-                                  key: 'baseTax',
-                                  header: `Base tax (${tax?.taxBand?.rates?.rate}%)`,
-                                  cell: (band) =>
-                                    `${getBaseTax(tax.taxBand?.rates?.rate || 0, band?.price || 0)} `,
-                                },
-                                {
-                                  key: 'additionalTax',
-                                  header: 'Product Additional tax',
-                                  mobileLabel: 'Additional tax',
-                                  cell: (band) =>
-                                    getAdditionalTax(
-                                      tax.taxDetails,
-                                      band?.price
-                                    ) || 0,
-                                },
-                                {
-                                  key: 'totalTax',
-                                  header: 'Total tax',
-                                  cell: (band) =>
-                                    `${currencySymbol}${getTotalTax(tax, band?.price) || 0}`,
-                                },
-                                {
-                                  key: 'net',
-                                  header: 'Net Price',
-                                  cell: (band) =>
-                                    `${getNetPrice(band?.price, getTotalTax(tax, band?.price)) || 0}`,
-                                },
-                                {
-                                  key: 'gross',
-                                  header: 'Gross Price',
-                                  mobile: 'badge',
-                                  cell: (band) =>
-                                    `${currencySymbol}${band?.price.toFixed(2)}` ||
-                                    'N/A',
-                                },
-                              ]}
-                            />
-                          ) : (
-                            <p> No pricing bands available in this tax band.</p>
-                          )}
-                        </div>
-                      ))}
-                    </>
-                  ) : (
-                    <p className="text-text-gray">
-                      No tax details available for this product.
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+      {/* ---------- price & tax */}
+      <section
+        id="price"
+        className="scroll-mt-28 rounded-xl border border-gray-border bg-white p-4 flex flex-col gap-3"
+      >
+        <div>
+          <h2 className="font-semibold text-text-black">Price &amp; tax</h2>
+          <p className="text-sm text-text-gray leading-snug">
+            What customers pay at the till, before discounts. Each branch
+            charges the tax of its tax band.
+          </p>
         </div>
-      ) : (
-        <Spinner />
+
+        {product.pricing.length === 0 ? (
+          <p className="text-sm text-text-gray">
+            No prices set for this product.
+          </p>
+        ) : (
+          <>
+            {/* table from md up */}
+            <div className="hidden md:block rounded-lg border border-gray-border overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-shadow10 text-xs text-text-gray">
+                  <tr>
+                    <th className="text-left font-medium px-3 py-2">
+                      Price band
+                    </th>
+                    <th className="text-right font-medium px-3 py-2">Price</th>
+                    {taxBands.map((tb) => (
+                      <th
+                        key={tb._id}
+                        className="text-right font-medium px-3 py-2 whitespace-nowrap"
+                      >
+                        Customer pays · {tb.name}
+                      </th>
+                    ))}
+                    <th className="px-3 py-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {product.pricing.map((p) => (
+                    <tr
+                      key={p.band}
+                      className="border-t border-gray-border align-top"
+                    >
+                      <td className="px-3 py-2">
+                        <span className="font-medium">{p.band}</span>
+                        {p.effectiveDate && (
+                          <span className="block text-xs text-text-gray">
+                            since {ISOStringToLocalTime(p.effectiveDate)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                        {money(p.price)}
+                      </td>
+                      {taxBands.map((tb) => {
+                        const c = chargedPrice(p.price, taxOf(tb._id), tb);
+                        return (
+                          <td
+                            key={tb._id}
+                            className="px-3 py-2 text-right whitespace-nowrap"
+                          >
+                            <span className="font-semibold">
+                              {money(c.total)}
+                            </span>
+                            <span className="block text-xs text-text-gray">
+                              {c.exempt
+                                ? 'exempt'
+                                : [
+                                    c.productTax > 0 &&
+                                      `+${money(c.productTax)} product tax`,
+                                    `+${money(c.vat)} VAT`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' ')}
+                            </span>
+                          </td>
+                        );
+                      })}
+                      <td className="px-3 py-2 text-right">
+                        <HistoryButton
+                          onClick={() =>
+                            setHistoryBand(
+                              productData.pricing.find((x) => x.band === p.band)
+                            )
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* cards on phones */}
+            <ul className="md:hidden flex flex-col gap-2">
+              {product.pricing.map((p) => (
+                <li
+                  key={p.band}
+                  className="rounded-lg border border-gray-border p-3 flex flex-col gap-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-medium leading-tight">{p.band}</p>
+                      <p className="text-xs text-text-gray">
+                        Price {money(p.price)}
+                      </p>
+                    </div>
+                    <HistoryButton
+                      onClick={() =>
+                        setHistoryBand(
+                          productData.pricing.find((x) => x.band === p.band)
+                        )
+                      }
+                    />
+                  </div>
+                  {taxBands.map((tb) => {
+                    const c = chargedPrice(p.price, taxOf(tb._id), tb);
+                    return (
+                      <div
+                        key={tb._id}
+                        className="flex items-baseline justify-between gap-2 text-sm"
+                      >
+                        <span className="text-text-gray">
+                          Customer pays · {tb.name}
+                        </span>
+                        <span className="font-semibold whitespace-nowrap">
+                          {money(c.total)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </li>
+              ))}
+            </ul>
+
+            {taxBands.length > 0 && (
+              <ul className="flex flex-col gap-0.5 text-xs text-text-gray">
+                {taxBands.map((tb) => (
+                  <li key={tb._id}>
+                    <span className="font-medium text-text-black">
+                      {tb.name}:
+                    </span>{' '}
+                    {taxNote(tb)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* ---------- components */}
+      <section
+        id="components"
+        className="scroll-mt-28 rounded-xl border border-gray-border bg-white p-4 flex flex-col gap-3"
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="font-semibold text-text-black">Components</h2>
+          <span className="text-sm text-text-gray">
+            {lines.length} component{lines.length === 1 ? '' : 's'}
+          </span>
+        </div>
+        {lines.length === 0 ? (
+          <p className="text-sm text-text-gray">
+            No components for this product.
+          </p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-gray-border">
+            {product.components.map((comp, i) => {
+              const hasChoices = comp.materialChoices.length > 1;
+              return (
+                <li
+                  key={i}
+                  className="py-2 first:pt-0 last:pb-0 flex flex-col gap-1"
+                >
+                  <p className="text-sm">
+                    {lines[i].title && (
+                      <span className="font-medium">{lines[i].title}: </span>
+                    )}
+                    <span className={lines[i].title ? 'text-text-gray' : ''}>
+                      {lines[i].text}
+                    </span>
+                    {comp.isOptional && (
+                      <span className="ml-1 text-xs text-brand-blue">
+                        (optional)
+                      </span>
+                    )}
+                    {hasChoices && (
+                      <span className="ml-1 text-xs text-text-gray">
+                        (customer picks one)
+                      </span>
+                    )}
+                  </p>
+                  {/* extra charges only where the customer has a choice */}
+                  {hasChoices && bands.length > 0 && (
+                    <div className="overflow-x-auto">
+                      <table className="text-xs text-text-gray">
+                        <thead>
+                          <tr>
+                            <th className="text-left font-medium pr-4 py-0.5">
+                              Choice
+                            </th>
+                            {bands.map((b) => (
+                              <th
+                                key={b}
+                                className="text-right font-medium px-2 py-0.5 whitespace-nowrap"
+                              >
+                                {b}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {comp.materialChoices.map((mc, j) => (
+                            <tr key={j}>
+                              <td className="pr-4 py-0.5 text-text-black whitespace-nowrap">
+                                {materials.find((m) => m._id === mc.material)
+                                  ?.name || 'Material'}{' '}
+                                · {mc.quantity}
+                              </td>
+                              {bands.map((b) => {
+                                const extra =
+                                  mc.additionalPrice.find((ap) => ap.band === b)
+                                    ?.price || 0;
+                                return (
+                                  <td
+                                    key={b}
+                                    className="text-right px-2 py-0.5 whitespace-nowrap"
+                                  >
+                                    {extra > 0 ? `+${money(extra)}` : '-'}
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* price history of one band */}
+      {historyBand && (
+        <Modal
+          size="lg"
+          label="Price history"
+          onClose={() => setHistoryBand(null)}
+          panelClass="sm:w-[48rem] text-text-black"
+        >
+          <div className="sticky top-0 z-10 bg-white border-b border-gray-border px-4 py-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              Price history · {historyBand.band}
+            </h2>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setHistoryBand(null)}
+              className="p-2 -mr-2 text-text-gray"
+            >
+              <FaTimes />
+            </button>
+          </div>
+          <div className="p-3 sm:p-4">
+            <ProductPriceHistory
+              band={historyBand}
+              setSelectedBand={setHistoryBand}
+              taxAndPriceHistory={taxAndPriceHistory}
+              setTaxAndPriceHistory={setTaxAndPriceHistory}
+              currencySymbol={currency?.symbol || ''}
+              productData={productData}
+              activeTab="components-and-price"
+            />
+          </div>
+        </Modal>
       )}
     </>
   );
 };
+
+const HistoryButton = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex items-center gap-1 text-xs text-brand-blue hover:underline whitespace-nowrap"
+  >
+    <FaHistory /> History
+  </button>
+);
 
 export default ProductComponentsPriceAndTaxDetails;

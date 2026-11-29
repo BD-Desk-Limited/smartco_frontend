@@ -801,11 +801,11 @@ const DeclarationModal = ({
 
 const Shell = ({ title, onClose, children }) => (
   <div
-    className="fixed inset-0 z-[80] bg-black/40 flex items-stretch sm:items-center justify-center sm:p-4"
+    className="fixed inset-0 z-[80] bg-black/40 w-full flex items-stretch sm:items-center justify-center sm:p-4"
     role="dialog"
     aria-modal="true"
   >
-    <div className="bg-white text-gray-800 w-full sm:max-w-6xl h-full sm:h-[90vh] sm:rounded-xl shadow-2xl flex flex-col min-h-0">
+    <div className="bg-white text-gray-800 w-full sm:max-w-8xl h-full sm:h-[90vh] sm:rounded-xl shadow-2xl flex flex-col min-h-0">
       <div className="flex items-center justify-between gap-2 border-b px-3 sm:px-4 py-3">
         <h2 className="font-semibold min-w-0">{title}</h2>
         <button

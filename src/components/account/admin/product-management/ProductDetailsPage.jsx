@@ -82,9 +82,11 @@ const ProductDetailsPage = () => {
 
   return (
     <>
-      <div className="flex flex-row gap-0 bg-background-1 h-full overflow-hidden ">
+      {/* grows with its content: the admin layout's main area does the scrolling, so the page
+          scrolls under the sticky header instead of being cut off */}
+      <div className="flex flex-row gap-0 bg-background-1 min-h-full">
         {errorMessage ? (
-          <div className="w-full h-full flex flex-col justify-center items-center">
+          <div className="w-full min-h-[60vh] flex flex-col justify-center items-center gap-3">
             <p className="text-error font-semibold">{errorMessage}</p>{' '}
             <button
               onClick={() =>
@@ -96,7 +98,7 @@ const ProductDetailsPage = () => {
             </button>
           </div>
         ) : (
-          <div className="w-full h-full overflow-y-auto ">
+          <div className="w-full relative">
             <ViewProductDetails
               pageDescription={pageDescription}
               productData={productData}

@@ -1,5 +1,110 @@
 import React from 'react';
 import Image from 'next/image';
+import { FaPlus, FaSearch, FaTimes, FaTrash } from 'react-icons/fa';
+import Modal from '@/components/account/admin/ui/Modal';
+
+/*
+  Components of one product, in one scrolling list (full screen on phones, a panel from sm up):
+    1. search the materials and packaging, tap one to add it as a component;
+    2. each component card: a title (e.g. "Drink"), optional or not, its quantity, and any
+       alternatives the customer can pick instead, each with an extra price per price band.
+  Data shape (unchanged): product.components = [{ categoryName, isOptional,
+    materialChoices: [{ material, quantity, additionalPrice: [{ band, price }] }] }]
+*/
+
+const TYPES = [
+  { key: 'all', label: 'All' },
+  { key: 'raw-material', label: 'Materials' },
+  { key: 'packaging', label: 'Packaging' },
+];
+
+const matches = (mat, search) =>
+  !search || mat.name?.toLowerCase().includes(search.trim().toLowerCase());
+
+// A search box with tappable results. exclude: material ids not offered (already chosen).
+const MaterialPicker = ({
+  materials,
+  onPick,
+  exclude = [],
+  placeholder,
+  autoFocus = false,
+  withTypes = false,
+}) => {
+  const [search, setSearch] = React.useState('');
+  const [type, setType] = React.useState('all');
+  const results = materials
+    .filter((m) => !exclude.includes(m._id))
+    .filter((m) => type === 'all' || m.materialType === type)
+    .filter((m) => matches(m, search));
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2 h-11 rounded-lg border border-gray-border bg-white px-3 focus-within:border-brand-blue">
+        <FaSearch className="text-text-gray shrink-0" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          className="w-full bg-transparent outline-none text-text-black"
+        />
+        {search && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setSearch('')}
+            className="text-text-gray p-1"
+          >
+            <FaTimes />
+          </button>
+        )}
+      </div>
+      {withTypes && (
+        <div className="flex gap-1" role="group" aria-label="Material type">
+          {TYPES.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setType(t.key)}
+              aria-pressed={type === t.key}
+              className={`px-3 py-1.5 rounded-full text-sm border ${
+                type === t.key
+                  ? 'bg-brand-blue text-white border-brand-blue'
+                  : 'border-gray-border text-text-gray hover:bg-gray-shadow10'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+        {results.map((mat) => (
+          <li key={mat._id}>
+            <button
+              type="button"
+              onClick={() => onPick(mat)}
+              className="flex items-center gap-1 rounded-full border border-gray-border px-3 py-1.5 text-sm text-text-black hover:border-brand-blue hover:bg-blue-shadow10"
+            >
+              <FaPlus className="text-[10px] text-brand-blue" />
+              {mat.name}
+              {mat.materialType === 'packaging' && (
+                <span className="text-[10px] text-text-gray">packaging</span>
+              )}
+            </button>
+          </li>
+        ))}
+        {results.length === 0 && (
+          <li className="text-sm text-text-gray py-1">
+            {materials.length === 0
+              ? 'No materials yet. Create them in Material management first.'
+              : 'No match. Try another name.'}
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+};
 
 const SelectComponents = ({
   products,
@@ -8,549 +113,389 @@ const SelectComponents = ({
   materials,
   closeComponentsDropdown,
   bands,
-  showSelectComponents,
-  setShowSelectComponents,
 }) => {
-  const [materialSearch, setMaterialSearch] = React.useState('');
-  const [packagingSearch, setPackagingSearch] = React.useState('');
-  const [altSearch, setAltSearch] = React.useState({});
-  const [openAltSearch, setOpenAltSearch] = React.useState(false);
-  const [currentComponentIndex, setCurrentComponentIndex] = React.useState(0);
-  const alternativeMaterialRef = React.useRef(null);
+  const [addingAltTo, setAddingAltTo] = React.useState(null); // component index
+  const listEndRef = React.useRef(null);
 
-  const safeMaterials = Array.isArray(materials) ? materials : [];
-
-  const currentProduct = products[productIndex];
-  const rawMaterials = safeMaterials.filter(
-    (mat) => mat.materialType === 'raw-material'
+  const safeMaterials = React.useMemo(
+    () => (Array.isArray(materials) ? materials : []),
+    [materials]
   );
-  const packagings = safeMaterials.filter(
-    (mat) => mat.materialType === 'packaging'
+  const materialById = React.useMemo(
+    () => new Map(safeMaterials.map((m) => [m._id, m])),
+    [safeMaterials]
   );
+  const product = products[productIndex] || {};
+  const components = product.components || [];
+  const validBands = (bands || []).filter((b) => b !== null);
 
-  const filteredMaterials = materialSearch
-    ? rawMaterials.filter((mat) =>
-        mat.name.toLowerCase().includes(materialSearch.toLowerCase())
-      )
-    : rawMaterials;
+  const defaultPrices = () => validBands.map((band) => ({ band, price: 0 }));
 
-  const filteredPackagings = packagingSearch
-    ? packagings.filter((pack) =>
-        pack.name.toLowerCase().includes(packagingSearch.toLowerCase())
-      )
-    : packagings;
-
-  const filteredAllMaterials = altSearch[productIndex]
-    ? safeMaterials.filter((mat) =>
-        mat.name.toLowerCase().includes(altSearch[productIndex].toLowerCase())
-      )
-    : safeMaterials;
-
-  const createDefaultPrices = () =>
-    bands &&
-    bands
-      .filter((band) => band !== null)
-      .map((band) => ({
-        band: band,
-        price: 0,
-      }));
-
-  const handleAddComponent = (material, categoryName = '') => {
-    const components = currentProduct?.components || [];
-    const existingIndex = components.findIndex(
-      (comp) => comp.materialChoices?.[0]?.material === material._id
-    );
-
-    if (existingIndex !== -1) {
-      setCurrentComponentIndex(existingIndex);
-      setShowSelectComponents((prev) => ({ ...prev, [productIndex]: true }));
-      setMaterialSearch('');
-      setPackagingSearch('');
-      return;
-    }
-
+  // every change goes through here: a deep copy of this product's components
+  const updateComponents = (change) =>
     setProducts((prev) => {
       const updated = JSON.parse(JSON.stringify(prev));
-      const product = updated[productIndex];
-      const nextComponents = product.components || [];
-      const newComp = {
-        categoryName,
+      const p = updated[productIndex];
+      p.components = change(p.components || []);
+      return updated;
+    });
+
+  const usedMaterialIds = components.flatMap((c) =>
+    c.materialChoices.map((mc) => mc.material)
+  );
+
+  const addComponent = (material) => {
+    updateComponents((comps) => [
+      ...comps,
+      {
+        categoryName: material.materialType === 'packaging' ? 'Packaging' : '',
         isOptional: false,
         materialChoices: [
           {
             material: material._id,
             quantity: 1,
-            additionalPrice: createDefaultPrices(),
+            additionalPrice: defaultPrices(),
           },
         ],
-      };
-      updated[productIndex] = {
-        ...product,
-        components: [...nextComponents, newComp],
-      };
-      return updated;
-    });
-
-    setCurrentComponentIndex(components.length);
-    setShowSelectComponents((prev) => ({ ...prev, [productIndex]: true }));
-    setMaterialSearch('');
-    setPackagingSearch('');
+      },
+    ]);
+    setTimeout(
+      () =>
+        listEndRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'end',
+        }),
+      50
+    );
   };
 
-  const handleAddAlternate = (material, compIndex) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      const comps = updated[productIndex].components || [];
-      if (!comps[compIndex]) return prev;
-
-      const targetComp = comps[compIndex];
-      const already = targetComp.materialChoices.some(
-        (mc) => mc.material === material._id
-      );
-      if (!already) {
-        targetComp.materialChoices.push({
+  const addAlternative = (compIndex, material) => {
+    updateComponents((comps) => {
+      const comp = comps[compIndex];
+      if (
+        comp &&
+        !comp.materialChoices.some((mc) => mc.material === material._id)
+      ) {
+        comp.materialChoices.push({
           material: material._id,
           quantity: 1,
-          additionalPrice: createDefaultPrices(),
+          additionalPrice: defaultPrices(),
         });
       }
-      return updated;
+      return comps;
     });
-
-    setTimeout(() => {
-      if (alternativeMaterialRef.current) {
-        const lastAlternative = alternativeMaterialRef.current.lastElementChild;
-        if (lastAlternative) {
-          lastAlternative.scrollIntoView({
-            behavior: 'smooth',
-            block: 'nearest',
-            inline: 'start',
-          });
-        }
-      }
-    }, 100);
+    setAddingAltTo(null);
   };
 
-  const handleUpdateQuantity = (compIndex, choiceIndex, quantity) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      updated[productIndex].components[compIndex].materialChoices[
-        choiceIndex
-      ].quantity = quantity;
-      return updated;
+  const setComponentField = (compIndex, field, value) =>
+    updateComponents((comps) => {
+      comps[compIndex][field] = value;
+      return comps;
     });
-  };
 
-  const handleRemoveMaterial = (compIndex, choiceIndex) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      updated[productIndex].components = updated[productIndex].components
-        .map((comp, idx) => {
-          if (idx !== compIndex) return comp;
-          return {
-            ...comp,
-            materialChoices: comp.materialChoices.filter(
-              (_, i) => i !== choiceIndex
-            ),
-          };
-        })
-        .filter((comp) => comp.materialChoices.length > 0);
-      return updated;
+  const setChoiceQuantity = (compIndex, choiceIndex, value) =>
+    updateComponents((comps) => {
+      comps[compIndex].materialChoices[choiceIndex].quantity =
+        value === '' ? '' : Math.max(0, parseFloat(value) || 0);
+      return comps;
     });
-  };
 
-  React.useEffect(() => {
-    const comps = products[productIndex]?.components || [];
-    if (currentComponentIndex > comps.length - 1) {
-      setCurrentComponentIndex(comps.length > 0 ? comps.length - 1 : 0);
-    }
-  }, [products, productIndex, currentComponentIndex]);
-
-  const handleRemoveComponent = (compIndex) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      updated[productIndex].components = updated[
-        productIndex
-      ].components.filter((_, idx) => idx !== compIndex);
-      return updated;
+  // extra price of an alternative in one band (added if the band is missing on older data)
+  const setChoicePrice = (compIndex, choiceIndex, band, value) =>
+    updateComponents((comps) => {
+      const choice = comps[compIndex].materialChoices[choiceIndex];
+      choice.additionalPrice = choice.additionalPrice || [];
+      const price = value === '' ? '' : Math.max(0, parseFloat(value) || 0);
+      const entry = choice.additionalPrice.find((p) => p.band === band);
+      if (entry) entry.price = price;
+      else choice.additionalPrice.push({ band, price });
+      return comps;
     });
-  };
 
-  const handleUpdateCategoryName = (compIndex, value) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      updated[productIndex].components[compIndex].categoryName = value;
-      return updated;
-    });
-  };
+  const removeChoice = (compIndex, choiceIndex) =>
+    updateComponents((comps) =>
+      comps
+        .map((c, i) =>
+          i === compIndex
+            ? {
+                ...c,
+                materialChoices: c.materialChoices.filter(
+                  (_, j) => j !== choiceIndex
+                ),
+              }
+            : c
+        )
+        .filter((c) => c.materialChoices.length > 0)
+    );
 
-  const handleToggleOptional = (compIndex) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      const comp = updated[productIndex].components[compIndex];
-      comp.isOptional = !(comp.isOptional ?? false);
-      return updated;
-    });
-  };
-
-  const handleUpdateBandPrice = (compIndex, choiceIndex, bandIndex, price) => {
-    setProducts((prev) => {
-      const updated = JSON.parse(JSON.stringify(prev));
-      updated[productIndex].components[compIndex].materialChoices[
-        choiceIndex
-      ].additionalPrice[bandIndex].price = price;
-      return updated;
-    });
-  };
+  const removeComponent = (compIndex) =>
+    updateComponents((comps) => comps.filter((_, i) => i !== compIndex));
 
   return (
-    <div className="min-h-[40vh] flex flex-col py-3 px-1 w-full items-center gap-2 relative">
-      <span className="text-base font-semibold text-white w-full text-center">
-        Select the components that make up this product
-      </span>
-
-      {/* component counter */}
-      <span
-        onClick={() =>
-          setShowSelectComponents((prev) => ({ ...prev, [productIndex]: true }))
-        }
-        className="absolute top-2 right-2 font-bold bg-error p-1 rounded-md cursor-pointer hover:bg-opacity-80 hover:text-white"
-      >
-        {`${currentComponentIndex + 1} / ${currentProduct?.components?.length || 0}`}
-      </span>
-
-      {!showSelectComponents[productIndex] ||
-      !currentProduct?.components ||
-      currentProduct.components.length === 0 ? (
-        <div className="flex flex-col sm:flex-row w-full gap-4">
-          {/* Raw Materials */}
-          <div className="w-full md:w-1/2 flex flex-col">
-            <span className="text-sm text-text-white">Select Materials</span>
-            <div className="flex items-center bg-gray-shadow9 border border-gray-border rounded px-2">
-              <Image
-                src="/assets/search.png"
-                alt="search"
-                width={16}
-                height={16}
-              />
-              <input
-                value={materialSearch || ''}
-                onChange={(e) => setMaterialSearch(e.target.value)}
-                placeholder="search materials..."
-                className="bg-transparent outline-none p-1 w-full text-sm text-text-gray"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto mt-2 scrollbar-thin">
-              {filteredMaterials.map((mat, i) => (
-                <div
-                  key={i}
-                  className="border border-gray-border rounded-md px-2 py-1 text-sm text-white cursor-pointer hover:bg-gray-200 hover:text-brand-blue"
-                  onClick={() => handleAddComponent(mat)}
-                >
-                  {mat.name}
-                </div>
-              ))}
-              {filteredMaterials.length === 0 && (
-                <div className="text-red-400 text-sm">No materials found!</div>
-              )}
-            </div>
-          </div>
-
-          {/* Packaging */}
-          <div className="w-full md:w-1/2 flex flex-col">
-            <span className="text-sm text-text-white">Select Packaging</span>
-            <div className="flex items-center bg-gray-shadow9 border border-gray-border rounded px-2">
-              <Image
-                src="/assets/search.png"
-                alt="search"
-                width={16}
-                height={16}
-              />
-              <input
-                value={packagingSearch || ''}
-                onChange={(e) => setPackagingSearch(e.target.value)}
-                placeholder="search packaging..."
-                className="bg-transparent outline-none p-1 w-full text-sm text-text-gray"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto mt-2 scrollbar-thin">
-              {filteredPackagings.map((mat, i) => (
-                <div
-                  key={i}
-                  className="border border-gray-border rounded-md px-2 py-1 text-sm text-white cursor-pointer hover:bg-gray-200 hover:text-brand-blue"
-                  onClick={() => handleAddComponent(mat, 'Packaging')}
-                >
-                  {mat.name}
-                </div>
-              ))}
-              {filteredPackagings.length === 0 && (
-                <div className="text-red-400 text-sm">No packaging found!</div>
-              )}
-            </div>
-          </div>
+    <Modal
+      size="lg"
+      label="Product components"
+      onClose={closeComponentsDropdown}
+      panelClass="sm:w-[42rem] text-text-black"
+    >
+      {/* header */}
+      <div className="sticky top-0 z-10 bg-white border-b border-gray-border px-4 py-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold leading-tight">Components</h2>
+          <p className="text-sm text-text-gray leading-snug truncate">
+            What {product.name ? `"${product.name}"` : 'this product'} is made
+            of
+          </p>
         </div>
-      ) : (
-        <div className="w-full flex flex-row gap-2 justify-between items-center">
-          {/* Back / Prev */}
-          {currentComponentIndex === 0 ? (
-            <span
-              onClick={() =>
-                setShowSelectComponents((prev) => ({
-                  ...prev,
-                  [productIndex]: !prev[productIndex],
-                }))
-              }
-              className="text-center text-xs text-blue-shadow2 bg-text-white rounded-full py-4 px-2 cursor-pointer shadow-md shadow-gray-border hover:bg-blue-shadow8"
-            >
-              Back
-            </span>
-          ) : (
-            <span
-              onClick={() => setCurrentComponentIndex((prev) => prev - 1)}
-              className="text-center text-xs text-blue-shadow2 bg-text-white rounded-full py-4 px-2 cursor-pointer shadow-md shadow-gray-border hover:bg-blue-shadow8"
-            >{`<< prev`}</span>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={closeComponentsDropdown}
+          className="p-2 -mr-2 text-text-gray hover:text-text-black"
+        >
+          <FaTimes />
+        </button>
+      </div>
+
+      <div className="px-4 py-4 flex flex-col gap-5">
+        {/* 1. add */}
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Add a component</h3>
+          <MaterialPicker
+            materials={safeMaterials}
+            exclude={usedMaterialIds}
+            onPick={addComponent}
+            placeholder="Search materials and packaging"
+            withTypes
+          />
+        </section>
+
+        {/* 2. the components */}
+        <section className="flex flex-col gap-3">
+          <h3 className="text-sm font-semibold">
+            {components.length
+              ? `${components.length} component${components.length === 1 ? '' : 's'}`
+              : 'No components yet'}
+          </h3>
+          {components.length === 0 && (
+            <p className="text-sm text-text-gray rounded-lg border border-dashed border-gray-border p-4 text-center">
+              Tap a material above to add it. Every product needs at least one
+              component, so stock can be taken off when it is sold.
+            </p>
           )}
 
-          {/* Current component editor */}
-          {currentProduct?.components?.map((comp, compIdx) => (
-            <div key={compIdx}>
-              {currentComponentIndex === compIdx && (
-                <div className="border border-gray-border rounded-lg p-2 bg-blue-shadow4 text-white relative w-full">
-                  {/* Category name + isOptional toggle */}
-                  <div className="flex gap-3 items-center flex-col mb-2">
-                    <div className="flex gap-1 items-center">
-                      <span className="font-semibold">Category Title: </span>
-                      <input
-                        type="text"
-                        value={comp.categoryName || ''}
-                        onChange={(e) =>
-                          handleUpdateCategoryName(compIdx, e.target.value)
-                        }
-                        placeholder="Enter category Title..."
-                        className="bg-transparent border-b border-gray-border outline-none text-base w-fit"
-                      />
-                    </div>
-
-                    {/*isOptional toggle */}
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-white">
-                        Optional component?
-                      </span>
+          {components.map((comp, compIdx) => {
+            const hasAlternatives = comp.materialChoices.length > 1;
+            return (
+              <article
+                key={compIdx}
+                className="rounded-xl border border-gray-border bg-white shadow-sm"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 border-b border-gray-border">
+                  <input
+                    type="text"
+                    value={comp.categoryName || ''}
+                    onChange={(e) =>
+                      setComponentField(compIdx, 'categoryName', e.target.value)
+                    }
+                    placeholder="Title, e.g. Drink or Bread"
+                    aria-label="Component title"
+                    className="flex-1 min-w-0 h-10 rounded-md border border-gray-border px-3 font-semibold"
+                  />
+                  <div className="flex items-center justify-between sm:justify-end gap-3">
+                    <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={comp.isOptional ?? false}
-                        onChange={() => handleToggleOptional(compIdx)}
-                        className="w-5 h-5 cursor-pointer rounded-md"
+                        onChange={() =>
+                          setComponentField(
+                            compIdx,
+                            'isOptional',
+                            !(comp.isOptional ?? false)
+                          )
+                        }
+                        className="h-5 w-5 accent-brand-blue"
                       />
-                      {comp.isOptional && (
-                        <span className="text-sm text-yellow-400 italic">
-                          customers can skip this
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Remove component button */}
-                  <button
-                    onClick={() => handleRemoveComponent(compIdx)}
-                    className="text-red-500 text-base font-bold bg-text-white p-2 rounded-full hover:bg-red-100 absolute right-0 top-0"
-                    title="Remove component"
-                  >
-                    X
-                  </button>
-
-                  {/* Material Choices */}
-                  <div
-                    ref={alternativeMaterialRef}
-                    className="flex flex-wrap overflow-y-auto scrollbar-thin max-h-[35vh] gap-4 mt-2"
-                  >
-                    {comp.materialChoices.map((mc, choiceIdx) => {
-                      const mat = safeMaterials.find(
-                        (m) => m._id === mc.material
-                      );
-                      return (
-                        <div
-                          key={choiceIdx}
-                          className="px-2 border border-gray-border rounded-md bg-gray-shadow7 text-black flex flex-col items-center"
-                        >
-                          {/* Remove material choice */}
-                          <button
-                            onClick={() =>
-                              handleRemoveMaterial(compIdx, choiceIdx)
-                            }
-                            className="text-error text-base font-bold bg-text-white px-8 py-0.5 rounded-full hover:bg-red-100"
-                            title="Remove material choice"
-                          >
-                            X
-                          </button>
-
-                          <Image
-                            src={mat?.imageURL || '/assets/edit-material.png'}
-                            alt={mat?.name || 'material image'}
-                            width={40}
-                            height={40}
-                            className="rounded-full"
-                          />
-                          <span className="text-sm font-semibold">
-                            {mat?.name}
-                          </span>
-
-                          <span>
-                            <em className="text-sm font-bold">Qty:</em>{' '}
-                            <input
-                              type="number"
-                              min={1}
-                              value={mc.quantity || ''}
-                              onChange={(e) =>
-                                handleUpdateQuantity(
-                                  compIdx,
-                                  choiceIdx,
-                                  parseFloat(e.target.value)
-                                )
-                              }
-                              className="mt-1 w-16 text-center p-1 border rounded"
-                            />
-                            <em className="text-sm font-bold">
-                              {
-                                safeMaterials.find((m) => m._id === mc.material)
-                                  ?.unitOfMeasurement?.name
-                              }
-                            </em>
-                          </span>
-
-                          {/* Band prices — only show when there are alternatives */}
-                          {comp.materialChoices.length > 1 && (
-                            <div className="mt-2 flex flex-col gap-1 border border-gray-border p-1 rounded-md bg-gray-100 overflow-y-auto max-h-36 scrollbar-thin">
-                              <span className="text-xs font-semibold w-full text-center sticky top-[-3%] bg-text-white">
-                                Additional Price for this option:
-                              </span>
-                              {mc.additionalPrice.map((band, bandIdx) => (
-                                <div
-                                  key={bandIdx}
-                                  className="flex items-center gap-1"
-                                >
-                                  <span className="text-xs">{band.band}:</span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    value={
-                                      isNaN(parseFloat(band.price)) ||
-                                      band.price === null ||
-                                      band.price === undefined
-                                        ? ''
-                                        : parseFloat(band.price)
-                                    }
-                                    onChange={(e) =>
-                                      handleUpdateBandPrice(
-                                        compIdx,
-                                        choiceIdx,
-                                        bandIdx,
-                                        parseFloat(e.target.value)
-                                      )
-                                    }
-                                    className="w-16 text-center p-0.5 border rounded"
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Alternate material search */}
-                  <div className="mt-2">
-                    {!openAltSearch ? (
-                      <span className="text-sm text-gray-200 cursor-pointer">
-                        Does this component have alternatives?
-                        <button
-                          onClick={() => setOpenAltSearch(true)}
-                          className="text-brand-blue bg-text-white p-1 rounded ml-1 hover:bg-blue-shadow1 shadow-md hover:text-text-white"
-                        >
-                          Add alternatives
-                        </button>
-                      </span>
-                    ) : (
-                      <div className="flex flex-col gap-2">
-                        <div className="flex justify-between items-center">
-                          <input
-                            value={altSearch[productIndex] || ''}
-                            type="text"
-                            onChange={(e) =>
-                              setAltSearch((prev) => ({
-                                ...prev,
-                                [productIndex]: e.target.value,
-                              }))
-                            }
-                            placeholder="search alternate materials..."
-                            className="w-full border border-gray-border rounded p-1 text-sm text-black"
-                          />
-                        </div>
-
-                        <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto bg-blue-shadow1 px-2 rounded-b shadow-md mt-1 relative scrollbar-thin my-[-10px]">
-                          <button
-                            className="text-red-500 text-base font-bold bg-text-white p-2 rounded-full hover:bg-red-100 left-0 top-0 shadow-md sticky"
-                            title="Close alternate search"
-                            onClick={() => setOpenAltSearch(false)}
-                          >
-                            X
-                          </button>
-                          {filteredAllMaterials.map((mat, idx) => (
-                            <div
-                              key={idx}
-                              className="px-2 py-1 border rounded cursor-pointer hover:bg-brand-blue hover:text-white"
-                              onClick={() => handleAddAlternate(mat, compIdx)}
-                            >
-                              {mat.name}
-                            </div>
-                          ))}
-                          {filteredAllMaterials.length === 0 && (
-                            <div className="text-red-500 text-sm">
-                              No materials found
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                      Optional
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => removeComponent(compIdx)}
+                      aria-label="Remove component"
+                      title="Remove component"
+                      className="p-2 text-error hover:bg-red-50 rounded-md"
+                    >
+                      <FaTrash />
+                    </button>
                   </div>
                 </div>
-              )}
-            </div>
-          ))}
+                {comp.isOptional && (
+                  <p className="px-3 pt-2 text-xs text-text-gray">
+                    Customers can leave this out.
+                  </p>
+                )}
 
-          {/* Next / Add another */}
-          {currentComponentIndex === currentProduct?.components.length - 1 ? (
-            <span
-              onClick={() =>
-                setShowSelectComponents((prev) => ({
-                  ...prev,
-                  [productIndex]: false,
-                }))
-              }
-              className="text-center text-xs text-blue-shadow2 bg-text-white rounded-full py-4 px-2 cursor-pointer shadow-md shadow-gray-border hover:bg-blue-shadow8"
-            >
-              Add another component
-            </span>
-          ) : (
-            <span
-              onClick={() => setCurrentComponentIndex((prev) => prev + 1)}
-              className="text-center text-xs text-blue-shadow2 bg-text-white rounded-full py-4 px-2 cursor-pointer shadow-md shadow-gray-border hover:bg-blue-shadow8"
-            >
-              {`next >>`}
-            </span>
-          )}
-        </div>
-      )}
+                {/* the choices: the material, then its alternatives */}
+                <ul className="flex flex-col divide-y divide-gray-border">
+                  {comp.materialChoices.map((mc, choiceIdx) => {
+                    const mat = materialById.get(mc.material);
+                    return (
+                      <li
+                        key={`${mc.material}-${choiceIdx}`}
+                        className="p-3 flex flex-col gap-2"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Image
+                            src={mat?.imageURL || '/assets/edit-material.png'}
+                            alt=""
+                            width={36}
+                            height={36}
+                            className="rounded-full h-9 w-9 object-cover shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium leading-tight break-words">
+                              {mat?.name || 'Material no longer available'}
+                            </p>
+                            {hasAlternatives && (
+                              <p className="text-xs text-text-gray leading-tight">
+                                {choiceIdx === 0
+                                  ? 'Default choice'
+                                  : 'Alternative'}
+                              </p>
+                            )}
+                          </div>
+                          <label className="flex items-center gap-1 text-sm shrink-0">
+                            <span className="sr-only">Quantity</span>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              min={0}
+                              value={mc.quantity ?? ''}
+                              onChange={(e) =>
+                                setChoiceQuantity(
+                                  compIdx,
+                                  choiceIdx,
+                                  e.target.value
+                                )
+                              }
+                              className="w-16 h-9 rounded-md border border-gray-border text-center"
+                            />
+                            <span className="text-text-gray max-w-[4rem] truncate">
+                              {mat?.unitOfMeasurement?.name || ''}
+                            </span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => removeChoice(compIdx, choiceIdx)}
+                            aria-label={`Remove ${mat?.name || 'material'}`}
+                            className="p-2 text-text-gray hover:text-error shrink-0"
+                          >
+                            <FaTimes />
+                          </button>
+                        </div>
 
-      {/* Done button */}
-      <button
-        onClick={closeComponentsDropdown}
-        className="mt-4 px-4 py-2 text-brand-blue bg-white hover:bg-blue-shadow8 rounded-lg"
-      >
-        Done
-      </button>
-    </div>
+                        {/* extra price per band, once there is something to choose between */}
+                        {hasAlternatives && validBands.length > 0 && (
+                          <div className="ml-12 flex flex-col gap-1">
+                            <span className="text-xs text-text-gray">
+                              Extra charge when chosen
+                            </span>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                              {validBands.map((band) => {
+                                const value = mc.additionalPrice?.find(
+                                  (p) => p.band === band
+                                )?.price;
+                                return (
+                                  <label
+                                    key={band}
+                                    className="flex flex-col text-xs"
+                                  >
+                                    <span className="text-text-gray truncate">
+                                      {band}
+                                    </span>
+                                    <input
+                                      type="number"
+                                      inputMode="decimal"
+                                      min={0}
+                                      value={value ?? ''}
+                                      placeholder="0"
+                                      onChange={(e) =>
+                                        setChoicePrice(
+                                          compIdx,
+                                          choiceIdx,
+                                          band,
+                                          e.target.value
+                                        )
+                                      }
+                                      className="h-9 rounded-md border border-gray-border px-2 text-sm"
+                                    />
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* alternatives */}
+                <div className="p-3 border-t border-gray-border">
+                  {addingAltTo === compIdx ? (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold">
+                          Add an alternative to{' '}
+                          {comp.categoryName || 'this component'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setAddingAltTo(null)}
+                          className="text-sm text-text-gray hover:underline"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                      <MaterialPicker
+                        materials={safeMaterials}
+                        exclude={comp.materialChoices.map((mc) => mc.material)}
+                        onPick={(mat) => addAlternative(compIdx, mat)}
+                        placeholder="Search for the alternative"
+                        autoFocus
+                      />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAddingAltTo(compIdx)}
+                      className="flex items-center gap-2 text-sm text-brand-blue hover:underline"
+                    >
+                      <FaPlus className="text-xs" />
+                      {hasAlternatives
+                        ? 'Add another alternative'
+                        : 'Let customers swap this for something else'}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+          <div ref={listEndRef} />
+        </section>
+      </div>
+
+      {/* footer */}
+      <div className="sticky bottom-0 bg-white border-t border-gray-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-end">
+        <button
+          type="button"
+          onClick={closeComponentsDropdown}
+          className="h-11 px-6 rounded-lg bg-brand-blue text-white hover:bg-blue-shadow1"
+        >
+          Done
+        </button>
+      </div>
+    </Modal>
   );
 };
 

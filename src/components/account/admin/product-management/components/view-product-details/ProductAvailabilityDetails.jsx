@@ -1,6 +1,16 @@
-import Spinner from '@/components/account/common/Spinner';
 import React from 'react';
-import { FaBan, FaEyeSlash, FaLock, FaSign, FaToggleOff } from 'react-icons/fa';
+import { FaEyeSlash, FaSearch } from 'react-icons/fa';
+
+/*
+  Where the product is sold. Branches can be searched and filtered; ticking some brings up a bar to
+  make it available or not there, and "All branches" does the same everywhere. The actions open the
+  page's confirmation (setProductAvailabilityAction + setOpenUpdateProductAvailabilityModal).
+*/
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'available', label: 'Sold here' },
+  { key: 'unavailable', label: 'Not sold' },
+];
 
 const ProductAvailabilityDetails = ({
   branches,
@@ -11,235 +21,227 @@ const ProductAvailabilityDetails = ({
   setProductAvailabilityAction,
   setOpenUpdateProductAvailabilityModal,
   productIsDisabled,
-  loading,
+  onActivate,
 }) => {
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedFilter, setSelectedFilter] = React.useState('all');
+  const [search, setSearch] = React.useState('');
+  const [filter, setFilter] = React.useState('all');
 
-  // Memoize availability lookup for stability and performance
-  const availabilityMap = React.useMemo(() => {
-    const list = Array.isArray(branchesAvailabilityStatus)
-      ? branchesAvailabilityStatus
-      : [];
-    const map = new Map();
-    for (const item of list) {
-      if (!item) continue;
-      map.set(item.branch?._id, !!item.madeAvailable);
-    }
-    return map;
+  const available = React.useMemo(() => {
+    const set = new Set();
+    (branchesAvailabilityStatus || []).forEach((item) => {
+      if (item?.madeAvailable) set.add(item.branch?._id);
+    });
+    return set;
   }, [branchesAvailabilityStatus]);
 
-  const isAvailableInBranch = React.useCallback(
-    (branchId) => {
-      return availabilityMap.get(branchId) || false;
-    },
-    [availabilityMap]
-  );
+  const list = React.useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return (branches || [])
+      .filter((b) => (b?.name || '').toLowerCase().includes(term))
+      .filter((b) =>
+        filter === 'available'
+          ? available.has(b._id)
+          : filter === 'unavailable'
+            ? !available.has(b._id)
+            : true
+      );
+  }, [branches, search, filter, available]);
 
-  // Derive filtered branches without setState to avoid render loops
-  const filteredBranches = React.useMemo(() => {
-    const base = Array.isArray(branches) ? branches : [];
-    const term = searchTerm.toLowerCase();
-    let filtered = base.filter((branch) =>
-      (branch?.name || '').toLowerCase().includes(term)
+  const total = (branches || []).length;
+  const soldIn = branchesWithAvailability?.length || 0;
+
+  const toggle = (id) =>
+    setSelectedBranches(
+      selectedBranches.includes(id)
+        ? selectedBranches.filter((x) => x !== id)
+        : [...selectedBranches, id]
+    );
+  const allShownSelected =
+    list.length > 0 && list.every((b) => selectedBranches.includes(b._id));
+  const toggleShown = () =>
+    setSelectedBranches(
+      allShownSelected
+        ? selectedBranches.filter((id) => !list.some((b) => b._id === id))
+        : [...new Set([...selectedBranches, ...list.map((b) => b._id)])]
     );
 
-    if (selectedFilter === 'available') {
-      filtered = filtered.filter(
-        (branch) => branch?._id && isAvailableInBranch(branch._id)
-      );
-    } else if (selectedFilter === 'unavailable') {
-      filtered = filtered.filter(
-        (branch) => branch?._id && !isAvailableInBranch(branch._id)
-      );
-    }
-
-    return filtered;
-  }, [branches, searchTerm, selectedFilter, isAvailableInBranch]);
-
-  const filterOptions = ['all', 'available', 'unavailable'];
-
-  const handleFilterClick = (filterValue) => {
-    setSelectedFilter(filterValue);
-  };
-
-  const handleSelectBranch = (branchId) => {
-    let updatedSelectedBranches = [...selectedBranches];
-    if (updatedSelectedBranches.includes(branchId)) {
-      updatedSelectedBranches = updatedSelectedBranches.filter(
-        (id) => id !== branchId
-      );
-    } else {
-      updatedSelectedBranches.push(branchId);
-    }
-    setSelectedBranches(updatedSelectedBranches);
-  };
-
-  const handleOpenAvailabilityModal = (branchCount, actionType, actionText) => {
-    setProductAvailabilityAction((prev) => ({
-      type: actionType,
-      text: actionText,
-      count: branchCount,
-    }));
+  const ask = (count, type) => {
+    setProductAvailabilityAction({
+      type,
+      text:
+        type === 'makeAvailable'
+          ? 'Make the product available'
+          : 'Stop selling the product',
+      count,
+    });
     setOpenUpdateProductAvailabilityModal(true);
   };
 
   return (
-    <>
-      {!loading ? (
+    <section
+      id="availability"
+      className="scroll-mt-28 rounded-xl border border-gray-border bg-white p-4 flex flex-col gap-3 text-text-black"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-semibold">Branches</h2>
+        <span className="text-sm text-text-gray">
+          Sold in {soldIn} of {total}
+        </span>
+      </div>
+
+      {productIsDisabled ? (
+        <div className="rounded-lg bg-gray-shadow10 p-4 flex flex-col items-center text-center gap-2">
+          <FaEyeSlash className="text-text-gray text-xl" />
+          <p className="text-sm">
+            This product is deactivated, so no branch can sell it. Activate it
+            to choose where it is sold.
+          </p>
+          {onActivate && (
+            <button
+              type="button"
+              onClick={onActivate}
+              className="h-10 px-4 rounded-lg bg-brand-green text-white hover:opacity-90"
+            >
+              Activate
+            </button>
+          )}
+        </div>
+      ) : (
         <>
-          {productIsDisabled ? (
-            <div className="py-10 w-full flex flex-col items-center justify-center text-center gap-3 bg-gray-shadow8 rounded-md shadow-lg">
-              <span>
-                <FaEyeSlash className="text-error w-10 text-lg" />
-              </span>
-              <span className="text-sm font-semibold text-error ">
-                This product is deactivated!!!
-              </span>
-            </div>
-          ) : (
-            <div>
-              <h3 className="flex flex-row justify-between items-center">
-                <span className="text-brand-blue font-semibold">
-                  Availability
-                </span>
-                <span className="text-sm text-text-gray">
-                  {branchesWithAvailability?.length || 0}{' '}
-                  {branchesWithAvailability?.length === 1
-                    ? 'branch'
-                    : 'branches'}
-                </span>
-              </h3>
+          {/* every branch at once */}
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-text-gray">All branches:</span>
+            <button
+              type="button"
+              onClick={() => ask('all', 'makeAvailable')}
+              className="h-9 px-3 rounded-md border border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white"
+            >
+              Sell everywhere
+            </button>
+            <button
+              type="button"
+              onClick={() => ask('all', 'makeUnavailable')}
+              className="h-9 px-3 rounded-md border border-gray-border text-text-gray hover:bg-gray-shadow10"
+            >
+              Stop everywhere
+            </button>
+          </div>
 
-              <input
-                type="text"
-                placeholder="Search branches..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full text-sm p-0.5 my-2 border border-gray-border rounded-md focus:outline-none focus:ring-2 focus:ring-brand-blue"
-              />
+          <div className="flex items-center gap-2 h-10 rounded-lg border border-gray-border px-3 focus-within:border-brand-blue">
+            <FaSearch className="text-text-gray shrink-0" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search branches"
+              className="w-full bg-transparent outline-none"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Show">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFilter(f.key)}
+                aria-pressed={filter === f.key}
+                className={`px-3 py-1.5 rounded-full text-sm border ${
+                  filter === f.key
+                    ? 'bg-brand-blue text-white border-brand-blue'
+                    : 'border-gray-border text-text-gray hover:bg-gray-shadow10'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
 
-              {/* filters for available and unavailable branches */}
-              <div className="flex flex-row justify-between items-center">
-                <ul className="list-none flex flex-row gap-2">
-                  {filterOptions.map((option, index) => (
-                    <li key={index}>
-                      <button
-                        className={`px-2 py-1 rounded-full text-sm ${selectedFilter === option ? 'bg-brand-blue text-text-white' : 'bg-gray-200 text-text-gray'}`}
-                        onClick={() => handleFilterClick(option)}
-                      >
-                        {option.charAt(0).toUpperCase() + option.slice(1)}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Quick actions for selected branches */}
-              <div className="bg-text-white rounded-lg shadow-md text-sm text-text-gray flex flex-col gap-1 p-2 my-2">
-                <button
-                  onClick={() =>
-                    handleOpenAvailabilityModal(
-                      'all',
-                      'makeAvailable',
-                      'Make Product Available'
-                    )
-                  }
-                  className="hover:underline text-brand-blue"
-                >
-                  Make available in all branches
-                </button>
-                <button
-                  onClick={() =>
-                    handleOpenAvailabilityModal(
-                      'all',
-                      'makeUnavailable',
-                      'Make Product Unavailable'
-                    )
-                  }
-                  className="hover:underline text-error"
-                >
-                  Make unavailable in all branches
-                </button>
-
-                <hr className="my-2 border border-gray-shadow5" />
-                {selectedBranches.length > 0 && (
-                  <div className="relative flex flex-col">
-                    <div className="absolute top-[-20px] right-0 bg-error text-text-white rounded-full px-2 py-1 text-xs font-semibold">
-                      {selectedBranches.length} branch
-                      {selectedBranches.length !== 1 ? 'es' : ''} selected
-                    </div>
-                    <button
-                      onClick={() =>
-                        handleOpenAvailabilityModal(
-                          selectedBranches?.length,
-                          'makeAvailable',
-                          'Make Product Available'
-                        )
-                      }
-                      className="hover:underline text-brand-blue"
-                    >
-                      Make available in selected branches
-                    </button>
-                    <button
-                      onClick={() =>
-                        handleOpenAvailabilityModal(
-                          selectedBranches?.length,
-                          'makeUnavailable',
-                          'Make Product Unavailable'
-                        )
-                      }
-                      className="hover:underline text-error"
-                    >
-                      Make unavailable in selected branches
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* List of branches with availability status */}
-              <ul className="list-none max-h-[80%] overflow-y-auto scrollbar-thin my-1">
-                {filteredBranches.length > 0 ? (
-                  filteredBranches.map((branch, index) => (
-                    <li
-                      key={index}
-                      className="text-sm text-text-gray mb-1 flex flex-row justify-between items-center border-b border-gray-border py-1 hover:bg-gray-shadow9 px-2"
-                    >
-                      <span>
-                        <input
-                          type="checkbox"
-                          checked={selectedBranches.includes(branch._id)}
-                          onChange={() => handleSelectBranch(branch._id)}
-                          className="mr-2"
-                        />
-                        {branch.name}
+          <div className="rounded-lg border border-gray-border">
+            {list.length > 0 && (
+              <label className="flex items-center gap-3 px-3 py-2 border-b border-gray-border text-xs text-text-gray cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allShownSelected}
+                  onChange={toggleShown}
+                  className="h-4 w-4 accent-brand-blue"
+                />
+                Select all shown
+              </label>
+            )}
+            <ul className="max-h-[50vh] lg:max-h-[45vh] overflow-y-auto divide-y divide-gray-border">
+              {list.map((b) => {
+                const sold = available.has(b._id);
+                return (
+                  <li key={b._id}>
+                    <label className="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-gray-shadow10">
+                      <input
+                        type="checkbox"
+                        checked={selectedBranches.includes(b._id)}
+                        onChange={() => toggle(b._id)}
+                        className="h-4 w-4 accent-brand-blue shrink-0"
+                      />
+                      <span className="flex-1 min-w-0 text-sm truncate">
+                        {b.name}
                       </span>
                       <span
-                        className={`text-xs ${isAvailableInBranch(branch._id) ? 'bg-success' : 'bg-error'} text-text-white rounded-full px-2 py-1`}
+                        className={`text-xs rounded-full px-2 py-0.5 whitespace-nowrap ${
+                          sold
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-gray-shadow10 text-text-gray'
+                        }`}
                       >
-                        {isAvailableInBranch(branch._id)
-                          ? 'Available'
-                          : 'Unavailable'}
+                        {sold ? 'Sold here' : 'Not sold here'}
                       </span>
-                    </li>
-                  ))
-                ) : (
-                  <li className="text-sm py-10 text-center">
-                    {selectedFilter === 'unavailable'
-                      ? 'There are no branches where this product is unavailable.'
-                      : selectedFilter === 'available'
-                        ? 'There are no branches where this product is available.'
-                        : 'No branches found.'}
+                    </label>
                   </li>
-                )}
-              </ul>
+                );
+              })}
+              {list.length === 0 && (
+                <li className="px-3 py-8 text-center text-sm text-text-gray">
+                  {filter === 'available'
+                    ? 'It is not sold in any branch yet.'
+                    : filter === 'unavailable'
+                      ? 'It is sold in every branch.'
+                      : 'No branch matches.'}
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* the selected branches */}
+          {selectedBranches.length > 0 && (
+            <div className="sticky bottom-0 rounded-lg bg-white border border-brand-blue shadow-md p-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm">
+                {selectedBranches.length} selected
+                <button
+                  type="button"
+                  onClick={() => setSelectedBranches([])}
+                  className="ml-2 text-xs text-text-gray hover:underline"
+                >
+                  clear
+                </button>
+              </span>
+              <span className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => ask(selectedBranches.length, 'makeAvailable')}
+                  className="h-9 px-3 rounded-md bg-brand-blue text-white hover:bg-blue-shadow1 text-sm"
+                >
+                  Sell here
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    ask(selectedBranches.length, 'makeUnavailable')
+                  }
+                  className="h-9 px-3 rounded-md border border-gray-border text-text-gray hover:bg-gray-shadow10 text-sm"
+                >
+                  Stop selling
+                </button>
+              </span>
             </div>
           )}
         </>
-      ) : (
-        <Spinner />
       )}
-    </>
+    </section>
   );
 };
 

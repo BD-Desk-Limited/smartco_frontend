@@ -21,7 +21,7 @@ import {
 } from '@/services/productsServices';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import ProductDescriptionSection from './ProductDescriptionSection';
-import { FaEdit, FaExclamationTriangle, FaTrash } from 'react-icons/fa';
+import { FaEdit, FaPowerOff, FaTrash } from 'react-icons/fa';
 
 const ViewProductDetails = ({
   pageDescription,
@@ -225,6 +225,7 @@ const ViewProductDetails = ({
         }));
         setOpenUpdateProductAvailabilityModal(false);
         setProductAvailabilityUpdateSuccess(true);
+        setSelectedBranches([]);
       }
     } catch (error) {
       console.error('Error updating product availability:', error);
@@ -245,8 +246,21 @@ const ViewProductDetails = ({
       )
     : [];
 
+  const JUMPS = [
+    { id: 'price', label: 'Price & tax' },
+    { id: 'components', label: 'Components' },
+    { id: 'about', label: 'About' },
+    { id: 'availability', label: 'Branches' },
+  ];
+  const jump = (id) =>
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const disabled = Boolean(productData?.isDisabled);
+  const totalBranches = (branches || []).length;
+
   return (
-    <div className="relative bg-background-1 h-full overflow-hidden">
+    <div className="relative bg-background-1">
       <div className="w-full sticky top-0 z-50">
         <Header />
       </div>
@@ -261,125 +275,132 @@ const ViewProductDetails = ({
             setIsOpen={setOpenSidebar}
           />
         </div>
-        <div className="flex flex-col h-full w-full">
-          <div className="md:px-5 h-full flex flex-col gap-2 pb-6">
-            {productData && !loading ? (
-              <div className="h-full flex flex-col gap-2 relative">
-                {/* Header Section */}
-                <div className="bg-text-white p-2 md:sticky md:top-14 z-10 w-full flex flex-row flex-wrap gap-2 items-center justify-between md:ml-5">
-                  <h3 className="flex flex-row items-center gap-4">
-                    <span className="text-base font-semibold flex flex-col">
-                      <span>
-                        {(productData.name &&
-                          productData?.name[0]?.toUpperCase() +
-                            productData?.name?.slice(1)) ||
-                          'Unnamed Product'}
-                      </span>
-                      <span className="text-xs text-text-gray py-1">
-                        ID: {productData?._id}
-                      </span>
-                    </span>
-                    <span
-                      className={`text-sm ${productData?.isDisabled ? 'bg-error text-text-white' : 'bg-success text-text-white'} rounded-full py-1 px-2 items-center justify-center flex shadow-lg`}
-                    >
-                      {productData?.isDisabled ? 'Deactivated' : 'Active'}
-                    </span>
-                  </h3>
-
-                  {/*number of active branches */}
-                  {!productData?.isDisabled && (
-                    <span className="text-sm text-brand-blue">
-                      Available for sale in{' '}
-                      {branchesWithAvailability?.length || 0}{' '}
-                      {branchesWithAvailability?.length === 1
-                        ? 'branch'
-                        : 'branches'}
-                    </span>
-                  )}
-
-                  {/* Action Buttons */}
-                  <ul className="flex flex-row flex-wrap gap-2 md:gap-3 md:mx-5">
-                    <button
-                      onClick={() =>
-                        Router.push(
-                          `/pages/account/admin/product-management/edit-product?id=${productData?._id}`
-                        )
+        <div className="flex flex-col h-full w-full min-w-0">
+          {productData ? (
+            <div className="p-2 md:p-5 flex flex-col gap-4 pb-6 text-text-black">
+              {/* summary */}
+              <section className="rounded-xl border border-gray-border bg-white p-4 flex flex-col sm:flex-row gap-4 sm:items-center">
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <span className="h-20 w-20 sm:h-24 sm:w-24 rounded-xl bg-gray-shadow10 overflow-hidden flex items-center justify-center shrink-0">
+                    <Image
+                      src={productData.imageURL || '/assets/shopping-bag.png'}
+                      alt=""
+                      width={96}
+                      height={96}
+                      className={
+                        productData.imageURL
+                          ? 'h-full w-full object-cover'
+                          : 'h-8 w-8'
                       }
-                      className="border border-brand-blue text-text-gray p-1 rounded-lg flex flex-row items-center gap-1 hover:bg-brand-blue hover:text-text-white transition"
-                    >
-                      <FaEdit />
-                      Update
-                    </button>
-                    <li>
-                      <button
-                        onClick={() => setOpenEnableOrDisableModal(true)}
-                        className={`border text-text-gray p-1 rounded-lg flex flex-row items-center gap-1 ${productData?.isDisabled ? 'hover:bg-brand-green border-brand-green' : 'hover:bg-amber-500 border-amber-500'} hover:text-text-white transition`}
+                    />
+                  </span>
+                  <div className="min-w-0 flex flex-col gap-1">
+                    <h1 className="text-lg font-semibold leading-tight break-words">
+                      {capitalizeFirst(productData.name) || 'Unnamed product'}
+                    </h1>
+                    <p className="text-sm text-text-gray">
+                      {productData.category?.name || 'No category'}
+                    </p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${disabled ? 'bg-gray-shadow10 text-text-gray' : 'bg-green-100 text-green-800'}`}
                       >
-                        <FaExclamationTriangle />
-                        {productData?.isDisabled ? 'Activate' : 'Deactivate'}
-                      </button>
-                    </li>
-                    <li>
-                      <button
-                        onClick={() => setOpenDeleteModal(true)}
-                        className="border border-error text-text-gray p-1 rounded-lg flex flex-row items-center gap-1 hover:bg-error hover:text-text-white transition"
-                      >
-                        <FaTrash />
-                        Delete
-                      </button>
-                    </li>
-                  </ul>
+                        {disabled ? 'Deactivated' : 'Active'}
+                      </span>
+                      {!disabled && (
+                        <span className="text-text-gray">
+                          Sold in {branchesWithAvailability.length} of{' '}
+                          {totalBranches}{' '}
+                          {totalBranches === 1 ? 'branch' : 'branches'}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-text-gray break-all">
+                      ID: {productData._id}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex flex-col lg:flex-row w-full px-2 md:px-5 gap-5">
-                  {/* Product Description and Audit Section */}
-                  <div className="w-full lg:w-1/5 gap-2 flex flex-col">
-                    <ProductDescriptionSection
-                      productData={productData}
-                      loading={loading}
-                    />
-                  </div>
+                <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch sm:w-40 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      Router.push(
+                        `/pages/account/admin/product-management/edit-product?id=${productData._id}`
+                      )
+                    }
+                    className="h-10 px-4 rounded-lg bg-brand-blue text-white flex items-center justify-center gap-2 hover:bg-blue-shadow1 flex-1 sm:flex-none"
+                  >
+                    <FaEdit /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpenEnableOrDisableModal(true)}
+                    className={`h-10 px-4 rounded-lg border flex items-center justify-center gap-2 flex-1 sm:flex-none ${disabled ? 'border-brand-green text-brand-green hover:bg-green-50' : 'border-amber-500 text-amber-700 hover:bg-amber-50'}`}
+                  >
+                    <FaPowerOff /> {disabled ? 'Activate' : 'Deactivate'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpenDeleteModal(true)}
+                    className="h-10 px-4 rounded-lg border border-gray-border text-error flex items-center justify-center gap-2 hover:bg-red-50 flex-1 sm:flex-none"
+                  >
+                    <FaTrash /> Delete
+                  </button>
+                </div>
+              </section>
 
-                  {/* Product Components, Price and Tax Details Section */}
-                  <div className="w-full lg:w-3/5 bg-white rounded-lg shadow-lg p-2">
-                    <ProductComponentsPriceAndTaxDetails
-                      productData={productData}
-                      setProductData={setProductData}
-                      loading={loading}
-                    />
-                  </div>
+              {/* phones and tablets: jump to a section */}
+              <nav
+                aria-label="Sections"
+                className="lg:hidden sticky top-14 z-30 -mx-2 md:-mx-5 px-2 md:px-5 py-2 bg-background-1 flex gap-2 overflow-x-auto no-scrollbar"
+              >
+                {JUMPS.map((j) => (
+                  <button
+                    key={j.id}
+                    type="button"
+                    onClick={() => jump(j.id)}
+                    className="shrink-0 px-3 py-1.5 rounded-full border border-gray-border bg-white text-sm text-text-gray hover:border-brand-blue"
+                  >
+                    {j.label}
+                  </button>
+                ))}
+              </nav>
 
-                  {/* Product Availability Details Section */}
-                  <div className="w-full lg:w-1/5 bg-white rounded-lg shadow-lg p-2">
-                    <ProductAvailabilityDetails
-                      branches={branches}
-                      selectedBranches={selectedBranches}
-                      setSelectedBranches={setSelectedBranches}
-                      branchesWithAvailability={branchesWithAvailability}
-                      loading={loading}
-                      branchesAvailabilityStatus={
-                        productData?.availabilityStatus || []
-                      }
-                      setProductAvailabilityAction={
-                        setProductAvailabilityAction
-                      }
-                      setOpenUpdateProductAvailabilityModal={
-                        setOpenUpdateProductAvailabilityModal
-                      }
-                      productIsDisabled={productData?.isDisabled}
-                    />
-                  </div>
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-4 items-start">
+                <div className="flex flex-col gap-4 min-w-0">
+                  <ProductComponentsPriceAndTaxDetails
+                    productData={productData}
+                  />
+                  <ProductDescriptionSection productData={productData} />
+                </div>
+                {/* wide screens: stays in view while the rest scrolls */}
+                <div className="lg:sticky lg:top-20">
+                  <ProductAvailabilityDetails
+                    branches={branches}
+                    selectedBranches={selectedBranches}
+                    setSelectedBranches={setSelectedBranches}
+                    branchesWithAvailability={branchesWithAvailability}
+                    branchesAvailabilityStatus={
+                      productData?.availabilityStatus || []
+                    }
+                    setProductAvailabilityAction={setProductAvailabilityAction}
+                    setOpenUpdateProductAvailabilityModal={
+                      setOpenUpdateProductAvailabilityModal
+                    }
+                    productIsDisabled={disabled}
+                    onActivate={() => setOpenEnableOrDisableModal(true)}
+                  />
                 </div>
               </div>
-            ) : (
-              <Spinner />
-            )}
-            <PageDescription pageDescription={pageDescription} />
-          </div>
+            </div>
+          ) : (
+            <Spinner />
+          )}
+          <PageDescription pageDescription={pageDescription} />
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
       {openDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
           <DeleteModal
@@ -417,7 +438,9 @@ const ViewProductDetails = ({
               productData?.isDisabled ? 'activate' : 'deactivate'
             } this product? \n ${!productData?.isDisabled ? 'This would make the product unavailable for sale in the store-front across all branches.' : ''}`}
             title={
-              productData?.isDisabled ? 'Disable products' : 'Enable products'
+              productData?.isDisabled
+                ? 'Activate product'
+                : 'Deactivate product'
             }
             buttonStyle={`bg-brand-blue text-white hover:bg-brand-blue-hover`}
             buttonText={productData?.isDisabled ? 'Activate' : 'Deactivate'}
