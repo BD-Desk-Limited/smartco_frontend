@@ -3,6 +3,7 @@ import TotalSales from './total-sales/TotalSales';
 import ScheduledOrders from './scheduled-orders-report/ScheduledOrders';
 import DailySales from './daily-sales/DailySales';
 import SalesByProduct from './sales-by-products/SalesByProduct';
+import SalesByPaymentType from './sales-by-payment-types/SalesByPaymentType';
 import { hasFeature } from '@/utilities/planFeatures';
 
 // `feature`: a higher-plan feature; the tab only shows when hasFeature(feature) (see visibleSalesReportNavs).
@@ -39,7 +40,10 @@ export const SALES_REPORT_NAVS = [
   {
     name: 'sales-by-payment-type',
     label: 'Sales by Payment Type',
-    ready: false,
+    ready: true,
+    // no Gross/Net or discount switches: the figures are what customers actually paid
+    component: SalesByPaymentType,
+    filterPanel: ['exclude'],
   },
   { name: 'sales-by-seller', label: 'Sales by Seller', ready: false },
 

@@ -80,6 +80,24 @@ export const fetchProductSalesReportService = ({
     ...(includePromoItems ? { includePromoItems: true } : {}),
   });
 
+// The period's sales split by the payment methods that paid for them (a sale paid partly by
+// transfer and partly in cash counts under both, by amount; what was not paid is `unpaid`):
+// -> { methods: [{ value, label, offered }], days: [{ date, sales, transactions, unpaid,
+//      methods: { [method]: { amount, sales } } }], compareDays, totals, compareTotals, change,
+//      exclude, excluded, compareExcluded, currency, filters }
+// No Gross/Net or discount basis: these are the amounts customers actually paid.
+export const fetchPaymentTypeSalesReportService = ({
+  from,
+  to,
+  branchIds,
+  compare,
+  exclude,
+}) =>
+  post(
+    '/reports/sales/payment-types',
+    toBody({ from, to, branchIds, compare, exclude })
+  );
+
 // Scheduled orders for the period (no comparison):
 // -> { reconciliation, collectionsByMethod, openAtEnd, cancelledInPeriod, currency, filters }
 export const fetchScheduledOrdersReportService = (filters) =>
