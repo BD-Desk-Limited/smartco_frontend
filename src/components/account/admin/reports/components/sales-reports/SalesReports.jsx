@@ -119,7 +119,11 @@ const SalesReports = ({ pageDescription }) => {
           </div>
 
           {ActiveReport ? (
-            <ActiveReport filters={filters} onLoaded={handleLoaded} />
+            <ActiveReport
+              filters={filters}
+              setFilters={setFilters}
+              onLoaded={handleLoaded}
+            />
           ) : (
             <div className="bg-white rounded-xl py-16 flex flex-col items-center gap-2 text-text-gray">
               <FaTools className="text-2xl" />

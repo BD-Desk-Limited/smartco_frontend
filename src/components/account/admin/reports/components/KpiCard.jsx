@@ -43,7 +43,7 @@ const KpiCard = ({
       {showChange && (
         <div className="flex flex-row items-center gap-2 sm:gap-3 w-full justify-center">
           <span
-            className={`${changeText ? color : 'text-text-gray'} text-xs rounded-md px-2 sm:px-4 py-1.5 sm:min-w-[90px] text-center`}
+            className={`${changeText ? color : 'text-text-gray'} text-xs text-white font-semibold rounded-md px-2 sm:px-4 py-1.5 sm:min-w-[90px] text-center`}
             title="Change from the compared period"
           >
             {changeText || 'No earlier data for this to compare'}

@@ -1,6 +1,7 @@
 // Tabs of the Sales Performance report. `ready: false` tabs show a "coming soon" note until built.
 import TotalSales from './total-sales/TotalSales';
 import ScheduledOrders from './scheduled-orders-report/ScheduledOrders';
+import DailySales from './daily-sales/DailySales';
 
 // The component for each ready tab is mapped in SalesReports.jsx (REPORT_COMPONENTS).
 export const SALES_REPORT_NAVS = [
@@ -16,6 +17,12 @@ export const SALES_REPORT_NAVS = [
     ready: true,
     component: ScheduledOrders,
   },
+  {
+    name: 'daily-sales',
+    label: 'Daily Sales',
+    ready: true,
+    component: DailySales,
+  },
   { name: 'sales-by-product', label: 'Sales by Product', ready: false },
   {
     name: 'sales-by-payment-type',
@@ -23,7 +30,7 @@ export const SALES_REPORT_NAVS = [
     ready: false,
   },
   { name: 'sales-by-seller', label: 'Sales by Seller', ready: false },
-  { name: 'daily-sales', label: 'Daily Sales', ready: false },
+
   { name: 'sales-by-month', label: 'Sales by Month', ready: false },
   { name: 'sales-by-shift', label: 'Sales by Shift', ready: false },
   {

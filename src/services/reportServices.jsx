@@ -42,6 +42,12 @@ const toBody = ({ from, to, branchIds = [], compare }) => ({
 export const fetchTotalSalesReportService = (filters) =>
   post('/reports/sales/total', toBody(filters));
 
+// Daily Sales: one row per day (each period at most 92 days), compare day 1 with day 1.
+// -> { days: [{ date, sales, transactions, average }], compareDays, totals, compareTotals, change,
+//      maxDays, currency, filters }
+export const fetchDailySalesReportService = (filters) =>
+  post('/reports/sales/daily', toBody(filters));
+
 // Scheduled orders for the period (no comparison):
 // -> { reconciliation, collectionsByMethod, openAtEnd, cancelledInPeriod, currency, filters }
 export const fetchScheduledOrdersReportService = (filters) =>
