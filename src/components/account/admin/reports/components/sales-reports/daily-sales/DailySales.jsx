@@ -3,7 +3,7 @@ import { FaChartLine, FaMedal, FaTable } from 'react-icons/fa';
 import Spinner from '@/components/account/common/Spinner';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import { fetchDailySalesReportService } from '@/services/reportServices';
-import KpiCard from '../../KpiCard';
+import KpiCard from '../../commons/KpiCard';
 import {
   formatChange,
   formatCount,
@@ -106,16 +106,19 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
 
   // what the filters left out, in words ("12 sales above ₦50,000 (₦2.1M)")
   const exclusion = data?.exclude;
-  const excludedText = useCallback((summary) => {
-    if (!exclusion || !summary) return null;
-    const why = [
-      exclusion.aboveAmount && `above ${money(exclusion.aboveAmount)}`,
-      exclusion.scheduledOrders && 'scheduled orders',
-    ]
-      .filter(Boolean)
-      .join(' or ');
-    return `${formatCount(summary.count)} sale${summary.count === 1 ? '' : 's'} left out (${why}): ${money(summary.amount)}`;
-  }, [exclusion, money]);
+  const excludedText = useCallback(
+    (summary) => {
+      if (!exclusion || !summary) return null;
+      const why = [
+        exclusion.aboveAmount && `above ${money(exclusion.aboveAmount)}`,
+        exclusion.scheduledOrders && 'scheduled orders',
+      ]
+        .filter(Boolean)
+        .join(' or ');
+      return `${formatCount(summary.count)} sale${summary.count === 1 ? '' : 's'} left out (${why}): ${money(summary.amount)}`;
+    },
+    [exclusion, money]
+  );
 
   // day 1 with day 1: one row per position in the longer period
   const rows = useMemo(() => {

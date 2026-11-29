@@ -1,6 +1,6 @@
 import React from 'react';
 
-import BranchMultiSelect from '../../BranchMultiSelect';
+import BranchMultiSelect from '../../commons/BranchMultiSelect';
 import Pagination from '@/components/account/common/Pagination';
 import { formatCount, rangeLabel } from '../../../reportFormat';
 import OrderRow from './OrderRow';

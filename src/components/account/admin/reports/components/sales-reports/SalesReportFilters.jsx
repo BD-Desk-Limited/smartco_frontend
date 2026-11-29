@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { FaDownload, FaExchangeAlt, FaFilter, FaTimes } from 'react-icons/fa';
 import { rangeLabel } from '../../reportFormat';
-import DateRangeButton, { pillClass } from '../DateRangeButton';
-import BranchMultiSelect from '../BranchMultiSelect';
-import CompareModal from '../CompareModal';
-import ReportFilterPanel, { activeFilterCount } from '../ReportFilterPanel';
+import DateRangeButton, { pillClass } from '../commons/DateRangeButton';
+import BranchMultiSelect from '../commons/BranchMultiSelect';
+import CompareModal from '../commons/CompareModal';
+import ReportFilterPanel, {
+  activeFilterCount,
+} from '../commons/ReportFilterPanel';
 
 // Period, branches, compare and export controls above every sales report tab.
 const SalesReportFilters = ({

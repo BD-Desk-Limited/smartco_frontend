@@ -1,6 +1,6 @@
 import React from 'react';
 import { FaArrowDown, FaArrowUp } from 'react-icons/fa';
-import { formatChange } from '../reportFormat';
+import { formatChange } from '../../reportFormat';
 
 // One headline figure (Total Sales, Transaction Count...). `change` is the % vs the previous
 // period; it is only shown while Compare is on. `color` is a Tailwind bg class for the badge.

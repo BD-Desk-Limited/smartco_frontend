@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Spinner from '@/components/account/common/Spinner';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import { fetchTotalSalesReportService } from '@/services/reportServices';
-import KpiCard from '../../KpiCard';
-import ComparisonBarChart from '../../ComparisonBarChart';
+import KpiCard from '../../commons/KpiCard';
+import ComparisonBarChart from '../../commons/ComparisonBarChart';
 import {
   formatChange,
   formatCount,

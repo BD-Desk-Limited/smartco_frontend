@@ -9,9 +9,11 @@
 export const PLAN_FEATURES = {
   shifts: {
     label: 'Shifts',
+    plan: 'Plus',
     note:
       'Sales are not tagged with a shift yet (the sales point must record one on every sale). A shift would have been created by a manager or admin for any company that has the pro plan, and turns on shift, so cashier can log into live shifts when they login. they can only login to a live shift. Manager can close a shift when he is happy to cloase it. Nothing can be done on that shift except view shift again. shift report treats each shift as a sandbox' +
-      'Waiting for it: the Shift filter on the sales reports (Daily Sales first, then Sales by Shift).',
+      'Waiting for it: the Shift filter on the sales reports (Daily Sales first) and the whole ' +
+      'Sales by Shift report (folder sales-reports/sales-by-shift, tab not built).',
   },
 };
 

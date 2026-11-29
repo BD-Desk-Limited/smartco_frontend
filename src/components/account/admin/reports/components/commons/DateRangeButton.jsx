@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FaCalendarAlt } from 'react-icons/fa';
-import { rangeLabel, ymd } from '../reportFormat';
+import { rangeLabel, ymd } from '../../reportFormat';
 
 // Quick periods, worked out from today in the user's calendar.
 const day = (t, offset) =>

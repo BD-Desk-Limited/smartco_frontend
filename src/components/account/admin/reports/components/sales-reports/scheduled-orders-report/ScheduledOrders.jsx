@@ -5,7 +5,7 @@ import {
   fetchOpenScheduledOrdersService,
   fetchScheduledOrdersReportService,
 } from '@/services/reportServices';
-import KpiCard from '../../KpiCard';
+import KpiCard from '../../commons/KpiCard';
 import { formatCount, formatMoney, rangeLabel } from '../../../reportFormat';
 import ThroughPutCard from './ThroughPutCard';
 import ActionModal from './ActionModal';
