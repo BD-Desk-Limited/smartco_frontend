@@ -4,6 +4,7 @@ import { rangeLabel } from '../../reportFormat';
 import DateRangeButton, { pillClass } from '../commons/DateRangeButton';
 import BranchMultiSelect from '../commons/BranchMultiSelect';
 import CompareModal from '../commons/CompareModal';
+import BasisToggles from '../commons/BasisToggles';
 import ReportFilterPanel, {
   activeFilterCount,
 } from '../commons/ReportFilterPanel';
@@ -15,15 +16,22 @@ const SalesReportFilters = ({
   branches = [],
   onExport,
   canExport,
-  filterPanel = false, // the active tab supports the Filters panel
+  filterPanel = null, // the panel sections the active tab uses (null: no Filters button)
+  toggles = [], // the Gross/Net and discount switches the active tab uses ('tax', 'discounts')
 }) => {
   const [comparing, setComparing] = useState(false);
   const [filtering, setFiltering] = useState(false);
-  const filterCount = activeFilterCount(filters);
+  const filterCount = filterPanel ? activeFilterCount(filters, filterPanel) : 0;
   const period = { from: filters.from, to: filters.to };
 
   return (
     <div className="flex flex-row flex-wrap bg-background-1 p-2 w-full items-center justify-end gap-2">
+      <BasisToggles
+        toggles={toggles}
+        filters={filters}
+        setFilters={setFilters}
+      />
+
       <DateRangeButton
         value={period}
         onChange={(range) => setFilters((prev) => ({ ...prev, ...range }))}
@@ -98,6 +106,7 @@ const SalesReportFilters = ({
       {filtering && (
         <ReportFilterPanel
           filters={filters}
+          sections={filterPanel}
           onClose={() => setFiltering(false)}
           onApply={(next) => {
             setFilters((prev) => ({ ...prev, ...next }));

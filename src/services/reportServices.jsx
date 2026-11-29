@@ -27,13 +27,27 @@ const post = async (path, body) => {
 };
 
 // filters: { from, to, branchIds: [] (empty = all), compare: null | { from, to },
-//            exclude: null | { aboveAmount, scheduledOrders } }, dates 'YYYY-MM-DD'
-const toBody = ({ from, to, branchIds = [], compare, exclude }) => ({
+//            exclude: null | { aboveAmount, scheduledOrders },
+//            taxBasis: 'gross' | 'net', discounts: 'include' | 'exclude' }, dates 'YYYY-MM-DD'
+// (taxBasis / discounts: which figure each sale counts for, see the reports' Gross/Net and discount
+// switches; the server defaults to gross, discounts included)
+const toBody = ({
+  from,
+  to,
+  branchIds = [],
+  compare,
+  exclude,
+  taxBasis,
+  discounts,
+}) => ({
   from,
   to,
   ...(branchIds.length ? { branchIds } : {}),
   ...(compare ? { compare: { from: compare.from, to: compare.to } } : {}),
   ...(exclude ? { exclude } : {}),
+  ...(taxBasis || discounts
+    ? { basis: { tax: taxBasis || 'gross', discounts: discounts || 'include' } }
+    : {}),
 });
 
 // -> { totals: { totalSales, transactionCount, averagePerTransaction, branchesWithSales, branchCount },
@@ -49,6 +63,22 @@ export const fetchTotalSalesReportService = (filters) =>
 //      maxDays, currency, filters }
 export const fetchDailySalesReportService = (filters) =>
   post('/reports/sales/daily', toBody(filters));
+
+// Sales by Product: each product's units and revenue (line value before sale discounts and tax).
+// categoryIds: [] = every category.
+// -> { products: [{ _id, name, imageURL, category, quantity, revenue, orders, share, compare }],
+//      totals, compareTotals, change, categories, exclude, excluded, compareExcluded, currency, filters }
+// includePromoItems: units given free as promo rewards count in the quantity (never in revenue)
+export const fetchProductSalesReportService = ({
+  categoryIds = [],
+  includePromoItems = false,
+  ...filters
+}) =>
+  post('/reports/sales/products', {
+    ...toBody(filters),
+    ...(categoryIds.length ? { categoryIds } : {}),
+    ...(includePromoItems ? { includePromoItems: true } : {}),
+  });
 
 // Scheduled orders for the period (no comparison):
 // -> { reconciliation, collectionsByMethod, openAtEnd, cancelledInPeriod, currency, filters }

@@ -9,12 +9,22 @@ import Modal from '@/components/account/admin/ui/Modal';
     emptyDays                'count': a day without sales is a ₦0 day;
                              'closed': it is left out of daily averages and shown as a gap
 */
-export const activeFilterCount = (filters) =>
-  (filters.exclude?.aboveAmount ? 1 : 0) +
-  (filters.exclude?.scheduledOrders ? 1 : 0) +
-  (filters.emptyDays === 'closed' ? 1 : 0);
+// sections: which parts of the panel the tab uses ('exclude', 'emptyDays')
+export const FILTER_SECTIONS = ['exclude', 'emptyDays'];
 
-const ReportFilterPanel = ({ filters, onApply, onClose }) => {
+export const activeFilterCount = (filters, sections = FILTER_SECTIONS) =>
+  (sections.includes('exclude')
+    ? (filters.exclude?.aboveAmount ? 1 : 0) +
+      (filters.exclude?.scheduledOrders ? 1 : 0)
+    : 0) +
+  (sections.includes('emptyDays') && filters.emptyDays === 'closed' ? 1 : 0);
+
+const ReportFilterPanel = ({
+  filters,
+  onApply,
+  onClose,
+  sections = FILTER_SECTIONS,
+}) => {
   const [limitOn, setLimitOn] = useState(Boolean(filters.exclude?.aboveAmount));
   const [amount, setAmount] = useState(filters.exclude?.aboveAmount ?? '');
   const [scheduled, setScheduled] = useState(
@@ -32,7 +42,10 @@ const ReportFilterPanel = ({ filters, onApply, onClose }) => {
         aboveAmount || scheduled
           ? { aboveAmount, scheduledOrders: scheduled }
           : null,
-      emptyDays,
+      // a section the tab does not use keeps its value for the tabs that do
+      emptyDays: sections.includes('emptyDays')
+        ? emptyDays
+        : filters.emptyDays || 'count',
     });
   };
 
@@ -114,38 +127,40 @@ const ReportFilterPanel = ({ filters, onApply, onClose }) => {
           </label>
         </section>
 
-        <section className="flex flex-col gap-2">
-          <h3 className="font-semibold">Days with no sales</h3>
-          {[
-            {
-              key: 'count',
-              label: 'Count them',
-              hint: 'The business was open and sold nothing: a ₦0 day in the daily average.',
-            },
-            {
-              key: 'closed',
-              label: 'Treat them as closed',
-              hint: 'Left out of the daily average and shown as gaps in the chart (e.g. shut-down days).',
-            },
-          ].map((o) => (
-            <label
-              key={o.key}
-              className="flex items-start gap-3 rounded-lg border border-gray-border p-3 cursor-pointer"
-            >
-              <input
-                type="radio"
-                name="emptyDays"
-                checked={emptyDays === o.key}
-                onChange={() => setEmptyDays(o.key)}
-                className="h-5 w-5 mt-0.5 accent-brand-blue shrink-0"
-              />
-              <span>
-                {o.label}
-                <span className="block text-xs text-text-gray">{o.hint}</span>
-              </span>
-            </label>
-          ))}
-        </section>
+        {sections.includes('emptyDays') && (
+          <section className="flex flex-col gap-2">
+            <h3 className="font-semibold">Days with no sales</h3>
+            {[
+              {
+                key: 'count',
+                label: 'Count them',
+                hint: 'The business was open and sold nothing: a ₦0 day in the daily average.',
+              },
+              {
+                key: 'closed',
+                label: 'Treat them as closed',
+                hint: 'Left out of the daily average and shown as gaps in the chart (e.g. shut-down days).',
+              },
+            ].map((o) => (
+              <label
+                key={o.key}
+                className="flex items-start gap-3 rounded-lg border border-gray-border p-3 cursor-pointer"
+              >
+                <input
+                  type="radio"
+                  name="emptyDays"
+                  checked={emptyDays === o.key}
+                  onChange={() => setEmptyDays(o.key)}
+                  className="h-5 w-5 mt-0.5 accent-brand-blue shrink-0"
+                />
+                <span>
+                  {o.label}
+                  <span className="block text-xs text-text-gray">{o.hint}</span>
+                </span>
+              </label>
+            ))}
+          </section>
+        )}
       </div>
 
       <div className="sticky bottom-0 bg-white border-t border-gray-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-between gap-3">

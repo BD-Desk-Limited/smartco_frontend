@@ -12,6 +12,7 @@ import {
 } from '../../../reportFormat';
 import BuildInsight from './BuildInsight';
 import CashVsSalesReport from './CashVsSalesReport';
+import BasisNotice from '../../commons/BasisNotice';
 
 const COLORS = { green: '#739400', orange: '#EE7D00', blue: '#003399' };
 
@@ -42,8 +43,15 @@ const METRICS = [
 // "Total Sales" tab: headline figures for the period, optionally side by side with a comparison
 // period. Gives the page its branch list, export rows and insight text through onLoaded.
 const TotalSales = ({ filters, onLoaded }) => {
-  const { from, to, branchIds, compare } = filters;
-  const requestKey = JSON.stringify({ from, to, branchIds, compare });
+  const { from, to, branchIds, compare, taxBasis, discounts } = filters;
+  const requestKey = JSON.stringify({
+    from,
+    to,
+    branchIds,
+    compare,
+    taxBasis,
+    discounts,
+  });
   const [attempt, setAttempt] = useState(0); // bumped by "Try again"
   const [data, setData] = useState(null); // last good result, kept while the next one loads
   const [result, setResult] = useState({ key: null, error: null });
@@ -96,6 +104,8 @@ const TotalSales = ({ filters, onLoaded }) => {
           Period: periodName,
           ...(compareName ? { 'Compared with': compareName } : {}),
           Branches: branchNames,
+          Figures: `${data.basis?.tax === 'net' ? 'Net (excluding tax)' : 'Gross (including tax)'}, ${data.basis?.discounts === 'exclude' ? 'after' : 'before'} cash discounts`,
+          'Cash discounts': data.totals.discounts?.total ?? 0,
           Generated: new Date().toLocaleString(),
         },
         data: [
@@ -169,6 +179,13 @@ const TotalSales = ({ filters, onLoaded }) => {
       className={`flex flex-col gap-4 bg-white transition-opacity ${loading ? 'opacity-60' : ''}`}
     >
       {error && <ErrorInterface error={error} />}
+      {/* what the figures are: gross or net, before or after cash discounts */}
+      <BasisNotice
+        basis={data.basis}
+        tax={data.totals.tax}
+        discounts={data.totals.discounts}
+        money={money}
+      />
       <div className="w-full flex justify-center items-center bg-white">
         <section className="grid grid-cols-2 justify-center w-full sm:w-fit sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-10 bg-white p-3 sm:p-4">
           {cards.map((card) => (

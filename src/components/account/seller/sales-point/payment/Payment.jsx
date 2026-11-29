@@ -3,6 +3,9 @@ import BillAndSummary from '../cart/BillAndSummary';
 import {
   productsTax,
   itemUnitCost,
+  itemTotalCost,
+  productItemTax,
+  shareAmount,
   taxfreeProduct,
   subtotal,
   getVATAmount,
@@ -272,6 +275,15 @@ const Payment = ({
         (offer) => offer.type === 'cash'
       ) || [];
 
+    // each line's tax, for the sales and tax reports: the product's own tax, and its share of the
+    // sale's VAT (shared by line value across the lines that are not tax-exempt)
+    const lineVATs = shareAmount(
+      getVATAmount(cart?.items, cashDiscounts, workBranchVATRate),
+      (cart?.items || []).map((item) =>
+        taxfreeProduct(item) ? 0 : itemTotalCost(item)
+      )
+    );
+
     const cartToSubmit = {
       ...cart,
       linkedCustomer: cart?.linkedCustomer?._id || null,
@@ -297,7 +309,7 @@ const Payment = ({
         ? cart.orderRevision
         : null,
       items:
-        cart?.items?.map((item) => {
+        cart?.items?.map((item, index) => {
           const product = item?.product?._id || null;
           const quantity = item?.quantity || 0;
           const price = item?.product?.price || 0;
@@ -322,6 +334,10 @@ const Payment = ({
             selectedOptions,
             quantity,
             price,
+            // this line's tax (whole quantity): its own product tax, and its share of the VAT
+            productTax:
+              Math.round(productItemTax(item) * quantity * 100) / 100 || 0,
+            vat: lineVATs[index] || 0,
           };
         }) || [],
       taxDetails: [

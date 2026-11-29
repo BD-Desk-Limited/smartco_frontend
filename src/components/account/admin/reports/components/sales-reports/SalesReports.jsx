@@ -5,13 +5,15 @@ import SideBar from '../../../shell/SideBar';
 import ExportContent from '@/components/account/common/ExportContent';
 import { REPORTS_SUBMENUS } from '../commons/REPORTS_SUBMENUS';
 import { FaChartLine, FaLightbulb, FaTools } from 'react-icons/fa';
-import { SALES_REPORT_NAVS } from './SALES_REPORT_NAVIGATIONS';
+import { visibleSalesReportNavs } from './SALES_REPORT_NAVIGATIONS';
 import SalesReportFilters from './SalesReportFilters';
 import { presetRange } from '../commons/DateRangeButton';
 import PageDescription from '@/components/account/common/PageDescription';
 
 const SalesReports = ({ pageDescription }) => {
   const [openSidebar, setOpenSidebar] = useState(false);
+  // tabs of a higher plan than the company's are left out (utilities/planFeatures)
+  const SALES_REPORT_NAVS = visibleSalesReportNavs();
   const [selectedNav, setSelectedNav] = useState(SALES_REPORT_NAVS[0].name);
   // shared by every tab, so switching tabs keeps the same period, branches and comparison.
   // Starts on today, all branches, no comparison.
@@ -22,6 +24,9 @@ const SalesReports = ({ pageDescription }) => {
     // Filters panel (tabs with `filterPanel`): sales left out, and how days without sales count
     exclude: null, // { aboveAmount: number | null, scheduledOrders: boolean }
     emptyDays: 'count', // 'count' | 'closed' (left out of daily averages, gaps in charts)
+    // which figure a sale counts for (tabs with `toggles`, switches in the toolbar)
+    taxBasis: 'gross', // 'gross': including tax | 'net': excluding tax
+    discounts: 'include', // 'include': before cash discounts | 'exclude': after them
   }));
   const [branches, setBranches] = useState([]);
   const [loaded, setLoaded] = useState(null); // { insight, export } from the active tab
@@ -93,7 +98,8 @@ const SalesReports = ({ pageDescription }) => {
               setFilters={setFilters}
               branches={branches}
               canExport={Boolean(loaded?.export)}
-              filterPanel={Boolean(activeNav.filterPanel)}
+              filterPanel={activeNav.filterPanel || null}
+              toggles={activeNav.toggles || []}
               onExport={openExport}
             />
 

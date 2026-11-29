@@ -4,6 +4,7 @@ import Spinner from '@/components/account/common/Spinner';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import { fetchDailySalesReportService } from '@/services/reportServices';
 import KpiCard from '../../commons/KpiCard';
+import BasisNotice from '../../commons/BasisNotice';
 import {
   formatChange,
   formatCount,
@@ -31,7 +32,15 @@ const METRICS = [
   other. Gives the page its branch list, insight and export through onLoaded.
 */
 const DailySales = ({ filters, setFilters, onLoaded }) => {
-  const { from, to, branchIds, compare, exclude = null } = filters;
+  const {
+    from,
+    to,
+    branchIds,
+    compare,
+    exclude = null,
+    taxBasis,
+    discounts,
+  } = filters;
   // days without sales: 'count' (a ₦0 day) or 'closed' (left out of daily averages, chart gaps)
   const closedDays = filters.emptyDays === 'closed';
   const span = daysBetween(from, to);
@@ -39,7 +48,15 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
   const tooLong = span > MAX_DAYS;
   const compareTooLong = compareSpan > MAX_DAYS;
 
-  const requestKey = JSON.stringify({ from, to, branchIds, compare, exclude });
+  const requestKey = JSON.stringify({
+    from,
+    to,
+    branchIds,
+    compare,
+    exclude,
+    taxBasis,
+    discounts,
+  });
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState(null);
   const [result, setResult] = useState({ key: null, error: null });
@@ -201,6 +218,7 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
                 'Sales left out': excludedText(data.excluded),
               }
             : {}),
+          Figures: `${data.basis?.tax === 'net' ? 'Net (excluding tax)' : 'Gross (including tax)'}, ${data.basis?.discounts === 'exclude' ? 'after' : 'before'} cash discounts`,
           'Days with no sales': closedDays
             ? 'treated as closed (not in the daily average)'
             : 'counted as ₦0 days',
@@ -382,6 +400,12 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
       className={`flex flex-col gap-4 bg-white transition-opacity ${loading ? 'opacity-60' : ''}`}
     >
       {error && <ErrorInterface error={error} />}
+      {/* what the figures are: gross or net, before or after cash discounts */}
+      <BasisNotice
+        basis={data.basis}
+        discounts={data.totals.discount}
+        money={money}
+      />
 
       {/* what the Filters panel changed */}
       {(data.exclude || closedDays) && (
