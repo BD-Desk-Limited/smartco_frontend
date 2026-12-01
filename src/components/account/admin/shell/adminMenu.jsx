@@ -11,7 +11,6 @@ import {
   FaChartLine,
   FaExchangeAlt,
   FaMoneyCheckAlt,
-  FaCreditCard,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -115,14 +114,7 @@ export const ADMIN_MENU = [
     label: 'Branch Management',
     requiredAccess: 'Branch_Management',
   },
-  {
-    name: 'subscription',
-    Icon: FaCreditCard,
-    ActiveIcon: FaCreditCard,
-    link: '/subscription',
-    label: 'Subscription',
-    requiredAccess: 'Subscription_Management',
-  },
+  // the Subscription is a tab of My Profile (header picture), not a menu
 ];
 
 export const menuHref = (menu) =>
@@ -158,8 +150,9 @@ export const pageOpenWithoutPlan = (pathname = '', access) => {
 // level (or super admin / All_Access). Items with no requiredAccess show for
 // admins who have at least one access level granted.
 //
-// No plan in force (user.plan.access, from the server): only Subscription for those who manage
-// it, and Reports during the grace days. Everyone else sees the "subscription needed" screen.
+// No plan in force (user.plan.access, from the server): only Reports during the grace days, for
+// those who manage the subscription (they reach it under My Profile). Everyone else sees the
+// "subscription needed" screen.
 export const canSeeMenu = (user, menu) => {
   if (!user || user.role !== 'admin') return false;
   if (menu.superAdminOnly && !user.superAdmin) return false;
@@ -167,7 +160,6 @@ export const canSeeMenu = (user, menu) => {
 
   const access = user.plan?.access;
   if (access && access.status !== 'active') {
-    if (menu.name === 'subscription') return Boolean(access.manage);
     if (menu.name !== 'reports' || !access.reports) return false;
   }
 

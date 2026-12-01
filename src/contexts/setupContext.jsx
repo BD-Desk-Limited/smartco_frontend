@@ -15,12 +15,13 @@ import Spinner from '@/components/account/common/Spinner';
 const SetupContext = createContext();
 
 //pages that can be accessed whether setup is complete or not by anyone
-// (the subscription page too: a company whose trial ended before setup was finished must still
-// be able to pay; the admin shell decides who may open it)
+// (the subscription too, a tab of My Profile: a company whose trial ended before setup was
+// finished must still be able to pay; the admin shell decides who may open it)
 const publicPaths = [
   '/pages/auth/',
   '/pages/splash/',
   '/pages/account/admin/subscription',
+  '/pages/account/admin/my-profile',
 ];
 
 // Roles that are exempt from setup restrictions

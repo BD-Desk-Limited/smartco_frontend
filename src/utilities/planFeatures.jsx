@@ -52,7 +52,16 @@ export const usePlan = () => {
   };
 };
 
-export const SUBSCRIPTION_PATH = '/pages/account/admin/subscription';
+// the Subscription tab of My Profile (the old /admin/subscription page only forwards here, so
+// Paystack's return address keeps working)
+export const SUBSCRIPTION_PATH =
+  '/pages/account/admin/my-profile?tab=subscription';
+
+// SUBSCRIPTION_PATH with more query values: subscriptionLink({ plan: 'Pro' })
+export const subscriptionLink = (params = {}) => {
+  const extra = new URLSearchParams(params).toString();
+  return extra ? `${SUBSCRIPTION_PATH}&${extra}` : SUBSCRIPTION_PATH;
+};
 
 // every tab, with `locked` on those whose feature the company's plan does not include (they show
 // what the feature is and which plan has it). has: plan.has from usePlan() (utilities/planFeatures)

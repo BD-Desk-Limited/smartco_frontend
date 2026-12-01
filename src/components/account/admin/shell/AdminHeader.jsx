@@ -53,7 +53,15 @@ const Header = () => {
               {initials(user?.fullName)}
             </span>
           )}
-          <span className="hidden md:inline font-semibold text-sm whitespace-nowrap">{`Hello ${firstName(user?.fullName)},`}</span>
+          <span className="hidden md:flex flex-col items-start leading-tight">
+            <span className="font-semibold text-sm whitespace-nowrap">{`Hello ${firstName(user?.fullName)},`}</span>
+            {/* the super admin stands for the business too */}
+            {user?.superAdmin && user?.companyName && (
+              <span className="text-xs text-text-gray whitespace-nowrap max-w-[12rem] truncate">
+                {user.companyName}
+              </span>
+            )}
+          </span>
         </button>
       </div>
     </header>

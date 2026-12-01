@@ -1,17 +1,49 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
+import { cancelPeriodService } from '@/services/subscriptionServices';
 import {
   formatPlanDate,
   formatPrice,
   CYCLE_LABELS,
   KIND_LABELS,
   PAYMENT_STATUS,
+  REFUND_STATUS,
 } from './subscriptionFormat';
 
-// Payments made (and tried), and every subscription period the company has had.
-const SubscriptionHistory = ({ data }) => {
+/*
+  Payments made (and tried), and every subscription period the company has had. A paid period that
+  has not started can be cancelled for a full refund within refundDays of paying (the server says
+  which: periods[].refundable).
+*/
+const SubscriptionHistory = ({ data, onChanged }) => {
   const { payments, periods } = data;
   const now = new Date();
+  const [busy, setBusy] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+
+  const cancelPeriod = async (period) => {
+    const payment = payments.find(
+      (p) => String(p.period?.id) === String(period._id)
+    );
+    const amount = payment ? formatPrice(payment.amount, payment.currency) : '';
+    if (
+      !window.confirm(
+        `Cancel the ${period.plan} period starting ${formatPlanDate(period.startDate)}? ${amount ? `${amount} will` : 'The payment will'} be refunded to your card, and automatic renewal will be turned off. Your current plan stays until it ends.`
+      )
+    ) {
+      return;
+    }
+    setBusy(period._id);
+    setFeedback(null);
+    const response = await cancelPeriodService(period._id);
+    setBusy(null);
+    if (response.error) {
+      setFeedback({ error: true, text: response.error });
+      return;
+    }
+    setFeedback({ error: false, text: response.message });
+    onChanged(response.data);
+  };
 
   const periodState = (p) => {
     if (p.cancelledAt) return 'Cancelled';
@@ -27,9 +59,9 @@ const SubscriptionHistory = ({ data }) => {
         {payments.length === 0 ? (
           <p className="text-sm text-text-gray">No payments yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overflow-y-auto max-h-[20rem] scrollbar-thin relative">
             <table className="w-full text-sm min-w-[36rem]">
-              <thead>
+              <thead className="bg-gray-shadow10 sticky top-0 z-[10]">
                 <tr className="text-left text-text-gray border-b border-gray-shadow10">
                   <th className="py-2 pr-3 font-medium">Date</th>
                   <th className="py-2 pr-3 font-medium">Plan</th>
@@ -40,10 +72,12 @@ const SubscriptionHistory = ({ data }) => {
               </thead>
               <tbody>
                 {payments.map((p) => {
-                  const status = PAYMENT_STATUS[p.status] || {
-                    label: p.status,
-                    className: '',
-                  };
+                  const status = (p.refund?.status &&
+                    REFUND_STATUS[p.refund.status]) ||
+                    PAYMENT_STATUS[p.status] || {
+                      label: p.status,
+                      className: '',
+                    };
                   return (
                     <tr
                       key={p.reference}
@@ -77,6 +111,12 @@ const SubscriptionHistory = ({ data }) => {
                             {p.failureReason}
                           </p>
                         )}
+                        {p.refund?.status === 'failed' &&
+                          p.refund.failureReason && (
+                            <p className="text-xs text-text-gray mt-1">
+                              {p.refund.failureReason}
+                            </p>
+                          )}
                       </td>
                     </tr>
                   );
@@ -91,10 +131,25 @@ const SubscriptionHistory = ({ data }) => {
         <h2 className="text-lg font-semibold text-text-black">
           Subscription periods
         </h2>
+        {periods.some((p) => p.refundable) && (
+          <p className="text-sm text-text-gray">
+            A paid period that has not started yet can be cancelled for a full
+            refund within {data.refundDays}{' '}
+            {data.refundDays === 1 ? 'day' : 'days'} of paying.
+          </p>
+        )}
+        {feedback && (
+          <p
+            role="status"
+            className={`text-sm ${feedback.error ? 'text-red-700' : 'text-green-800'}`}
+          >
+            {feedback.text}
+          </p>
+        )}
         {periods.length === 0 ? (
           <p className="text-sm text-text-gray">None yet.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-gray-shadow10">
+          <ul className="flex flex-col divide-y divide-gray-shadow10 overflow-auto max-h-[20rem] scrollbar-thin">
             {periods.map((p) => (
               <li
                 key={p._id}
@@ -106,10 +161,29 @@ const SubscriptionHistory = ({ data }) => {
                     · {KIND_LABELS[p.kind] || p.kind}
                   </span>
                 </span>
-                <span className="text-text-gray">
-                  {formatPlanDate(p.startDate)} –{' '}
-                  {p.endDate ? formatPlanDate(p.endDate) : 'no end date'} ·{' '}
-                  {periodState(p)}
+                <span className="flex flex-col sm:items-end gap-1">
+                  <span className="text-text-gray">
+                    {formatPlanDate(p.startDate)} –{' '}
+                    {p.endDate ? formatPlanDate(p.endDate) : 'no end date'} ·{' '}
+                    {periodState(p)}
+                    {p.refundStatus &&
+                      ` · ${REFUND_STATUS[p.refundStatus]?.label || ''}`}
+                  </span>
+                  {p.refundable && (
+                    <span className="flex flex-row flex-wrap items-center gap-2">
+                      <span className="text-xs text-text-gray">
+                        Refundable until {formatPlanDate(p.refundableUntil)}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={Boolean(busy)}
+                        onClick={() => cancelPeriod(p)}
+                        className="px-3 py-1 rounded-md border border-red-300 text-red-700 text-xs hover:bg-red-50 disabled:opacity-50"
+                      >
+                        {busy === p._id ? 'Cancelling…' : 'Cancel and refund'}
+                      </button>
+                    </span>
+                  )}
                 </span>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaSearch } from 'react-icons/fa';
+import { useAuth } from '@/contexts/authContext';
 // Generated from the folders under app/pages/account/admin; never edit by hand.
 // See scripts/generateSearchIndex.mjs.
 import PAGES from '@/generated/searchIndex.json';
@@ -17,6 +18,7 @@ const PREPARED_PAGES = prepareEntries(PAGES);
 // My Profile tab. Ctrl+K (Cmd+K on Mac) focuses it from anywhere.
 const AppSearch = () => {
   const router = useRouter();
+  const { user } = useAuth();
   const inputRef = useRef(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -33,9 +35,14 @@ const AppSearch = () => {
   const loadProfileTabs = () => {
     if (profileTabs.length) return;
     import('../my-profile/components/PROFILE_MENU_ITEMS')
-      .then(({ PROFILE_MENU_ITEMS }) =>
+      .then(({ PROFILE_MENU_ITEMS, visibleProfileItems }) =>
         setProfileTabs(
-          prepareEntries(profileTabEntries(PROFILE_MENU_ITEMS, PROFILE_PATH))
+          prepareEntries(
+            profileTabEntries(
+              visibleProfileItems(PROFILE_MENU_ITEMS, user),
+              PROFILE_PATH
+            )
+          )
         )
       )
       .catch(() => {}); // pages still work without the tabs

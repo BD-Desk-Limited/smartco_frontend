@@ -304,3 +304,44 @@ export const getAllTeamsByCompanyID = async () => {
     return { error: 'error fetching teams, please try again' };
   }
 };
+
+const postMe = async (path, body, fallback) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/users/me${path}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(body),
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return { error: payload.message || fallback };
+  } catch (error) {
+    console.error(fallback, error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// Changing your own email / phone: codes go to your current email (always), and the new email /
+// phone. -> { data: { sentTo: { current, email, phone }, expiresAt } }
+export const startMyContactChangeService = ({ email, phoneNumber }) =>
+  postMe(
+    '/contact-change',
+    { email, phoneNumber },
+    'Could not send the verification codes.'
+  );
+
+// { currentCode, emailCode?, phoneCode? } -> { data: { _id, fullName, email, phoneNumber } }
+export const confirmMyContactChangeService = (codes) =>
+  postMe(
+    '/contact-change/confirm',
+    codes,
+    'Could not change your contact details.'
+  );

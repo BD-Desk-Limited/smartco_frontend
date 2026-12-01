@@ -10,6 +10,7 @@ import MobileAdminNav from './MobileAdminNav';
 import { ADMIN_BASE_PATH, pageOpenWithoutPlan } from './adminMenu';
 import NonSetupAdminDisplay from '../dashboard/components/setups/NonSetupAdminDisplay';
 import PlanNotice from '../subscription/PlanNotice';
+import ReactivateAccount from '../subscription/ReactivateAccount';
 import Spinner from '../../common/Spinner';
 import {
   PageDescriptionBar,
@@ -35,6 +36,8 @@ const EXCLUDED = [
 // Pages are always rendered in the same spot in the tree, whether or not the
 // menus show, so they are never remounted when auth/setup finishes loading.
 //
+// Deactivated company (user.companyActive false): only its super admin can sign in; they see the
+// Reactivate screen instead of any page.
 // No plan in force (user.plan.access, from the server): admins who cannot manage the subscription
 // get the "subscription needed" screen instead of any page; those who can are kept to the
 // Subscription page (and Reports during the grace days). See canSeeMenu / pageOpenWithoutPlan.
@@ -46,7 +49,13 @@ const AdminShell = ({ children }) => {
   const { access } = usePlan();
 
   const isAdmin = !isLoading && user?.role === 'admin';
-  const noPlan = isAdmin && Boolean(user?.plan) && access.status !== 'active';
+  // a deactivated company: only its super admin gets in, and sees nothing but the way back
+  const deactivated = isAdmin && user?.companyActive === false;
+  const noPlan =
+    isAdmin &&
+    !deactivated &&
+    Boolean(user?.plan) &&
+    access.status !== 'active';
   const blocked = noPlan && access.blocked;
   const offLimits =
     noPlan && !blocked && !pageOpenWithoutPlan(pathname, access);
@@ -58,6 +67,7 @@ const AdminShell = ({ children }) => {
   const showMenus =
     isAdmin && // non-admins get the page's own "no access" screen
     !blocked &&
+    !deactivated &&
     !EXCLUDED.some((rule) => rule({ pathname, setupComplete }));
 
   return (
@@ -73,13 +83,20 @@ const AdminShell = ({ children }) => {
             id="admin-main"
             className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar"
           >
-            {blocked ? (
+            {deactivated ? (
+              <ReactivateAccount />
+            ) : blocked ? (
               <NonSetupAdminDisplay reason="subscription" />
             ) : offLimits ? (
               <Spinner />
             ) : (
               <>
-                {isAdmin && <PlanNotice />}
+                {/* PlanNotice reads ?tab= (useSearchParams), so it needs its own Suspense */}
+                {isAdmin && (
+                  <React.Suspense fallback={null}>
+                    <PlanNotice />
+                  </React.Suspense>
+                )}
                 {children}
               </>
             )}

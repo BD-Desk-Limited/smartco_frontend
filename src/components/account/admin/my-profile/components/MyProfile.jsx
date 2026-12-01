@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { FaRegUser, FaUser } from 'react-icons/fa';
 import SubHeader from '../../shell/SubHeader';
 import Header from '../../shell/AdminHeader';
-import { PROFILE_MENU_ITEMS } from './PROFILE_MENU_ITEMS';
+import { useAuth } from '@/contexts/authContext';
+import { PROFILE_MENU_ITEMS, visibleProfileItems } from './PROFILE_MENU_ITEMS';
 import SideMenu from './SideMenu';
 import MobileProfileMenu from './MobileProfileMenu';
 
@@ -36,6 +37,11 @@ const findPathTo = (items, name, parents = []) => {
 };
 
 const MyProfile = () => {
+  const { user } = useAuth();
+  const items = useMemo(
+    () => visibleProfileItems(PROFILE_MENU_ITEMS, user),
+    [user]
+  );
   const [activePath, setActivePath] = useState(['personal-information']);
   const searchParams = useSearchParams();
   const tab = searchParams.get('tab');
@@ -45,15 +51,15 @@ const MyProfile = () => {
   const [appliedTab, setAppliedTab] = useState(null);
   if (tab !== appliedTab) {
     setAppliedTab(tab);
-    const path = tab && findPathTo(PROFILE_MENU_ITEMS, tab);
+    const path = tab && findPathTo(items, tab);
     if (path) setActivePath(path);
   }
   const [hoverPath, setHoverPath] = useState([]);
   const closeTimer = useRef(null);
 
   const activeChain = useMemo(
-    () => resolvePath(PROFILE_MENU_ITEMS, activePath),
-    [activePath]
+    () => resolvePath(items, activePath),
+    [items, activePath]
   );
   const activeItem = activeChain[activeChain.length - 1];
 
@@ -91,7 +97,7 @@ const MyProfile = () => {
 
       <div className="flex flex-col md:flex-row gap-3 md:gap-4 w-full md:overflow-y-hidden bg-text-white flex-1 p-2 md:p-4 items-stretch md:items-start">
         <MobileProfileMenu
-          items={PROFILE_MENU_ITEMS}
+          items={items}
           activePath={activePath}
           activeChain={activeChain}
           onSelect={handleSelect}
@@ -108,7 +114,7 @@ const MyProfile = () => {
             onMouseEnter={() => clearTimeout(closeTimer.current)}
           >
             <SideMenu
-              items={PROFILE_MENU_ITEMS}
+              items={items}
               depth={0}
               parentPath={[]}
               hoverPath={hoverPath}

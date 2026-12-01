@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { FaTimes } from 'react-icons/fa';
 import { usePlan, SUBSCRIPTION_PATH } from '@/utilities/planFeatures';
 import { formatPlanDate } from './subscriptionFormat';
@@ -25,11 +25,15 @@ const readDismissed = () => {
 const PlanNotice = () => {
   const plan = usePlan();
   const pathname = usePathname() || '';
+  const searchParams = useSearchParams();
   const [dismissed, setDismissed] = useState(readDismissed);
   const { access } = plan;
   if (!plan.name || !access.manage) return null;
 
-  const onSubscriptionPage = pathname.startsWith(SUBSCRIPTION_PATH);
+  // the Subscription tab of My Profile (SUBSCRIPTION_PATH)
+  const onSubscriptionPage =
+    pathname.startsWith(SUBSCRIPTION_PATH.split('?')[0]) &&
+    searchParams.get('tab') === 'subscription';
   let notice = null;
 
   if (access.status === 'grace') {

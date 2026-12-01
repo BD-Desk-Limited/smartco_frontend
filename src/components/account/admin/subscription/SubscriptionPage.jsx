@@ -2,10 +2,6 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FaCreditCard } from 'react-icons/fa';
-import Header from '@/components/account/admin/shell/AdminHeader';
-import SubHeader from '@/components/account/admin/shell/SubHeader';
-import { PageAccessRequirement } from '@/components/account/common/PageAccessRequirement';
 import Spinner from '@/components/account/common/Spinner';
 import { useAuth } from '@/contexts/authContext';
 import { getUserService } from '@/services/authServices';
@@ -113,7 +109,7 @@ const SubscriptionContent = () => {
   const data = result.data;
 
   return (
-    <div className="flex flex-col gap-4 p-3 md:p-6 max-w-6xl w-full mx-auto">
+    <div className="flex flex-col gap-4 w-full">
       {notice && (
         <div
           role="status"
@@ -142,7 +138,7 @@ const SubscriptionContent = () => {
         <>
           <CurrentPlan data={data} onChanged={onChanged} />
           <PlanPicker data={data} highlight={highlight} />
-          <SubscriptionHistory data={data} />
+          <SubscriptionHistory data={data} onChanged={onChanged} />
           <AccountActions data={data} companyName={user?.companyName} />
         </>
       )}
@@ -150,27 +146,14 @@ const SubscriptionContent = () => {
   );
 };
 
-const SubscriptionPage = () => {
-  // the super admin, admins with Subscription_Management (or All_Access)
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Subscription_Management'
-  );
-  if (accessCheckFailed) return accessCheckFailed;
-  return (
-    <div className="h-full overflow-y-auto w-full">
-      <div className="w-full sticky top-0 z-[60]">
-        <Header />
-      </div>
-      <SubHeader
-        FirstComponents={<FaCreditCard className="mx-1 text-text-gray" />}
-        title="Subscription"
-      />
-      <Suspense fallback={<Spinner />}>
-        <SubscriptionContent />
-      </Suspense>
-    </div>
-  );
-};
+/*
+  The Subscription tab of My Profile (PROFILE_MENU_ITEMS; shown to the super admin and admins with
+  Subscription_Management). It reads ?reference= (back from Paystack) and ?plan= from the URL.
+*/
+const SubscriptionTab = () => (
+  <Suspense fallback={<Spinner />}>
+    <SubscriptionContent />
+  </Suspense>
+);
 
-export default SubscriptionPage;
+export default SubscriptionTab;

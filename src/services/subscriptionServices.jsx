@@ -29,7 +29,7 @@ const request = async (method, path, body) => {
 // -> { plan, access, currency, cycles, plans: [{ name, features: [{ feature, label, description }],
 //      prices: { monthly, yearly }, startsAt }], trial, graceDays,
 //      billing: { autoRenew, plan, cycle, card, lastRenewalError, lastRenewalAttemptAt },
-//      periods: [...], payments: [...], paymentsReady, canDeactivate, canRequestData, lastDataRequestAt }
+//      refundDays, periods: [{ ..., refundable, refundableUntil, refundStatus }], payments: [...], paymentsReady, canDeactivate, canRequestData, lastDataRequestAt }
 export const fetchSubscriptionService = () => request('GET', '/subscriptions');
 
 // -> { authorizationUrl, reference }: send the browser to authorizationUrl (Paystack)
@@ -46,6 +46,13 @@ export const setAutoRenewService = (body) =>
 
 export const removeCardService = () => request('DELETE', '/subscriptions/card');
 
+// a paid period that has not started yet (periods[].refundable): cancel it and refund it in full
+export const cancelPeriodService = (periodId) =>
+  request(
+    'POST',
+    `/subscriptions/periods/${encodeURIComponent(periodId)}/cancel`
+  );
+
 // super admin: email support for a copy of the business data
 export const requestDataService = (message) =>
   request('POST', '/subscriptions/data-request', { message });
@@ -53,3 +60,7 @@ export const requestDataService = (message) =>
 // super admin: deactivate the company (everyone is signed out of it)
 export const deactivateCompanyService = (companyId) =>
   request('PATCH', `/companies/${companyId}/deactivate`);
+
+// super admin of a deactivated company: bring it back (everyone can sign in again)
+export const activateCompanyService = (companyId) =>
+  request('PATCH', `/companies/${companyId}/activate`);

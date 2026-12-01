@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { FaLock } from 'react-icons/fa';
-import { usePlan, SUBSCRIPTION_PATH } from '@/utilities/planFeatures';
+import { usePlan, subscriptionLink } from '@/utilities/planFeatures';
 
 /*
   Shown where a feature would be when the company's plan does not include it: what the feature
@@ -18,7 +18,7 @@ const UpgradeHint = ({ feature, compact = false }) => {
 
   const action = plan.access.manage ? (
     <Link
-      href={`${SUBSCRIPTION_PATH}?plan=${encodeURIComponent(info.plan)}`}
+      href={subscriptionLink({ plan: info.plan })}
       className="inline-flex items-center px-4 py-2 rounded-md bg-brand-green text-white text-sm font-semibold hover:bg-green-shadow1"
     >
       See the {info.plan} plan

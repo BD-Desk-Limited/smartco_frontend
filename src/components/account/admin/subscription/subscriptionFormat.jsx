@@ -39,3 +39,17 @@ export const PAYMENT_STATUS = {
   pending: { label: 'Waiting', className: 'bg-amber-100 text-amber-800' },
   failed: { label: 'Failed', className: 'bg-red-100 text-red-800' },
 };
+
+// a payment given back (its period was cancelled before it started)
+export const REFUND_STATUS = {
+  requested: {
+    label: 'Refund pending',
+    className: 'bg-amber-100 text-amber-800',
+  },
+  pending: {
+    label: 'Refund pending',
+    className: 'bg-amber-100 text-amber-800',
+  },
+  processed: { label: 'Refunded', className: 'bg-blue-100 text-blue-800' },
+  failed: { label: 'Refund failed', className: 'bg-red-100 text-red-800' },
+};

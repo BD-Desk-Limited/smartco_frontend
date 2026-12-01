@@ -11,7 +11,7 @@ import { formatPlanDate } from './subscriptionFormat';
 /*
   Super admin only: ask us for a copy of the business data (emails support), and deactivate the
   company (moved here from the sidebar). Deactivating signs everyone out of the company, and
-  nobody (the super admin included) can sign in again until support reactivates it.
+  only the super admin can sign in again, to reactivate it (ReactivateAccount) or ask for the data.
 */
 const AccountActions = ({ data, companyName }) => {
   const { user, logOut } = useAuth();
@@ -93,8 +93,10 @@ const AccountActions = ({ data, companyName }) => {
           </h2>
           <p className="text-sm text-text-gray">
             Closes the business account for everyone, stops automatic renewal
-            and signs you out. Your data is kept, but nobody can sign in again
-            until our support team reactivates it.
+            and signs you out. Your business data is kept for{' '}
+            {data.dataRetentionDays} days, and you can ask us for a copy of it
+            at any time in those days. Only you can sign in again, to reactivate
+            the account if you come back.
           </p>
           <button
             type="button"
@@ -109,6 +111,7 @@ const AccountActions = ({ data, companyName }) => {
       {confirming && (
         <DeactivateDialog
           companyName={companyName}
+          retentionDays={data.dataRetentionDays}
           onClose={() => setConfirming(false)}
           onDeactivate={async () => {
             const response = await deactivateCompanyService(user.company);
@@ -122,7 +125,12 @@ const AccountActions = ({ data, companyName }) => {
 };
 
 // asks for the company name to be typed, so it cannot be done by a stray click
-const DeactivateDialog = ({ companyName, onClose, onDeactivate }) => {
+const DeactivateDialog = ({
+  companyName,
+  retentionDays,
+  onClose,
+  onDeactivate,
+}) => {
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -160,8 +168,10 @@ const DeactivateDialog = ({ companyName, onClose, onDeactivate }) => {
           Deactivate {companyName || 'this account'}?
         </h2>
         <p className="text-sm text-text-gray">
-          Everyone is signed out and nobody can sign in again until our support
-          team reactivates the account. Type <strong>{expected}</strong> to
+          Everyone is signed out and only you can sign in again, to reactivate
+          it or request a copy of your data. Your data is kept for the next{' '}
+          {retentionDays} days, then deleted. Time left on a paid plan keeps
+          running and is not refunded. Type <strong>{expected}</strong> to
           confirm.
         </p>
         <input
