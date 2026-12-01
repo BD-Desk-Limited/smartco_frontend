@@ -6,14 +6,16 @@ import ExportContent from '@/components/account/common/ExportContent';
 import { REPORTS_SUBMENUS } from '../commons/REPORTS_SUBMENUS';
 import { FaChartLine, FaLightbulb, FaTools } from 'react-icons/fa';
 import { visibleSalesReportNavs } from './SALES_REPORT_NAVIGATIONS';
+import { usePlan } from '@/utilities/planFeatures';
 import SalesReportFilters from './SalesReportFilters';
 import { presetRange } from '../commons/DateRangeButton';
 import PageDescription from '@/components/account/common/PageDescription';
 
 const SalesReports = ({ pageDescription }) => {
   const [openSidebar, setOpenSidebar] = useState(false);
-  // tabs of a higher plan than the company's are left out (utilities/planFeatures)
-  const SALES_REPORT_NAVS = visibleSalesReportNavs();
+  // tabs of features the company's plan does not have are left out (plan.has)
+  const plan = usePlan();
+  const SALES_REPORT_NAVS = visibleSalesReportNavs(plan.has);
   const [selectedNav, setSelectedNav] = useState(SALES_REPORT_NAVS[0].name);
   // shared by every tab, so switching tabs keeps the same period, branches and comparison.
   // Starts on today, all branches, no comparison.
@@ -68,7 +70,10 @@ const SalesReports = ({ pageDescription }) => {
     setLoaded(null);
   };
 
-  const activeNav = SALES_REPORT_NAVS.find((n) => n.name === selectedNav);
+  // a tab the plan no longer includes (e.g. a plan just ended) falls back to the first one
+  const activeNav =
+    SALES_REPORT_NAVS.find((n) => n.name === selectedNav) ||
+    SALES_REPORT_NAVS[0];
   const ActiveReport = activeNav.component;
 
   return (

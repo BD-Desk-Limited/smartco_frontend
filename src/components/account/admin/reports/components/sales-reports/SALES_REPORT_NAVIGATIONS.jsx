@@ -11,9 +11,9 @@ import SalesByCategory from './sales-by-product-category/SalesByCategory';
 import SalesByBranch from './sales-by-branches/SalesByBranch';
 import CustomerSales from './sales-by-customer/CustomerSales';
 import BasketAnalysis from './basket-analysis/BasketAnalysis';
-import { hasFeature } from '@/utilities/planFeatures';
 
-// `feature`: a higher-plan feature; the tab only shows when hasFeature(feature) (see visibleSalesReportNavs).
+// `feature`: a plan feature; the tab only shows when the company's plan has it (plan.has, see
+// visibleSalesReportNavs). Which plans have which features is decided on the server only.
 export const SALES_REPORT_NAVS = [
   {
     name: 'total-sales',
@@ -77,7 +77,7 @@ export const SALES_REPORT_NAVS = [
     filterPanel: ['exclude'],
     component: SalesBySeller,
   },
-  // Plus plan: hidden until the company's plan has shifts (utilities/planFeatures)
+  // plan feature: hidden unless the company's plan has shifts
   {
     name: 'sales-by-shift',
     label: 'Sales by Shift',
@@ -118,6 +118,6 @@ export const SALES_REPORT_NAVS = [
   },
 ];
 
-// the tabs this company's plan includes
-export const visibleSalesReportNavs = () =>
-  SALES_REPORT_NAVS.filter((nav) => !nav.feature || hasFeature(nav.feature));
+// the tabs this company's plan includes. has: plan.has from usePlan() (utilities/planFeatures)
+export const visibleSalesReportNavs = (has) =>
+  SALES_REPORT_NAVS.filter((nav) => !nav.feature || has(nav.feature));
