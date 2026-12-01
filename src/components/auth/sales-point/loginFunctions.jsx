@@ -102,6 +102,11 @@ const handleOnlineLogin = async (
     });
 
     if (response.error) {
+      // the company has no plan in force: the server said no, so the offline login must not let them in
+      if (response.code === 'SUBSCRIPTION_REQUIRED') {
+        setError(response.error);
+        return;
+      }
       const hasOfflineAccess = !!storedOfflineToken(
         companyData?.id,
         body.staffId

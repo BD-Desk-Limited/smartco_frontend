@@ -53,6 +53,12 @@ export const allAccess = [
     allowedGrantOthers: true,
   },
   {
+    // the company's plan: see it, pay for it, cancel it (the super admin always can)
+    accessName: 'Subscription_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
     // cash reconciliation: check and approve what managers declare as banked
     accessName: 'Finance_Management',
     accessGranted: true,

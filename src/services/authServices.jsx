@@ -87,7 +87,8 @@ export const checkDeviceAuthorizationService = async ({
       }
     );
     const payload = await response.json().catch(() => ({}));
-    if (response.ok && payload.isAuthorized) return { data: payload.companyData };
+    if (response.ok && payload.isAuthorized)
+      return { data: payload.companyData };
     // unauthorized: the company no longer trusts this device (not a network problem)
     return {
       error: payload.message || 'This device is not authorized',
@@ -305,7 +306,8 @@ export const salesPointLoginService = async (body) => {
     } else {
       const errorData = await response.json();
       const errorMessage = errorData.message;
-      return { error: errorMessage };
+      // code 'SUBSCRIPTION_REQUIRED': no plan in force (no offline login either)
+      return { error: errorMessage, code: errorData.code };
     }
   } catch (error) {
     console.error('Error:', error);

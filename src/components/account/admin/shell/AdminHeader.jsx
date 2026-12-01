@@ -8,7 +8,6 @@ import AppSearch from './AppSearch';
 import { PageDescriptionButton } from '@/components/account/common/PageDescriptionSlot';
 import NotificationBell from '@/components/notifications/NotificationBell';
 
-
 // Top bar on every admin page. Fixed height (h-14) so sticky sub headers can sit
 // right under it (top-14). On phones the Back label and the greeting are hidden,
 // and the page description sits behind the lightbulb button.

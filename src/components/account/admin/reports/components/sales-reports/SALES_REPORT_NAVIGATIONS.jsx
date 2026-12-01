@@ -14,7 +14,7 @@ import BasketAnalysis from './basket-analysis/BasketAnalysis';
 
 // `feature`: a plan feature; the tab only shows when the company's plan has it (plan.has, see
 // visibleSalesReportNavs). Which plans have which features is decided on the server only.
-export const SALES_REPORT_NAVS = [
+export const SALES_REPORT_NAVS_MAP = [
   {
     name: 'total-sales',
     label: 'Total Sales',
@@ -77,7 +77,7 @@ export const SALES_REPORT_NAVS = [
     filterPanel: ['exclude'],
     component: SalesBySeller,
   },
-  // plan feature: hidden unless the company's plan has shifts
+  // plan feature: shown locked (an upgrade hint) unless the company's plan has shifts
   {
     name: 'sales-by-shift',
     label: 'Sales by Shift',
@@ -117,7 +117,3 @@ export const SALES_REPORT_NAVS = [
     component: BasketAnalysis,
   },
 ];
-
-// the tabs this company's plan includes. has: plan.has from usePlan() (utilities/planFeatures)
-export const visibleSalesReportNavs = (has) =>
-  SALES_REPORT_NAVS.filter((nav) => !nav.feature || has(nav.feature));

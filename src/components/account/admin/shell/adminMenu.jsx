@@ -11,6 +11,7 @@ import {
   FaChartLine,
   FaExchangeAlt,
   FaMoneyCheckAlt,
+  FaCreditCard,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -114,6 +115,14 @@ export const ADMIN_MENU = [
     label: 'Branch Management',
     requiredAccess: 'Branch_Management',
   },
+  {
+    name: 'subscription',
+    Icon: FaCreditCard,
+    ActiveIcon: FaCreditCard,
+    link: '/subscription',
+    label: 'Subscription',
+    requiredAccess: 'Subscription_Management',
+  },
 ];
 
 export const menuHref = (menu) =>
@@ -132,13 +141,35 @@ export const menuNameForPath = (pathname = '') => {
   return match ? match.name : null;
 };
 
+// Pages a subscription manager may open while no plan is in force (user.plan.access)
+export const pageOpenWithoutPlan = (pathname = '', access) => {
+  const rest = pathname.replace(ADMIN_BASE_PATH, '').replace(/\/+$/, '');
+  if (!access?.manage) return false;
+  if (rest === '/subscription' || rest.startsWith('/subscription/'))
+    return true;
+  if (rest === '/my-profile' || rest.startsWith('/my-profile/')) return true;
+  return (
+    Boolean(access.reports) &&
+    (rest === '/reports' || rest.startsWith('/reports/'))
+  );
+};
+
 // Same rules the sidebar has always used: admin role, plus the menu's access
 // level (or super admin / All_Access). Items with no requiredAccess show for
 // admins who have at least one access level granted.
+//
+// No plan in force (user.plan.access, from the server): only Subscription for those who manage
+// it, and Reports during the grace days. Everyone else sees the "subscription needed" screen.
 export const canSeeMenu = (user, menu) => {
   if (!user || user.role !== 'admin') return false;
   if (menu.superAdminOnly && !user.superAdmin) return false;
   if (menu.nonSuperAdminOnly && user.superAdmin) return false;
+
+  const access = user.plan?.access;
+  if (access && access.status !== 'active') {
+    if (menu.name === 'subscription') return Boolean(access.manage);
+    if (menu.name !== 'reports' || !access.reports) return false;
+  }
 
   const granted = (user.accessLevel || []).filter((a) => a.accessGranted);
   return (

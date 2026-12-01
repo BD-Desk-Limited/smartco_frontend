@@ -4,8 +4,10 @@ import SubHeader from '../../../shell/SubHeader';
 import SideBar from '../../../shell/SideBar';
 import ExportContent from '@/components/account/common/ExportContent';
 import { REPORTS_SUBMENUS } from '../commons/REPORTS_SUBMENUS';
-import { FaChartLine, FaLightbulb, FaTools } from 'react-icons/fa';
-import { visibleSalesReportNavs } from './SALES_REPORT_NAVIGATIONS';
+import { FaChartLine, FaLightbulb, FaLock, FaTools } from 'react-icons/fa';
+import UpgradeHint from '@/components/account/common/UpgradeHint';
+import { visibleNavsByPlanType } from '@/utilities/planFeatures';
+import { SALES_REPORT_NAVS_MAP } from './SALES_REPORT_NAVIGATIONS';
 import { usePlan } from '@/utilities/planFeatures';
 import SalesReportFilters from './SalesReportFilters';
 import { presetRange } from '../commons/DateRangeButton';
@@ -13,9 +15,12 @@ import PageDescription from '@/components/account/common/PageDescription';
 
 const SalesReports = ({ pageDescription }) => {
   const [openSidebar, setOpenSidebar] = useState(false);
-  // tabs of features the company's plan does not have are left out (plan.has)
+  // tabs of features the company's plan does not have show locked, with an upgrade hint (plan.has)
   const plan = usePlan();
-  const SALES_REPORT_NAVS = visibleSalesReportNavs(plan.has);
+  const SALES_REPORT_NAVS = visibleNavsByPlanType(
+    SALES_REPORT_NAVS_MAP,
+    plan.has
+  );
   const [selectedNav, setSelectedNav] = useState(SALES_REPORT_NAVS[0].name);
   // shared by every tab, so switching tabs keeps the same period, branches and comparison.
   // Starts on today, all branches, no comparison.
@@ -70,7 +75,6 @@ const SalesReports = ({ pageDescription }) => {
     setLoaded(null);
   };
 
-  // a tab the plan no longer includes (e.g. a plan just ended) falls back to the first one
   const activeNav =
     SALES_REPORT_NAVS.find((n) => n.name === selectedNav) ||
     SALES_REPORT_NAVS[0];
@@ -127,13 +131,21 @@ const SalesReports = ({ pageDescription }) => {
                         : 'text-text-gray hover:bg-gray-shadow10'
                   } hover:bg-green-shadow8`}
                 >
+                  {nav.locked && (
+                    <FaLock
+                      aria-label="Not on your plan"
+                      className="inline mr-1 text-[10px] align-baseline"
+                    />
+                  )}
                   {nav.label}
                 </button>
               ))}
             </nav>
           </div>
 
-          {ActiveReport ? (
+          {activeNav.locked ? (
+            <UpgradeHint feature={activeNav.feature} />
+          ) : ActiveReport ? (
             <ActiveReport
               filters={filters}
               setFilters={setFilters}

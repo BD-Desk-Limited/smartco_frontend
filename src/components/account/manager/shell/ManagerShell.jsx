@@ -5,6 +5,8 @@ import { useAuth } from '@/contexts/authContext';
 import ManagerHeader from './ManagerHeader';
 import { usePathname } from 'next/navigation';
 import { useSetup } from '@/contexts/setupContext';
+import { usePlan } from '@/utilities/planFeatures';
+import NonSetupAdminDisplay from '../../admin/dashboard/components/setups/NonSetupAdminDisplay';
 import ManagerSideBar from './ManagerSideBar';
 import { MANAGER_BASE_PATH } from './MANAGER_MENU';
 import MobileManagerNav from './MobileManagerNav';
@@ -28,10 +30,19 @@ const ManagerShell = ({ children }) => {
   const { user, isAuthenticated, isLoading } = useAuth();
   const pathname = usePathname() || '';
   const { setupComplete } = useSetup();
+  const { access } = usePlan();
+
+  // no plan in force: managers can do nothing until it is renewed (the server refuses too)
+  const blocked =
+    !isLoading &&
+    user?.role === 'manager' &&
+    Boolean(user?.plan) &&
+    access.blocked;
 
   const showMenus =
     !isLoading &&
     user?.role === 'manager' &&
+    !blocked &&
     !EXCLUDED.some((rule) => rule({ pathname, setupComplete }));
 
   React.useEffect(() => {
@@ -60,12 +71,18 @@ const ManagerShell = ({ children }) => {
             className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar"
           >
             {/* the header stays at the top while the page scrolls under it */}
-            {isManager && (
-              <div className="sticky top-0 z-[60]">
-                <ManagerHeader />
-              </div>
+            {blocked ? (
+              <NonSetupAdminDisplay reason="subscription" />
+            ) : (
+              <>
+                {isManager && (
+                  <div className="sticky top-0 z-[60]">
+                    <ManagerHeader />
+                  </div>
+                )}
+                {children}
+              </>
             )}
-            {children}
           </main>
           <PageDescriptionBar />
           {showMenus && <MobileManagerNav />}

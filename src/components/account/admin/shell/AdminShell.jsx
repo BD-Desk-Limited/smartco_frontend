@@ -1,12 +1,16 @@
 'use client';
 
 import React from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/authContext';
 import { useSetup } from '@/contexts/setupContext';
+import { usePlan, SUBSCRIPTION_PATH } from '@/utilities/planFeatures';
 import AdminSideBar from './AdminSideBar';
 import MobileAdminNav from './MobileAdminNav';
-import { ADMIN_BASE_PATH } from './adminMenu';
+import { ADMIN_BASE_PATH, pageOpenWithoutPlan } from './adminMenu';
+import NonSetupAdminDisplay from '../dashboard/components/setups/NonSetupAdminDisplay';
+import PlanNotice from '../subscription/PlanNotice';
+import Spinner from '../../common/Spinner';
 import {
   PageDescriptionBar,
   PageDescriptionProvider,
@@ -30,14 +34,30 @@ const EXCLUDED = [
 //
 // Pages are always rendered in the same spot in the tree, whether or not the
 // menus show, so they are never remounted when auth/setup finishes loading.
+//
+// No plan in force (user.plan.access, from the server): admins who cannot manage the subscription
+// get the "subscription needed" screen instead of any page; those who can are kept to the
+// Subscription page (and Reports during the grace days). See canSeeMenu / pageOpenWithoutPlan.
 const AdminShell = ({ children }) => {
   const pathname = usePathname() || '';
+  const router = useRouter();
   const { user, isLoading } = useAuth();
   const { setupComplete } = useSetup();
+  const { access } = usePlan();
+
+  const isAdmin = !isLoading && user?.role === 'admin';
+  const noPlan = isAdmin && Boolean(user?.plan) && access.status !== 'active';
+  const blocked = noPlan && access.blocked;
+  const offLimits =
+    noPlan && !blocked && !pageOpenWithoutPlan(pathname, access);
+
+  React.useEffect(() => {
+    if (offLimits) router.replace(SUBSCRIPTION_PATH);
+  }, [offLimits, router]);
 
   const showMenus =
-    !isLoading &&
-    user?.role === 'admin' && // non-admins get the page's own "no access" screen
+    isAdmin && // non-admins get the page's own "no access" screen
+    !blocked &&
     !EXCLUDED.some((rule) => rule({ pathname, setupComplete }));
 
   return (
@@ -53,7 +73,16 @@ const AdminShell = ({ children }) => {
             id="admin-main"
             className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar"
           >
-            {children}
+            {blocked ? (
+              <NonSetupAdminDisplay reason="subscription" />
+            ) : offLimits ? (
+              <Spinner />
+            ) : (
+              <>
+                {isAdmin && <PlanNotice />}
+                {children}
+              </>
+            )}
           </main>
           <PageDescriptionBar />
           {showMenus && <MobileAdminNav />}

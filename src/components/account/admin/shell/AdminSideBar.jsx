@@ -136,20 +136,7 @@ const AdminSideBar = ({ selectedMenu, openSideBar }) => {
                 />
                 {showLabels && <span className="text-sm">Logout</span>}
               </button>
-              {user?.superAdmin && (
-                <div
-                  className="flex flex-row items-center gap-1 cursor-pointer hover:bg-error hover:text-text-white rounded-md py-2"
-                  title={!showLabels ? 'Deactivate account' : ''}
-                >
-                  <Image
-                    src="/assets/toggle-off.png"
-                    alt="deactivate"
-                    width={20}
-                    height={15}
-                  />
-                  {showLabels && <p className="text-sm">Deactivate Account</p>}
-                </div>
-              )}
+              {/* Deactivate Account moved to the Subscription page (super admin only) */}
             </div>
             <div
               className={`flex ${showLabels ? ' flex-row gap-3' : 'flex-col gap-1'} items-center py-2 w-full text-center text-white bg-blue-shadow4 justify-center rounded-full`}
