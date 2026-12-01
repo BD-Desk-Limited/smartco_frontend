@@ -64,6 +64,81 @@ export const fetchTotalSalesReportService = (filters) =>
 export const fetchDailySalesReportService = (filters) =>
   post('/reports/sales/daily', toBody(filters));
 
+// Customer Sales: linked customers against walk-ins, new against returning, top customers by spend.
+// -> { totals: { sales, transactions, linked, walkIn, customers, newCustomers, returningCustomers,
+//      newSales, returningSales, perCustomer, visitsPerCustomer, repeatCustomers }, compareTotals,
+//      change, customers: [{ _id, name, customerNumber, sales, transactions, visits, lastVisit,
+//      isNew, share, compare }], customerCount, customerLimit, basis, ..., currency, filters }
+export const fetchCustomerSalesReportService = (filters) =>
+  post('/reports/sales/customers', toBody(filters));
+
+// Basket analysis: items per sale, basket sizes and products bought together.
+// -> { totals: { sales, value, averageValue, unitsPerSale, productsPerSale, multiProductSales,
+//      multiProductShare }, compareTotals, change, buckets: [{ key, label, sales, share, value,
+//      averageValue, compare }], pairs: [{ a, b, sales, ofA, ofB, ofAll }], basis, ..., currency }
+export const fetchBasketReportService = (filters) =>
+  post('/reports/sales/baskets', toBody(filters));
+
+// Sales by Branch: every branch the viewer can see, with its sales, transactions, average, sellers
+// and trading days. -> { branches: [{ _id, name, sales, transactions, average, discount, sellers,
+//      tradingDays, perTradingDay, share, compare, change }], totals, compareTotals, change, basis,
+//      exclude, excluded, compareExcluded, currency, filters }
+export const fetchBranchSalesReportService = (filters) =>
+  post('/reports/sales/branches', toBody(filters));
+
+// Sales by Month: Daily Sales by calendar month (at most 24 months a period).
+// -> { months: [{ date: 'YYYY-MM', sales, transactions, average, discount, tradingDays,
+//      perTradingDay, days, partial }], compareMonths, totals: { sales, transactions, average,
+//      discount, months, monthsWithSales, perMonth, tradingDays, perTradingDay, best }, compareTotals,
+//      change, basis, exclude, excluded, compareExcluded, maxMonths, currency, filters }
+export const fetchMonthlySalesReportService = (filters) =>
+  post('/reports/sales/monthly', toBody(filters));
+
+// Sales by Product Category: Sales by Product added up by category ('none' = Uncategorised).
+// -> { categories: [{ _id, name, revenue, quantity, promoQuantity, products, linesWithoutTax, top,
+//      share, compare }], totals, compareTotals, change, basis, includePromoItems, exclude, excluded,
+//      compareExcluded, currency, filters }
+export const fetchCategorySalesReportService = ({
+  includePromoItems = false,
+  ...filters
+}) =>
+  post('/reports/sales/categories', {
+    ...toBody(filters),
+    ...(includePromoItems ? { includePromoItems: true } : {}),
+  });
+
+// Sales by Seller: each seller's sales, transactions and average (the Gross/Net and discount switches
+// apply). -> { sellers: [{ _id, name, staffId, role, sales, transactions, average, share, compare,
+//      change }], totals: { sellers, sales, transactions, average }, compareTotals, change, basis,
+//      exclude, excluded, compareExcluded, currency, filters }
+export const fetchSellerSalesReportService = (filters) =>
+  post('/reports/sales/sellers', toBody(filters));
+
+// One seller's sales by month or day (day only up to 92 days).
+// -> { seller, granularity, rows: [{ date, sales, transactions, average }], compareRows, totals,
+//      compareTotals, bestMonth: { date, sales, transactions, aboveAverage }, change, basis, currency }
+export const fetchSellerTrendService = ({
+  sellerId,
+  granularity = 'month',
+  ...filters
+}) =>
+  post('/reports/sales/sellers/trend', {
+    ...toBody(filters),
+    sellerId,
+    granularity,
+  });
+
+// Sales by Hour: the period's sales by hour of the day (0-23, every day added up).
+// days: 'all' | 'weekdays' | 'weekends'
+// -> { hours: [{ hour, sales, transactions, average, discount }], compareHours, totals: { sales,
+//      transactions, average, activeHours, discount }, compareTotals, change, basis, days, exclude,
+//      excluded, compareExcluded, timezone, currency, filters }
+export const fetchHourlySalesReportService = ({ days = 'all', ...filters }) =>
+  post('/reports/sales/hourly', {
+    ...toBody(filters),
+    ...(days !== 'all' ? { days } : {}),
+  });
+
 // Sales by Product: each product's units and revenue (line value before sale discounts and tax).
 // categoryIds: [] = every category.
 // -> { products: [{ _id, name, imageURL, category, quantity, revenue, orders, share, compare }],

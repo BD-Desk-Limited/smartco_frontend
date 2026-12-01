@@ -190,6 +190,7 @@ const SalesReports = ({ pageDescription }) => {
               fileName={loaded.export.fileName}
               metadata={loaded.export.metadata}
               data={loaded.export.load ? exportRows.data : loaded.export.data}
+              totals={loaded.export.totals || null}
               onClose={closeExport}
             />
           )}

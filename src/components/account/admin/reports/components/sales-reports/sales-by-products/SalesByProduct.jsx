@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FaChartBar, FaMedal, FaSearch, FaTable, FaTags } from 'react-icons/fa';
+import {
+  FaArrowLeft,
+  FaChartBar,
+  FaMedal,
+  FaSearch,
+  FaTable,
+  FaTags,
+} from 'react-icons/fa';
 import Spinner from '@/components/account/common/Spinner';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import { fetchProductSalesReportService } from '@/services/reportServices';
@@ -31,12 +38,22 @@ const CHART_TOP = 15; // the chart shows the best sellers; the table lists every
   net leaves tax out, gross adds the line's own product tax and its share of VAT. It can differ a
   little from Total Sales, which can add back or take off those discounts. Categories narrow the list; Compare puts another
   period beside it. Gives the page its branch list, insight and export through onLoaded.
+  Opened from Sales by Product Category: presetCategoryIds starts it on that category ('none' is
+  Uncategorised), and onBack / backLabel show the link back.
 */
-const SalesByProduct = ({ filters, onLoaded }) => {
+const UNCATEGORISED = { _id: 'none', name: 'Uncategorised' };
+
+const SalesByProduct = ({
+  filters,
+  onLoaded,
+  presetCategoryIds = null,
+  onBack = null,
+  backLabel = 'Back',
+}) => {
   const { from, to, branchIds, compare, exclude = null, taxBasis } = filters;
   // units given free as promo rewards: off by default (they count in quantity, never in revenue)
   const [includePromoItems, setIncludePromoItems] = useState(false);
-  const [categoryIds, setCategoryIds] = useState([]);
+  const [categoryIds, setCategoryIds] = useState(presetCategoryIds || []);
   const requestKey = JSON.stringify({
     from,
     to,
@@ -127,14 +144,19 @@ const SalesByProduct = ({ filters, onLoaded }) => {
     [ranked, metricKey]
   );
 
+  // the categories to pick from, with Uncategorised (products without one) last
+  const categoryOptions = useMemo(
+    () => [...(data?.categories || []), UNCATEGORISED],
+    [data]
+  );
   const categoryNames = useMemo(
     () =>
       categoryIds.length
-        ? (data?.categories || [])
+        ? categoryOptions
             .filter((c) => categoryIds.includes(c._id))
             .map((c) => c.name)
         : ['All categories'],
-    [categoryIds, data]
+    [categoryIds, categoryOptions]
   );
 
   // insight and export for the page
@@ -281,6 +303,15 @@ const SalesByProduct = ({ filters, onLoaded }) => {
       className={`flex flex-col gap-4 bg-white transition-opacity ${loading ? 'opacity-60' : ''}`}
     >
       {error && <ErrorInterface error={error} />}
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="mx-3 sm:mx-5 mt-3 self-start flex items-center gap-1 text-sm text-brand-blue hover:underline"
+        >
+          <FaArrowLeft className="text-xs" /> {backLabel}
+        </button>
+      )}
       <BasisNotice
         basis={data.basis}
         money={money}
@@ -302,7 +333,7 @@ const SalesByProduct = ({ filters, onLoaded }) => {
       {/* this tab's own filter, and the metric everything is ranked by */}
       <div className="mx-3 sm:mx-5 mt-3 flex flex-wrap items-center justify-between gap-2">
         <BranchMultiSelect
-          branches={data.categories || []}
+          branches={categoryOptions}
           value={categoryIds}
           onChange={setCategoryIds}
           allLabel="All categories"

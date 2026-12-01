@@ -324,7 +324,7 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
           )}
         </div>
         <p className="text-xs text-text-gray">
-          For longer periods, use Sales by Month (coming soon).
+          For longer periods, use the Sales by Month tab.
         </p>
       </div>
     );
