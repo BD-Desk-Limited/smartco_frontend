@@ -73,6 +73,7 @@ const EditableProductDetails = ({ pageDescription }) => {
             _id: p._id,
             name: p.name || '',
             description: p.description || '',
+            barcode: p.barcode || '',
             category: p?.category?.name || '',
             image: p.imageURL ? { file: null, url: p.imageURL } : null,
             pricing: (p.pricing || []).map((band) => ({
@@ -274,6 +275,8 @@ const EditableProductDetails = ({ pageDescription }) => {
           _id: product._id,
           name: product.name,
           description: product.description || '',
+          // '' removes the barcode
+          barcode: (product.barcode || '').trim(),
           category: product.category,
 
           //Format components.

@@ -10,6 +10,7 @@ import SuccessModal from '@/components/account/common/SuccessModal';
 import PageDescription from '@/components/account/common/PageDescription';
 import ErrorModal from '../../../common/ErrorModal';
 import { verifyInputText } from '@/utilities/verifyInput';
+import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
 
 const BulkMaterialsUpload = ({ pageDescription }) => {
   const selectedSubMenu = {
@@ -71,7 +72,25 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
         category: [],
         unitOfMeasurement: [],
         description: [],
+        barcode: [],
       };
+
+      // optional; well formed, and not given to two rows of the file
+      if (material.barcode) {
+        if (barcodeProblem(material.barcode)) {
+          error.barcode.push({
+            error: `${barcodeProblem(material.barcode)} (row ${index + 2})`,
+            row: index + 2,
+          });
+        }
+        const firstRow = data.findIndex((m) => m.barcode === material.barcode);
+        if (firstRow !== index) {
+          error.barcode.push({
+            error: `Barcode ${material.barcode} is also on row ${firstRow + 2}`,
+            row: index + 2,
+          });
+        }
+      }
 
       if (!material.name) {
         error.name.push({
@@ -205,6 +224,8 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
               category: material.Category,
               unitOfMeasurement: material.Unit_of_measurement,
               description: material.Description,
+              // optional column (older templates do not have it)
+              barcode: cleanBarcode(material.Barcode),
             };
           });
 

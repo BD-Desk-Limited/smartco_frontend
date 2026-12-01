@@ -16,6 +16,7 @@ import {
   validBands,
   validTaxBands,
 } from './productChecks';
+import BarcodeField from '@/components/account/common/BarcodeField';
 
 /*
   One product, the same on the create and edit pages:
@@ -41,6 +42,7 @@ const ProductCard = ({
   onEditComponents,
   onEditPrice,
   duplicateName = false,
+  duplicateBarcode = false, // another product in the batch has this barcode
   showErrors = false, // after a save was tried: missing fields outlined
 }) => {
   const fileRef = React.useRef(null);
@@ -55,6 +57,13 @@ const ProductCard = ({
     issues.unshift({
       section: 'basics',
       label: 'Another product has this name',
+      blocking: true,
+    });
+  }
+  if (duplicateBarcode) {
+    issues.unshift({
+      section: 'basics',
+      label: 'Another product has this barcode',
       blocking: true,
     });
   }
@@ -209,6 +218,21 @@ const ProductCard = ({
               ))}
             </datalist>
           </label>
+          <div className="sm:col-span-2">
+            <BarcodeField
+              value={product.barcode || ''}
+              onChange={(barcode) => onChange({ barcode })}
+              bad={
+                duplicateBarcode ||
+                issues.some((i) => i.label.startsWith('Barcode'))
+              }
+              hint={
+                duplicateBarcode
+                  ? 'Another product in this batch has this barcode.'
+                  : issues.find((i) => i.label.startsWith('Barcode'))?.label
+              }
+            />
+          </div>
           <label className="sm:col-span-2 flex flex-col gap-1 text-sm">
             <span className="font-medium">Description</span>
             <textarea

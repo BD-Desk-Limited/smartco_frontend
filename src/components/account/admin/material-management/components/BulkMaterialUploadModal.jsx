@@ -20,6 +20,10 @@ const BulkMaterialUploadModal = () => {
           Warning: Do not alter any part of the headings, and ensure the correct
           template is used.
         </p>
+        <p className="w-full text-center text-sm text-text-gray">
+          The Barcode column is optional. You can scan straight into it with a
+          barcode scanner.
+        </p>
         <div className="w-full flex flex-row flex-wrap justify-center gap-3 md:gap-5 text-sm">
           <a
             onClick={() => Router.push('/pages/account/admin/manage-materials/bulk-material-upload')}

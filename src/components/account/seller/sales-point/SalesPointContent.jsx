@@ -114,7 +114,24 @@ const SalesPointContent = ({
   //listen for barcode scanner
   const handleScan = (e) => {
     if (e.key === 'Enter') {
-      const product = products.find((p) => p.barcode === scannedId.trim());
+      const code = scannedId.trim();
+      const product = code ? products.find((p) => p.barcode === code) : null;
+      // say why nothing was added, so a missed scan is not mistaken for a sale
+      if (code && !product) {
+        showNotification(
+          'error',
+          'Product not found',
+          `No product here has the barcode ${code}. Check that it is on this product and sold in this branch.`,
+          4000
+        );
+      } else if (product && selectedProduct) {
+        showNotification(
+          'error',
+          'Finish this item first',
+          `Add or close ${selectedProduct.name || 'the open product'} before scanning ${product.name || 'another one'}.`,
+          4000
+        );
+      }
       if (product && !selectedProduct) {
         const noOptions =
           product.components?.length === 1 &&

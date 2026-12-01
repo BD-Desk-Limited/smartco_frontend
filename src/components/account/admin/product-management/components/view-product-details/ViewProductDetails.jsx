@@ -21,7 +21,7 @@ import {
 } from '@/services/productsServices';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import ProductDescriptionSection from './ProductDescriptionSection';
-import { FaEdit, FaPowerOff, FaTrash } from 'react-icons/fa';
+import { FaBarcode, FaEdit, FaPowerOff, FaTrash } from 'react-icons/fa';
 
 const ViewProductDetails = ({
   pageDescription,
@@ -300,6 +300,16 @@ const ViewProductDetails = ({
                     </h1>
                     <p className="text-sm text-text-gray">
                       {productData.category?.name || 'No category'}
+                    </p>
+                    <p className="flex items-center gap-1.5 text-sm">
+                      <FaBarcode className="text-text-gray" aria-hidden />
+                      {productData.barcode ? (
+                        <span className="font-mono tracking-wide break-all">
+                          {productData.barcode}
+                        </span>
+                      ) : (
+                        <span className="text-text-gray">No barcode</span>
+                      )}
                     </p>
                     <p className="flex flex-wrap items-center gap-2 text-sm">
                       <span

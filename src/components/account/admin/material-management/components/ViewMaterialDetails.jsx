@@ -95,6 +95,16 @@ const ViewMaterialDetails = ({
                       {materialData.unitOfMeasurement?.name}
                     </span>
                   </p>
+                  <p className="text-sm">
+                    <span className="flex flex-col gap-1">Barcode:</span>
+                    {materialData.barcode ? (
+                      <span className="font-semibold text-base font-mono tracking-wide break-all">
+                        {materialData.barcode}
+                      </span>
+                    ) : (
+                      <span className="italic">None</span>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>

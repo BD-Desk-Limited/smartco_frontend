@@ -19,8 +19,8 @@ export const REPORTS_SUBMENUS = [
     link: BASE_URL,
   },
   {
-    name: 'customer-reports',
-    label: 'Customer Reports',
+    name: 'operational-reports',
+    label: 'Operational Reports',
     link: BASE_URL,
     /* ---speed of service under here, pending order effect, void, scheduled order fulfilment rate */
   },

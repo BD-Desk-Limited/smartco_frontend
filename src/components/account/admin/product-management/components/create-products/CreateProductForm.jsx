@@ -4,6 +4,7 @@ import ProductCard from '../product-editor/ProductCard';
 import {
   blockingIssues,
   duplicateNames,
+  duplicateBarcodes,
 } from '../product-editor/productChecks';
 
 /*
@@ -30,8 +31,13 @@ const CreateProductForm = ({
   const ctx = { bands, taxBands, materials };
   const dupes = duplicateNames(products);
   const isDuplicate = (p) => dupes.has((p.name || '').trim().toLowerCase());
+  const barcodeDupes = duplicateBarcodes(products);
+  const isDuplicateBarcode = (p) => barcodeDupes.has((p.barcode || '').trim());
   const needsWork = products.filter(
-    (p) => blockingIssues(p, ctx).length > 0 || isDuplicate(p)
+    (p) =>
+      blockingIssues(p, ctx).length > 0 ||
+      isDuplicate(p) ||
+      isDuplicateBarcode(p)
   ).length;
 
   const update = (index) => (change) =>
@@ -116,6 +122,7 @@ const CreateProductForm = ({
             onEditComponents={() => onEdit(index, 'components')}
             onEditPrice={() => onEdit(index, 'price')}
             duplicateName={isDuplicate(product)}
+            duplicateBarcode={isDuplicateBarcode(product)}
             showErrors={showErrors}
           />
         </div>

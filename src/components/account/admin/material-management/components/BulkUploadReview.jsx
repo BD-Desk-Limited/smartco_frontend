@@ -212,6 +212,11 @@ const BulkUploadReview = ({ pageDescription }) => {
                         cell: (m) => m.unitOfMeasurement,
                       },
                       {
+                        key: 'barcode',
+                        header: 'Barcode',
+                        cell: (m) => m.barcode || '—',
+                      },
+                      {
                         key: 'description',
                         header: 'Material Description',
                         cell: (m) => m.description,

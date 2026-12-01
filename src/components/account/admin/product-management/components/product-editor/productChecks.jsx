@@ -1,4 +1,5 @@
 import { verifyInputText } from '@/utilities/verifyInput';
+import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
 
 /*
   Shared by the create and edit product pages: what is missing on a product, short summaries of
@@ -14,6 +15,7 @@ const isSet = (v) => v !== undefined && v !== null && v !== '';
 
 // section: where the user fixes it ('basics' | 'components' | 'price')
 // blocking: the product cannot be saved until it is fixed (otherwise a reminder)
+
 export const productIssues = (product, ctx) => {
   const issues = [];
   const add = (section, label, blocking = true) =>
@@ -66,6 +68,9 @@ export const productIssues = (product, ctx) => {
       `Fill in the tax for ${unsetTax.map((t) => t.name).join(', ')}`
     );
 
+  const barcodeIssue = barcodeProblem(cleanBarcode(product.barcode));
+  if (barcodeIssue) add('basics', barcodeIssue);
+
   // reminders
   if (!product.image) add('basics', 'No picture', false);
   return issues;
@@ -80,6 +85,19 @@ export const duplicateNames = (products) => {
   const dupes = new Set();
   products.forEach((p) => {
     const key = (p.name || '').trim().toLowerCase();
+    if (!key) return;
+    if (seen.has(key)) dupes.add(key);
+    seen.add(key);
+  });
+  return dupes;
+};
+
+// barcodes used twice in a batch -> Set of barcodes
+export const duplicateBarcodes = (products) => {
+  const seen = new Set();
+  const dupes = new Set();
+  products.forEach((p) => {
+    const key = (p.barcode || '').trim();
     if (!key) return;
     if (seen.has(key)) dupes.add(key);
     seen.add(key);

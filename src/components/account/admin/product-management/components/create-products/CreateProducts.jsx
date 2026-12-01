@@ -8,7 +8,10 @@ import CreateProductForm from './CreateProductForm';
 import SetPrices from './SetPrices';
 import SelectComponents from './SelectComponents';
 import ProductReview, { ProductPreview } from '../product-editor/ProductReview';
-import { duplicateNames } from '../product-editor/productChecks';
+import {
+  duplicateNames,
+  duplicateBarcodes,
+} from '../product-editor/productChecks';
 import { useAuth } from '@/contexts/authContext';
 import { getAllBranchBandsByCompanyId } from '@/services/branchServices';
 import { getAllTaxBandsByCompanyId } from '@/services/taxBandServices';
@@ -163,8 +166,9 @@ const CreateProducts = ({ pageDescription }) => {
 
   // duplicate names in the batch block creating (the server keys pictures by name)
   const dupes = duplicateNames(products);
-  const extraIssues = (index) =>
-    dupes.has((products[index]?.name || '').trim().toLowerCase())
+  const barcodeDupes = duplicateBarcodes(products);
+  const extraIssues = (index) => [
+    ...(dupes.has((products[index]?.name || '').trim().toLowerCase())
       ? [
           {
             section: 'basics',
@@ -172,7 +176,17 @@ const CreateProducts = ({ pageDescription }) => {
             blocking: true,
           },
         ]
-      : [];
+      : []),
+    ...(barcodeDupes.has((products[index]?.barcode || '').trim())
+      ? [
+          {
+            section: 'basics',
+            label: 'Another product in this batch has this barcode',
+            blocking: true,
+          },
+        ]
+      : []),
+  ];
 
   const openReview = () => {
     setError([]);
@@ -211,6 +225,7 @@ const CreateProducts = ({ pageDescription }) => {
       _id: product._id,
       name: product.name,
       description: product.description || '',
+      barcode: (product.barcode || '').trim(),
       category: product.category,
 
       //Format components.

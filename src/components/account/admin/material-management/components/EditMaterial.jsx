@@ -16,6 +16,8 @@ import Button from '@/components/account/common/Button';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import { verifyInputText } from '@/utilities/verifyInput';
+import BarcodeField from '@/components/account/common/BarcodeField';
+import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
 
 const EditMaterial = ({ materialData, pageDescription }) => {
   const [openSidebar, setOpenSidebar] = React.useState(false);
@@ -171,6 +173,10 @@ const EditMaterial = ({ materialData, pageDescription }) => {
       updatedMaterialData.unitOfMeasurement.name,
       'Please select a valid unit of measurement'
     );
+    const barcodeIssue = barcodeProblem(
+      cleanBarcode(updatedMaterialData.barcode)
+    );
+    if (barcodeIssue) inputValidationErrors.push(barcodeIssue);
     if (inputValidationErrors.length > 0) {
       setError(inputValidationErrors[0]);
       return;
@@ -189,6 +195,8 @@ const EditMaterial = ({ materialData, pageDescription }) => {
       category: updatedMaterialData.category._id,
       unitOfMeasurement: updatedMaterialData.unitOfMeasurement._id,
       imageUrl: materialData?.imageURL || null,
+      // '' removes it
+      barcode: cleanBarcode(updatedMaterialData.barcode),
     };
 
     // Call API to update material
@@ -341,6 +349,18 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                   )}
                 </div>
                 <div className="flex flex-col gap-5 w-full">
+                  <BarcodeField
+                    value={updatedMaterialData.barcode || ''}
+                    onChange={(barcode) =>
+                      setUpdatedMaterialData({
+                        ...updatedMaterialData,
+                        barcode,
+                      })
+                    }
+                    bad={Boolean(
+                      barcodeProblem(cleanBarcode(updatedMaterialData.barcode))
+                    )}
+                  />
                   <div className="flex flex-col gap-0.5 w-full">
                     <label className="text-sm">Material Description</label>
                     <textarea
