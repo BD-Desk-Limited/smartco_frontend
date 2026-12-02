@@ -23,6 +23,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
     category: '',
     unit: '',
     components: [],
+    shelfLifeMinutes: null, // optional: a made batch's expiry (conversions)
   });
   const [allCategories, setAllCategories] = React.useState([]);
   const [allUnits, setAllUnits] = React.useState([]);
@@ -122,6 +123,9 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       unitOfMeasurement: formData.unit,
       components: formData.components,
       isGroup: true,
+      ...(formData.shelfLifeMinutes > 0
+        ? { shelfLifeMinutes: formData.shelfLifeMinutes }
+        : {}),
     };
 
     setLoading(true);
@@ -142,6 +146,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
           category: '',
           unit: '',
           components: [],
+          shelfLifeMinutes: null,
         });
         setShowReview(false);
       }

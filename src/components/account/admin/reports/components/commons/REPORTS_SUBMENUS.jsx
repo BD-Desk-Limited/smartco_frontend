@@ -1,4 +1,10 @@
-const BASE_URL = '/pages/account/admin/reports';
+// where the reports live for each side: admins (Reports access) and branch managers (their
+// branches only; the same report screens, see side in SalesReports / InventoryReports)
+export const REPORTS_BASE = {
+  admin: '/pages/account/admin/reports',
+  manager: '/pages/account/manager/reports',
+};
+const BASE_URL = REPORTS_BASE.admin;
 
 // Left (green) menu of the Reports page. Add the other report groups here as they are built
 // (Inventory, Production, Revenue and Profit, Customer Behaviour, Sales Forecasting).
@@ -16,7 +22,7 @@ export const REPORTS_SUBMENUS = [
   {
     name: 'inventory-reports',
     label: 'Inventory Reports',
-    link: BASE_URL,
+    link: `${BASE_URL}/inventory`,
   },
   {
     name: 'operational-reports',
@@ -30,3 +36,13 @@ export const REPORTS_SUBMENUS = [
     link: BASE_URL,
   },
 ];
+
+// the menu with the links of one side ('admin' | 'manager')
+export const reportsSubmenus = (side = 'admin') =>
+  REPORTS_SUBMENUS.map((menu) => ({
+    ...menu,
+    link: menu.link.replace(
+      REPORTS_BASE.admin,
+      REPORTS_BASE[side] || REPORTS_BASE.admin
+    ),
+  }));

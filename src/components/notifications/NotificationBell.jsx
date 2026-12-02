@@ -153,6 +153,19 @@ export const SnoozeOptions = ({ onPick, onCancel, idSuffix = '' }) => {
   - reminders: a notification that needs action comes up on its own (bottom right) until it is opened or
     no longer needed. "Remind me later" snoozes it until a time the person picks; it comes back then.
 */
+// Admin pages a manager has a copy of: a notification linking to the admin page opens theirs.
+const MANAGER_COPIES = [
+  ['/pages/account/admin/reports', '/pages/account/manager/reports'],
+];
+const linkFor = (link, user) =>
+  user?.role === 'manager'
+    ? MANAGER_COPIES.reduce(
+        (to, [admin, manager]) =>
+          to.startsWith(admin) ? manager + to.slice(admin.length) : to,
+        link
+      )
+    : link;
+
 const NotificationBell = ({ className = '', iconClassName = 'text-lg' }) => {
   const router = useRouter();
   const { user } = useAuth();
@@ -248,7 +261,7 @@ const NotificationBell = ({ className = '', iconClassName = 'text-lg' }) => {
       if (data) replaceItem(data);
     }
     refreshSummary();
-    if (n.link) router.push(n.link);
+    if (n.link) router.push(linkFor(n.link, user));
   };
 
   const toggleRead = async (e, n) => {

@@ -1,6 +1,7 @@
 import Button from '@/components/account/common/Button';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import React from 'react';
+import ShelfLifeInput from '@/components/account/common/ShelfLifeInput';
 
 const CreateGroupedMaterialForm = ({
   formData,
@@ -147,6 +148,21 @@ const CreateGroupedMaterialForm = ({
                   placeholder="Enter material description"
                   className="border border-gray-border text-text-gray rounded-md p-2 w-full focus:outline-none focus:ring-1 focus:ring-text-gray"
                 />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="text-text-gray text-sm">
+                  Shelf life (optional)
+                </label>
+                <ShelfLifeInput
+                  value={formData.shelfLifeMinutes}
+                  onChange={(shelfLifeMinutes) =>
+                    setFormData({ ...formData, shelfLifeMinutes })
+                  }
+                />
+                <span className="text-xs text-text-gray">
+                  How long a batch keeps after it is made: its expiry when a
+                  manager records a conversion.
+                </span>
               </div>
             </div>
 

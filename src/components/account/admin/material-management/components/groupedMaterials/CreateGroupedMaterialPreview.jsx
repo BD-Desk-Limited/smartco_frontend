@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Button from '@/components/account/common/Button';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import { formatShelfLife } from '@/utilities/shelfLife';
 
 const CreateGroupedMaterialsPreview = ({
   formData,
@@ -64,6 +65,12 @@ const CreateGroupedMaterialsPreview = ({
         <p>
           <span>Material Type: </span>
           <span className="font-semibold">{formData?.materialType}</span>
+        </p>
+        <p>
+          <span>Shelf life: </span>
+          <span className="font-semibold">
+            {formatShelfLife(formData?.shelfLifeMinutes) || 'not set'}
+          </span>
         </p>
         <p className="max-h-28 max-w-[100%] overflow-y-auto scrollbar-thin p-2 italic">
           <span className="">{formData?.description}</span>

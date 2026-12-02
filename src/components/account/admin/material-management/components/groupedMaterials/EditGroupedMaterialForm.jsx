@@ -7,6 +7,7 @@ import {
 import { verifyInputText } from '@/utilities/verifyInput';
 import Image from 'next/image';
 import React from 'react';
+import ShelfLifeInput from '@/components/account/common/ShelfLifeInput';
 
 const EditGroupedMaterialForm = ({
   updatedMaterialData = {},
@@ -372,6 +373,22 @@ const EditGroupedMaterialForm = ({
               }
               className="border border-gray-border rounded-md w-full h-32 p-1 focus:outline-none focus:border-gray-shadow2"
             />
+          </div>
+          <div className="flex flex-col gap-0.5 w-full">
+            <label className="text-sm">Shelf life (optional)</label>
+            <ShelfLifeInput
+              value={updatedMaterialData.shelfLifeMinutes}
+              onChange={(shelfLifeMinutes) =>
+                setUpdatedMaterialData({
+                  ...updatedMaterialData,
+                  shelfLifeMinutes,
+                })
+              }
+            />
+            <span className="text-xs text-text-gray">
+              How long a batch keeps after it is made: its expiry when a manager
+              records a conversion.
+            </span>
           </div>
         </div>
       </div>

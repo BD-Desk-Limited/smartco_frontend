@@ -9,6 +9,7 @@ import {
   FaShippingFast,
 } from 'react-icons/fa';
 import Greeting from './Greeting';
+import StockAlertsCard from './StockAlertsCard';
 import { ADMIN_BASE_PATH, ADMIN_MENU, canSeeMenu } from '../../shell/adminMenu';
 
 // Shortcuts to the jobs admins do on the move. `menu` ties each one to a menu
@@ -57,7 +58,6 @@ const AdminDashboard = () => {
       <div className="w-full">
         <Greeting user={user} />
       </div>
-
       {actions.length > 0 && (
         <section aria-label="Quick actions" className="px-3 md:px-6 pt-4">
           <h2 className="text-sm font-semibold text-text-gray mb-2">
@@ -78,8 +78,8 @@ const AdminDashboard = () => {
             ))}
           </ul>
         </section>
-      )}
-
+      )}{' '}
+      <StockAlertsCard />
       <div className="flex flex-col gap-3 md:gap-5 w-full items-center justify-center text-center px-4 py-12 md:py-24">
         <p className="text-2xl md:text-4xl font-mono text-brand-green">
           Welcome to your dashboard

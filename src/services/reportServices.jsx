@@ -1,11 +1,35 @@
 'use client';
 
-// Reports page (admin, Reports access). One function per report tab.
+// Reports page: admins (Reports access) and branch managers (only their branches). One function
+// per report tab. A manager's requests go to the manager routes (/reports/manager/...): the
+// server checks the manager role there, and Reports access on the admin ones.
 const API = process.env.NEXT_PUBLIC_API_URL;
+
+// the signed-in user's role, from the login token (no request needed)
+const roleFromToken = () => {
+  try {
+    const token = sessionStorage.getItem('token') || '';
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(json).role || null;
+  } catch {
+    return null;
+  }
+};
+
+// '/reports/sales/total' -> '/reports/manager/sales/total' for managers (the stock alerts of the
+// dashboard are shared, not under /manager)
+const reportPath = (path) =>
+  roleFromToken() === 'manager' &&
+  path.startsWith('/reports/') &&
+  !path.startsWith('/reports/inventory/stock-alerts')
+    ? path.replace(/^\/reports\//, '/reports/manager/')
+    : path;
 
 const post = async (path, body) => {
   try {
-    const response = await fetch(`${API}${path}`, {
+    const response = await fetch(`${API}${reportPath(path)}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -204,3 +228,94 @@ export const fetchOpenScheduledOrdersService = ({
     ...(pageSize ? { pageSize } : {}),
     ...(all ? { all: true } : {}),
   });
+
+// ---------- Inventory reports
+
+const send = async (method, path, body) => {
+  try {
+    const response = await fetch(`${API}${reportPath(path)}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionStorage.getItem('token')}`,
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return {
+      error: payload?.message || 'Something went wrong, please try again',
+    };
+  } catch (error) {
+    console.error('Report request failed:', error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// Material Stock Levels. type: 'all' (raw + prepared materials) | 'raw' | 'prepared' | 'product';
+// the period is what average daily use is worked out over.
+// -> { rows: [{ kind, type, item: { _id, name, unit, category }, branch: { _id, name }, stock,
+//      used, perDay, daysLeft (null: not used), level: { name, colour, stockDays, alert },
+//      nearestExpiry, lastReconciledAt }], days, filters: { branches }, canEdit: { material, product } }
+export const fetchStockLevelsService = ({ from, to, branchIds = [], type }) =>
+  post('/reports/inventory/stock-levels', {
+    from,
+    to,
+    type,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// the status levels of all materials / products (item null) or of one item
+// -> { kind, item, own, all, defaults, canEdit }
+export const fetchStockLevelSettingsService = ({ kind, item = null }) =>
+  send(
+    'GET',
+    `/reports/inventory/stock-levels/settings?kind=${kind}${item ? `&item=${item}` : ''}`
+  );
+
+// levels: [{ name, colour, stockDays, alert, branches: [] (all) }] | null (back to the levels for
+// all / the standard ones)
+export const saveStockLevelSettingsService = ({ kind, item = null, levels }) =>
+  send('PUT', '/reports/inventory/stock-levels/settings', {
+    kind,
+    item,
+    levels,
+  });
+
+// the dashboard card: items in an alerting level now, at the branches this user can see
+export const fetchStockAlertsService = () =>
+  send('GET', '/reports/inventory/stock-alerts');
+
+// Material Conversions: what was made in the period, the ingredients used against the recipe, and
+// the waste. materialIds: [] = all prepared materials; status: null | 'approved' | 'pending' | 'rejected'
+export const fetchConversionsReportService = ({
+  from,
+  to,
+  branchIds = [],
+  materialIds = [],
+  status = null,
+}) =>
+  post('/reports/inventory/conversions', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(materialIds.length ? { materialIds } : {}),
+    ...(status ? { status } : {}),
+  });
+
+// one item at one branch (drill-in from Material Stock Levels): its batches, use per day,
+// conversions (materials) or what it is made of (products). kind: 'material' | 'product'
+export const fetchStockItemDetailService = ({ kind, item, branch, from, to }) =>
+  post('/reports/inventory/stock-levels/item', {
+    kind,
+    item,
+    branch,
+    from,
+    to,
+  });
+
+// one conversion in full (drill-in from Material Conversions), with canReview
+export const fetchConversionDetailService = (id) =>
+  send('GET', `/reports/inventory/conversions/${id}`);

@@ -1,4 +1,10 @@
-import { FaWindows, FaMoneyCheckAlt, FaDatabase } from 'react-icons/fa';
+import {
+  FaWindows,
+  FaMoneyCheckAlt,
+  FaDatabase,
+  FaBlender,
+  FaChartLine,
+} from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
 
@@ -25,6 +31,28 @@ export const MANAGER_MENU = [
     mobileTab: true,
     description:
       'Declare what was banked each day, with proof of payment, for finance to approve.',
+  },
+  {
+    name: 'conversions',
+    Icon: FaBlender,
+    ActiveIcon: FaBlender,
+    link: '/conversions',
+    label: 'Conversions',
+    shortLabel: 'Make',
+    mobileTab: true,
+    description:
+      'Record what was made from ingredients: they come off the stock and what was made is added.',
+  },
+  {
+    name: 'reports',
+    Icon: FaChartLine,
+    ActiveIcon: FaChartLine,
+    link: '/reports',
+    label: 'Reports',
+    shortLabel: 'Reports',
+    mobileTab: true,
+    description:
+      'Sales and inventory reports for your branches: sales, stock levels, conversions and more.',
   },
   {
     name: 'local-data-management',

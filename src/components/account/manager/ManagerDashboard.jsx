@@ -14,6 +14,7 @@ import PageDescription from '@/components/account/common/PageDescription';
 import { listDeclarations } from '@/services/cashDeclarationServices';
 import { ymd } from '@/components/account/common/cash-reconciliation/cashRecHelpers';
 import { MANAGER_BASE_PATH } from './shell/MANAGER_MENU';
+import StockAlertsCard from '@/components/account/admin/dashboard/components/StockAlertsCard';
 
 const CASH_REC = `${MANAGER_BASE_PATH}/cash-reconciliation`;
 
@@ -28,11 +29,6 @@ const QUICK_ACTIONS = [
     label: 'Sales point',
     href: '/pages/account/sales-point',
     Icon: FaCashRegister,
-  },
-  {
-    label: 'Unsynced data',
-    href: `${MANAGER_BASE_PATH}/local-data-management`,
-    Icon: FaDatabase,
   },
 ];
 
@@ -151,6 +147,9 @@ const ManagerDashboard = () => {
       <PageDescription pageDescription="Your branches at a glance: what needs doing today, and shortcuts to the jobs you do every day." />
       <Greeting user={user} />
 
+      {/* items running low at the manager's branches (stock levels that alert) */}
+      <StockAlertsCard reportLink={`${MANAGER_BASE_PATH}/reports/inventory`} />
+
       <section aria-label="Quick actions" className="px-3 md:px-6 pt-4">
         <h2 className="text-sm font-semibold text-text-gray mb-2">
           Quick actions
@@ -173,19 +172,6 @@ const ManagerDashboard = () => {
 
       <div className="px-3 md:px-6 pt-4">
         <BankingThisWeek />
-      </div>
-
-      <div className="flex flex-col gap-3 md:gap-5 w-full items-center justify-center text-center px-4 py-12 md:py-20">
-        <p className="text-2xl md:text-4xl font-mono text-brand-green">
-          Welcome to your dashboard
-        </p>
-        <p className="text-base md:text-xl font-mono">
-          Watch this space: sales, stock and staff for your branches are coming
-          here soon.
-        </p>
-        <p className="text-base md:text-xl font-mono">
-          For now, you can explore the existing features and give feedback.
-        </p>
       </div>
     </div>
   );

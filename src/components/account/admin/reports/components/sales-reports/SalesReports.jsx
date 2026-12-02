@@ -3,7 +3,7 @@ import React, { useCallback, useState } from 'react';
 import SubHeader from '../../../shell/SubHeader';
 import SideBar from '../../../shell/SideBar';
 import ExportContent from '@/components/account/common/ExportContent';
-import { REPORTS_SUBMENUS } from '../commons/REPORTS_SUBMENUS';
+import { reportsSubmenus } from '../commons/REPORTS_SUBMENUS';
 import { FaChartLine, FaLightbulb, FaLock, FaTools } from 'react-icons/fa';
 import UpgradeHint from '@/components/account/common/UpgradeHint';
 import { visibleNavsByPlanType } from '@/utilities/planFeatures';
@@ -13,7 +13,9 @@ import SalesReportFilters from './SalesReportFilters';
 import { presetRange } from '../commons/DateRangeButton';
 import PageDescription from '@/components/account/common/PageDescription';
 
-const SalesReports = ({ pageDescription }) => {
+// side: 'admin' (admin pages, with the admin header) | 'manager' (inside the manager's frame,
+// which has its own header; every report covers only the manager's branches, on the server)
+const SalesReports = ({ pageDescription, side = 'admin' }) => {
   const [openSidebar, setOpenSidebar] = useState(false);
   // tabs of features the company's plan does not have show locked, with an upgrade hint (plan.has)
   const plan = usePlan();
@@ -81,10 +83,16 @@ const SalesReports = ({ pageDescription }) => {
   const ActiveReport = activeNav.component;
 
   return (
-    <div className="h-full overflow-y-auto w-full">
-      <div className="w-full sticky top-0 z-[60]">
-        <Header />
-      </div>
+    <div
+      className={
+        side === 'manager' ? 'w-full' : 'h-full overflow-y-auto w-full'
+      }
+    >
+      {side !== 'manager' && (
+        <div className="w-full sticky top-0 z-[60]">
+          <Header />
+        </div>
+      )}
       <div className="w-full">
         <SubHeader
           FirstComponents={<Logo />}
@@ -95,7 +103,7 @@ const SalesReports = ({ pageDescription }) => {
         <div className="min-w-fit md:absolute md:left-0 md:top-0 md:z-50">
           <SideBar
             selectedSubMenu="sales-performance"
-            sideBarSubmenus={REPORTS_SUBMENUS}
+            sideBarSubmenus={reportsSubmenus(side)}
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
           />

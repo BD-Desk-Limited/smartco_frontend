@@ -138,6 +138,11 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
       ...updatedMaterialData,
       category: updatedMaterialData.category._id,
       unitOfMeasurement: updatedMaterialData.unitOfMeasurement._id,
+      // null clears it
+      shelfLifeMinutes:
+        updatedMaterialData.shelfLifeMinutes > 0
+          ? Number(updatedMaterialData.shelfLifeMinutes)
+          : null,
       components: updatedMaterialData.components.map((material) => ({
         id: material.id,
         quantity: material.quantity,
