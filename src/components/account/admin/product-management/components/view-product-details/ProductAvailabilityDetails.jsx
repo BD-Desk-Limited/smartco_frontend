@@ -22,6 +22,7 @@ const ProductAvailabilityDetails = ({
   setOpenUpdateProductAvailabilityModal,
   productIsDisabled,
   onActivate,
+  allBranchesActions = true, // "All branches" (sell / stop everywhere): admins only
 }) => {
   const [search, setSearch] = React.useState('');
   const [filter, setFilter] = React.useState('all');
@@ -109,23 +110,25 @@ const ProductAvailabilityDetails = ({
       ) : (
         <>
           {/* every branch at once */}
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-text-gray">All branches:</span>
-            <button
-              type="button"
-              onClick={() => ask('all', 'makeAvailable')}
-              className="h-9 px-3 rounded-md border border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white"
-            >
-              Sell everywhere
-            </button>
-            <button
-              type="button"
-              onClick={() => ask('all', 'makeUnavailable')}
-              className="h-9 px-3 rounded-md border border-gray-border text-text-gray hover:bg-gray-shadow10"
-            >
-              Stop everywhere
-            </button>
-          </div>
+          {allBranchesActions && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-text-gray">All branches:</span>
+              <button
+                type="button"
+                onClick={() => ask('all', 'makeAvailable')}
+                className="h-9 px-3 rounded-md border border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white"
+              >
+                Sell everywhere
+              </button>
+              <button
+                type="button"
+                onClick={() => ask('all', 'makeUnavailable')}
+                className="h-9 px-3 rounded-md border border-gray-border text-text-gray hover:bg-gray-shadow10"
+              >
+                Stop everywhere
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center gap-2 h-10 rounded-lg border border-gray-border px-3 focus-within:border-brand-blue">
             <FaSearch className="text-text-gray shrink-0" />

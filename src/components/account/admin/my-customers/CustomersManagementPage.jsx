@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAreaAccess } from '@/utilities/accountArea';
 import MyCustomers from './components/MyCustomers';
 
 const CustomerManagementPage = () => {
@@ -8,10 +8,7 @@ const CustomerManagementPage = () => {
     'This page allows you to manage your customers. You can view customer details, edit information, and perform other administrative tasks related to customer management.';
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Customer_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Customer_Management'); // admins: this access; managers: the manager role
 
   if (accessCheckFailed) {
     return accessCheckFailed;

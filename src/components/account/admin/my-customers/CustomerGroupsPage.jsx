@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAreaAccess } from '@/utilities/accountArea';
 import CustomerGroups from './components/CustomerGroups';
 
 const CustomerGroupsPage = () => {
@@ -8,10 +8,7 @@ const CustomerGroupsPage = () => {
     'Customer groups are a way to categorize and manage your customers based on specific criteria. This page allows you to create, edit, and manage customer groups, set group criteria, and view group details. You can also assign customers to different groups and perform other administrative tasks related to customer group management.';
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Customer_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Customer_Management'); // admins: this access; managers: the manager role
 
   if (accessCheckFailed) {
     return accessCheckFailed;

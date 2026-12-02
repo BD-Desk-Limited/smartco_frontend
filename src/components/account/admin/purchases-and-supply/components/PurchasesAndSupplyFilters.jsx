@@ -13,6 +13,7 @@ import {
   FaShippingFast,
 } from 'react-icons/fa';
 import FilterSheet from '../../ui/FilterSheet';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const PurchasesAndSupplyFilters = ({
   selectedFilters,
@@ -27,6 +28,7 @@ const PurchasesAndSupplyFilters = ({
   onExport,
   preparingExport,
 }) => {
+  const { to } = useAccountArea();
   const Router = useRouter();
   const OPEN_MARKET_ID = 'open_market';
   const [branchesOpen, setBranchesOpen] = React.useState(false);
@@ -316,6 +318,9 @@ const PurchasesAndSupplyFilters = ({
               }}
               dateFormat="yyyy-MM-dd"
               className="w-fit focus:outline-none cursor-pointer"
+              // the calendar opens at the top of the page, above the table and its sticky header
+              portalId="purchases-date-picker"
+              popperClassName="!z-[80]"
               aria-label="Filter by date range"
             />
           </div>
@@ -364,7 +369,7 @@ const PurchasesAndSupplyFilters = ({
         </button>
         <button
           onClick={() =>
-            Router.push('/pages/account/admin/purchases/new-purchase')
+            Router.push(to('/pages/account/admin/purchases/new-purchase'))
           }
           className="shadow-md bg-blue-shadow1 text-text-white rounded-md hover:bg-brand-blue p-2 whitespace-nowrap w-fit text-center"
         >

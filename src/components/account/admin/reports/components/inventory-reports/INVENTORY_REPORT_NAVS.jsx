@@ -1,6 +1,7 @@
 // Tabs of the Inventory reports. `ready: false` tabs show a "coming soon" note until built.
 import MaterialStockLevels from './material-stock-levels/MaterialStockLevels';
 import MaterialConversions from './material-conversions/MaterialConversions';
+import WasteAndLosses from './waste-and-losses/WasteAndLosses';
 
 export const INVENTORY_REPORT_NAVS_MAP = [
   {
@@ -30,7 +31,7 @@ export const INVENTORY_REPORT_NAVS_MAP = [
   {
     name: 'waste-and-losses',
     label: 'Waste and Losses',
-    ready: false,
-    component: null,
+    ready: true,
+    component: WasteAndLosses,
   },
 ];

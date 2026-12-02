@@ -7,7 +7,6 @@ import { firstName, initials } from '@/utilities/stringUtils';
 import { PageDescriptionButton } from '@/components/account/common/PageDescriptionSlot';
 import NotificationBell from '@/components/notifications/NotificationBell';
 
-
 // Top bar on every manager page, laid out like the admin header (h-14). On phones the Back label and
 // the greeting are hidden, and Log out is here because there is no sidebar.
 const ManagerHeader = () => {

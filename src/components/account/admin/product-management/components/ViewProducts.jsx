@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import PageDescription from '@/components/account/common/PageDescription';
 import { useRouter } from 'next/navigation';
+import { useAccountArea } from '@/utilities/accountArea';
 import ProductManagementSidebar from './ProductManagementSidebar';
 import Spinner from '@/components/account/common/Spinner';
 import DeleteModal from '@/components/account/common/DeleteModal';
@@ -19,7 +20,10 @@ import { getAllProductsByCompanyIdService } from '@/services/productsServices';
 import { FaFileExport, FaFilter, FaPlus, FaSearch } from 'react-icons/fa';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 
+// managers (their area, utilities/accountArea.jsx) only view products and set availability at
+// their branches (product details): no create, edit, enable / disable or delete here
 const ViewProducts = ({ pageDescription }) => {
+  const { manager, to } = useAccountArea();
   const selectedSubMenu = {
     name: 'View All Products',
     link: '/',
@@ -352,15 +356,17 @@ const ViewProducts = ({ pageDescription }) => {
                 >
                   {`All Products - ${allProducts.length}`}
                 </button>
-                <button>
-                  <Link
-                    href="/pages/account/admin/product-management/create-new-product"
-                    className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-8 px-2 items-center hover:bg-blue-shadow1"
-                  >
-                    <FaPlus className="text-white" />
-                    <span className="">create new product</span>
-                  </Link>
-                </button>
+                {!manager && (
+                  <button>
+                    <Link
+                      href="/pages/account/admin/product-management/create-new-product"
+                      className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-8 px-2 items-center hover:bg-blue-shadow1"
+                    >
+                      <FaPlus className="text-white" />
+                      <span className="">create new product</span>
+                    </Link>
+                  </button>
+                )}
                 <button
                   className="h-8 px-1 border border-gray-border rounded-md flex flex-row items-center text-text-gray gap-1"
                   onClick={() => setExportContent(true)}
@@ -381,30 +387,39 @@ const ViewProducts = ({ pageDescription }) => {
                   rows={filteredProducts || []}
                   onRowClick={(product) =>
                     Router.push(
-                      `/pages/account/admin/product-management/product-details?id=${product._id}`
+                      to(
+                        `/pages/account/admin/product-management/product-details?id=${product._id}`
+                      )
                     )
                   }
-                  selection={{
-                    isSelected: (product) =>
-                      selectedProduct.includes(product._id),
-                    onToggle: (product) => handleSelectProduct(product._id),
-                    rowLabel: (product) => product?.name,
-                  }}
+                  selection={
+                    manager
+                      ? undefined
+                      : {
+                          isSelected: (product) =>
+                            selectedProduct.includes(product._id),
+                          onToggle: (product) =>
+                            handleSelectProduct(product._id),
+                          rowLabel: (product) => product?.name,
+                        }
+                  }
                   emptyMessage={
                     <span className="flex flex-col w-full justify-center items-center gap-4 font-normal">
                       <span className="text-lg">No products found</span>
-                      <Link
-                        href="/pages/account/admin/product-management/create-new-product"
-                        className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-9 px-3 items-center hover:bg-blue-shadow1"
-                      >
-                        <Image
-                          src="/assets/add.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                        <span>start by creating a product</span>
-                      </Link>
+                      {!manager && (
+                        <Link
+                          href="/pages/account/admin/product-management/create-new-product"
+                          className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-9 px-3 items-center hover:bg-blue-shadow1"
+                        >
+                          <Image
+                            src="/assets/add.png"
+                            alt=""
+                            width={15}
+                            height={15}
+                          />
+                          <span>start by creating a product</span>
+                        </Link>
+                      )}
                     </span>
                   }
                   columns={[
@@ -458,67 +473,73 @@ const ViewProducts = ({ pageDescription }) => {
                       ),
                     },
                   ]}
-                  actions={(product) => (
-                    <>
-                      <button
-                        type="button"
-                        title="Edit Product"
-                        aria-label="Edit Product"
-                        onClick={() =>
-                          Router.push(
-                            `/pages/account/admin/product-management/edit-product?id=${product._id}`
-                          )
-                        }
-                      >
-                        <Image
-                          src="/assets/edit.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        title={
-                          product.isDisabled
-                            ? 'Enable Product'
-                            : 'Disable Product'
-                        }
-                        aria-label={
-                          product.isDisabled
-                            ? 'Enable Product'
-                            : 'Disable Product'
-                        }
-                        onClick={(e) =>
-                          handleOpenEnableOrDisableModal(e, [product._id])
-                        }
-                      >
-                        <Image
-                          src={
-                            product.isDisabled !== true
-                              ? '/assets/switch_active.png'
-                              : '/assets/switch_inactive.png'
-                          }
-                          alt=""
-                          width={20}
-                          height={20}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        title="Delete Product"
-                        aria-label="Delete Product"
-                        onClick={(e) => handleOpenDeleteModal(e, [product._id])}
-                      >
-                        <Image
-                          src="/assets/delete.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                      </button>
-                    </>
-                  )}
+                  actions={
+                    manager
+                      ? undefined
+                      : (product) => (
+                          <>
+                            <button
+                              type="button"
+                              title="Edit Product"
+                              aria-label="Edit Product"
+                              onClick={() =>
+                                Router.push(
+                                  `/pages/account/admin/product-management/edit-product?id=${product._id}`
+                                )
+                              }
+                            >
+                              <Image
+                                src="/assets/edit.png"
+                                alt=""
+                                width={15}
+                                height={15}
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              title={
+                                product.isDisabled
+                                  ? 'Enable Product'
+                                  : 'Disable Product'
+                              }
+                              aria-label={
+                                product.isDisabled
+                                  ? 'Enable Product'
+                                  : 'Disable Product'
+                              }
+                              onClick={(e) =>
+                                handleOpenEnableOrDisableModal(e, [product._id])
+                              }
+                            >
+                              <Image
+                                src={
+                                  product.isDisabled !== true
+                                    ? '/assets/switch_active.png'
+                                    : '/assets/switch_inactive.png'
+                                }
+                                alt=""
+                                width={20}
+                                height={20}
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete Product"
+                              aria-label="Delete Product"
+                              onClick={(e) =>
+                                handleOpenDeleteModal(e, [product._id])
+                              }
+                            >
+                              <Image
+                                src="/assets/delete.png"
+                                alt=""
+                                width={15}
+                                height={15}
+                              />
+                            </button>
+                          </>
+                        )
+                  }
                 />
 
                 {/* Selected products indicator */}

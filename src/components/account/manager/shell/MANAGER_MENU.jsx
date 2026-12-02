@@ -4,6 +4,11 @@ import {
   FaDatabase,
   FaBlender,
   FaChartLine,
+  FaShippingFast,
+  FaExchangeAlt,
+  FaUsers,
+  FaBoxOpen,
+  FaTrashAlt,
 } from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
@@ -55,13 +60,62 @@ export const MANAGER_MENU = [
       'Sales and inventory reports for your branches: sales, stock levels, conversions and more.',
   },
   {
+    name: 'waste',
+    Icon: FaTrashAlt,
+    ActiveIcon: FaTrashAlt,
+    link: '/waste',
+    label: 'Waste',
+    shortLabel: 'Waste',
+    description:
+      'Record stock lost (expired, spoiled, damaged, missing), and approve what staff recorded.',
+  },
+  // the admin screens a manager shares (utilities/accountArea.jsx): their branches only
+  {
+    name: 'purchases-and-supply',
+    Icon: FaShippingFast,
+    ActiveIcon: FaShippingFast,
+    link: '/purchases',
+    label: 'Purchases and supply',
+    shortLabel: 'Purchases',
+    description: 'Record what your branches bought, and see past purchases.',
+  },
+  {
+    name: 'inter-branch-transfers',
+    Icon: FaExchangeAlt,
+    ActiveIcon: FaExchangeAlt,
+    link: '/inter-branch-transfers',
+    label: 'Stock transfers',
+    shortLabel: 'Transfers',
+    description:
+      'Send stock to another branch, and accept what is sent to yours.',
+  },
+  {
+    name: 'my-customers',
+    Icon: FaUsers,
+    ActiveIcon: FaUsers,
+    link: '/my-customers',
+    label: 'My customers',
+    shortLabel: 'Customers',
+    description: 'Your branches’ customers, customer groups and messages.',
+  },
+  {
+    name: 'my-products',
+    Icon: FaBoxOpen,
+    ActiveIcon: FaBoxOpen,
+    link: '/product-management',
+    label: 'My products',
+    shortLabel: 'Products',
+    description:
+      'See the products, and choose which are sold at your branches (the sales point follows).',
+  },
+  {
     name: 'local-data-management',
     Icon: FaDatabase,
     ActiveIcon: FaDatabase,
     link: '/local-data-management',
     label: 'Unsynced data',
     shortLabel: 'Unsynced',
-    mobileTab: true,
+    mobileTab: false, // under More on phones,
     description:
       'Sales and products saved on this device that have not synced yet.',
   },

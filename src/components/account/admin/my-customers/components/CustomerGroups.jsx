@@ -16,8 +16,10 @@ import CustomerGroupFormModal from './CustomerGroupFormModal';
 import CustomerGroupSideView from './CustomerGroupSideView';
 import { FaUserGroup, FaUsers } from 'react-icons/fa6';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const CustomerGroups = ({ pageDescription }) => {
+  const { menus } = useAccountArea();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [groups, setGroups] = useState([]);
   const [permissions, setPermissions] = useState({
@@ -87,7 +89,7 @@ const CustomerGroups = ({ pageDescription }) => {
             selectedSubMenu="customer-groups"
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
-            sideBarSubmenus={MY_CUSTOMER_SUBMENUS}
+            sideBarSubmenus={menus(MY_CUSTOMER_SUBMENUS)}
           />
         </div>
         <div className="flex flex-col h-full w-full relative">

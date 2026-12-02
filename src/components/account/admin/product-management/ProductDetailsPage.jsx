@@ -1,13 +1,15 @@
 'use client';
 import React from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAccountArea, useAreaAccess } from '@/utilities/accountArea';
 import ViewProductDetails from './components/view-product-details/ViewProductDetails';
 import { getProductByIdService } from '@/services/productsServices';
 import { getAllBranchesByCompanyId } from '@/services/branchServices';
 import Spinner from '../../common/Spinner';
 
 const ProductDetailsPage = () => {
+  const { to } = useAccountArea();
+  const productsPath = to('/pages/account/admin/product-management');
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
   const router = useRouter();
@@ -63,15 +65,12 @@ const ProductDetailsPage = () => {
 
   React.useEffect(() => {
     if (!id) {
-      router.push('/pages/account/admin/product-management');
+      router.push(productsPath);
     }
-  }, [id, router, loading]);
+  }, [id, router, loading, productsPath]);
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Products_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Products_Management'); // admins: this access; managers: the manager role
   if (accessCheckFailed) {
     return accessCheckFailed;
   }
@@ -89,9 +88,7 @@ const ProductDetailsPage = () => {
           <div className="w-full min-h-[60vh] flex flex-col justify-center items-center gap-3">
             <p className="text-error font-semibold">{errorMessage}</p>{' '}
             <button
-              onClick={() =>
-                router.push('/pages/account/admin/product-management')
-              }
+              onClick={() => router.push(productsPath)}
               className="p-2 rounded-md text-white bg-brand-blue"
             >
               Back

@@ -21,8 +21,10 @@ import PurchaseDetails from './PurchaseDetails';
 import SelectItemPannel from './SelectItemPannel';
 import { savePurchaseRecordService } from '@/services/purchaseAndSupplyServices';
 import WarningWithFeedbackModal from '@/components/account/common/WarningWithFeedbackModal';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const NewPurchaseRecord = ({ pageDescription }) => {
+  const { menus, to } = useAccountArea();
   const [openSidebar, setOpenSidebar] = React.useState(false);
   const [suppliers, setSuppliers] = React.useState([]);
   const [materials, setMaterials] = useState([]);
@@ -197,7 +199,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    router.push('/pages/account/admin/purchases');
+    router.push(to('/pages/account/admin/purchases'));
   };
 
   const handleSavePurchaseRecord = async () => {
@@ -241,7 +243,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
         <div className="min-w-fit">
           <SideBar
             selectedSubMenu="new-purchase"
-            sideBarSubmenus={PURCHASES_AND_SUPPLY_SUBMENUS}
+            sideBarSubmenus={menus(PURCHASES_AND_SUPPLY_SUBMENUS)}
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
           />

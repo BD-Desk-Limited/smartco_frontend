@@ -30,6 +30,7 @@ const InventoryReports = ({ pageDescription, side = 'admin' }) => {
   const [openSidebar, setOpenSidebar] = useState(false);
   const [selectedNav, setSelectedNav] = useState(() => {
     if (isId(searchParams.get('conversion'))) return 'material-conversions';
+    if (isId(searchParams.get('waste'))) return 'waste-and-losses';
     const tab = searchParams.get('tab');
     return INVENTORY_REPORT_NAVS_MAP.some((n) => n.name === tab)
       ? tab
@@ -61,7 +62,9 @@ const InventoryReports = ({ pageDescription, side = 'admin' }) => {
   const [detail, setDetail] = useState(() =>
     isId(searchParams.get('conversion'))
       ? { kind: 'conversion', id: searchParams.get('conversion') }
-      : null
+      : isId(searchParams.get('waste'))
+        ? { kind: 'waste', id: searchParams.get('waste') }
+        : null
   );
   const [trail, setTrail] = useState([]);
   const openDetail = useCallback(

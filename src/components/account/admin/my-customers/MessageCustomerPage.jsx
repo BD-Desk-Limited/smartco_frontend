@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAreaAccess } from '@/utilities/accountArea';
 import MessageCustomer from './components/MessageCustomer';
 
 const MessageCustomerPage = () => {
@@ -8,10 +8,7 @@ const MessageCustomerPage = () => {
     'This page allows you to send messages to your customers. You can compose a new message or make use of existing templates set by admins, select the recipients, and send it directly from this interface. Please ensure that you have the necessary permissions to access this feature.';
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Customer_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Customer_Management'); // admins: this access; managers: the manager role
 
   if (accessCheckFailed) {
     return accessCheckFailed;

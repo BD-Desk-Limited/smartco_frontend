@@ -198,39 +198,17 @@ const MaterialConversions = ({
       ),
     },
     {
-      key: 'inputs',
-      header: 'Ingredients: used (incl. waste) / recipe',
-      mobile: 'wide',
-      cell: (r) => (
-        <ul className="flex flex-col gap-0.5 text-xs">
-          {r.inputs.map((i) => (
-            <li key={i.material._id}>
-              <span className="font-medium">{i.material.name}</span>{' '}
-              {qty(i.used)} / {qty(i.recipe)} {i.material.unit}
-              {i.wasted > 0 && (
-                <span className="text-error">
-                  {' '}
-                  · {qty(i.wasted)} wasted ({money(i.wasteCost)})
-                </span>
-              )}
-              {i.difference !== 0 && (
-                <span
-                  className={
-                    i.difference > 0 ? 'text-amber-700' : 'text-blue-700'
-                  }
-                  title="What went into it (used - wasted) compared with the recipe"
-                >
-                  {' '}
-                  · {signed(i.difference)} vs recipe
-                </span>
-              )}
-            </li>
-          ))}
-          {r.wasteNote && (
-            <li className="italic text-text-gray">Waste: {r.wasteNote}</li>
-          )}
-        </ul>
-      ),
+      key: 'waste',
+      header: 'Waste',
+      align: 'right',
+      cell: (r) =>
+        r.wasteCost > 0 ? (
+          <span className="text-error whitespace-nowrap">
+            {money(r.wasteCost)}
+          </span>
+        ) : (
+          <span className="text-text-gray">—</span>
+        ),
     },
     {
       key: 'cost',

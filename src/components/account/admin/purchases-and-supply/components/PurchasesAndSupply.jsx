@@ -21,6 +21,7 @@ import SideView from '../../ui/SideView';
 import Modal from '../../ui/Modal';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { capitalizeFirst } from '@/utilities/stringUtils';
+import { useAccountArea } from '@/utilities/accountArea';
 
 // declaring constants
 const OPEN_MARKET_ID = 'open_market';
@@ -73,6 +74,7 @@ const buildInitialFilters = () => {
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
 const PurchasesAndSupply = ({ pageDescription }) => {
+  const { menus } = useAccountArea();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [userBranches, setUserBranches] = useState([]);
   const [allSuppliers, setAllSuppliers] = useState([]);
@@ -271,7 +273,7 @@ const PurchasesAndSupply = ({ pageDescription }) => {
         <div className="min-w-fit">
           <SideBar
             selectedSubMenu="my-purchases"
-            sideBarSubmenus={PURCHASES_AND_SUPPLY_SUBMENUS}
+            sideBarSubmenus={menus(PURCHASES_AND_SUPPLY_SUBMENUS)}
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
           />

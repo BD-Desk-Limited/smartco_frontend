@@ -76,7 +76,7 @@ const ManagerShell = ({ children }) => {
             ) : (
               <>
                 {isManager && (
-                  <div className="sticky top-0 z-[60]">
+                  <div className="sticky top-0 z-[50]">
                     <ManagerHeader />
                   </div>
                 )}

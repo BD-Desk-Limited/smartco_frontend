@@ -13,6 +13,7 @@ import { FaTimes } from 'react-icons/fa';
 import SubHeadbar from './SubHeadbar';
 import SalesPointNotification from './notifications/SalesPointNotification';
 import ScheduledOrdersForToday from './scheduled-orders-for-today/ScheduledOrdersForToday';
+import SalesPointWaste from './waste/SalesPointWaste';
 import SuccessfullPaymentCard from './payment/SuccessfullPaymentCard';
 
 const SalesPoint = ({
@@ -283,6 +284,7 @@ const SalesPoint = ({
     payment: SalesPointContent,
     'pending-orders': PendingOrder,
     'scheduled-orders-for-today': ScheduledOrdersForToday,
+    waste: SalesPointWaste, // record stock lost (a manager approves it)
   };
 
   // Determine which content component to render based on the active menu item. If the active menu item doesn't have a specific component, default to SalesPointContent.

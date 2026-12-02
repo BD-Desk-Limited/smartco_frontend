@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAreaAccess } from '@/utilities/accountArea';
 import CustomerReward from './components/CustomerRewards';
 
 const CustomerRewardsPage = () => {
@@ -8,10 +8,7 @@ const CustomerRewardsPage = () => {
     'This page allows you to manage customer rewards. You can create customer rewards, set qualifying criteria, set reward limits, qualifying branches, period, and view reward details, edit information, and perform other administrative tasks related to customer rewards.';
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Customer_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Customer_Management'); // admins: this access; managers: the manager role
 
   if (accessCheckFailed) {
     return accessCheckFailed;

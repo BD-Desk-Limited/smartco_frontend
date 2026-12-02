@@ -16,6 +16,7 @@ import PromoFormModal from './PromoFormModal';
 import PromosList from './PromosList';
 import FlaggedRedemptions from './FlaggedRedemptions';
 import RewardsGivenReport from './RewardsGivenReport';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const formatInputDate = (date) => {
   const year = date.getFullYear();
@@ -44,6 +45,7 @@ const TABS = [
 const PROMO_STATUSES = ['draft', 'active', 'paused', 'ended'];
 
 const CustomerRewards = ({ pageDescription }) => {
+  const { menus } = useAccountArea();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [promos, setPromos] = useState(null);
   const [branchNames, setBranchNames] = useState([]);
@@ -206,7 +208,7 @@ const CustomerRewards = ({ pageDescription }) => {
             selectedSubMenu="customer-rewards"
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
-            sideBarSubmenus={MY_CUSTOMER_SUBMENUS}
+            sideBarSubmenus={menus(MY_CUSTOMER_SUBMENUS)}
           />
         </div>
         <div className="flex flex-col h-full w-full relative">

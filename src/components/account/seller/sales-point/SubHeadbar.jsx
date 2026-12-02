@@ -40,6 +40,13 @@ const SubHeadbar = ({
       badgeStyle:
         'absolute -top-1 -right-2 bg-error text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center',
     },
+    {
+      // stock lost at the branch: a manager approves it before it comes off the stock
+      label: 'Record waste',
+      key: 'waste',
+      onClick: () => setActiveMenuItem('waste'),
+      showBadge: false,
+    },
   ];
 
   // mapping filter options for easier management and scalability

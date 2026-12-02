@@ -1,15 +1,12 @@
 import React from 'react';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAreaAccess } from '@/utilities/accountArea';
 import StockTransfers from './components/StockTransfers';
 
 const InterBranchTransferPage = () => {
   const pageDescription = ' ';
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Inter_Branch_Transfers'
-  );
+  const accessCheckFailed = useAreaAccess('Inter_Branch_Transfers'); // admins: this access; managers: the manager role
 
   if (accessCheckFailed) {
     return accessCheckFailed;

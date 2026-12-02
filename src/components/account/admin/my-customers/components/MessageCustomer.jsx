@@ -9,6 +9,7 @@ import { fetchComposeOptionsService } from '@/services/customerServices';
 import MessageTemplates from './MessageTemplates';
 import MessageHistory from './MessageHistory';
 import MessageComposer from './MessageComposer';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const TABS = [
   { value: 'history', label: 'Sent messages' },
@@ -17,6 +18,7 @@ const TABS = [
 ];
 
 const CustomerMessages = ({ pageDescription }) => {
+  const { menus } = useAccountArea();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [tab, setTab] = useState('history');
   const [options, setOptions] = useState(null);
@@ -71,7 +73,7 @@ const CustomerMessages = ({ pageDescription }) => {
             selectedSubMenu="customer-messages"
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
-            sideBarSubmenus={MY_CUSTOMER_SUBMENUS}
+            sideBarSubmenus={menus(MY_CUSTOMER_SUBMENUS)}
           />
         </div>
         <div className="flex flex-col h-full w-full relative">

@@ -382,6 +382,9 @@ const StockTransfers = ({ pageDescription }) => {
                       placeholderText="Any date"
                       dateFormat="yyyy-MM-dd"
                       className="w-full md:w-40 focus:outline-none cursor-pointer"
+                      // the calendar opens at the top of the page, above the table and its sticky header
+                      portalId="transfers-date-picker"
+                      popperClassName="!z-[80]"
                       aria-label="Filter by date range"
                     />
                   </div>

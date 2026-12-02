@@ -319,3 +319,25 @@ export const fetchStockItemDetailService = ({ kind, item, branch, from, to }) =>
 // one conversion in full (drill-in from Material Conversions), with canReview
 export const fetchConversionDetailService = (id) =>
   send('GET', `/reports/inventory/conversions/${id}`);
+
+// Waste and Losses: waste entries and production waste in the period. reasons: [] = all
+// ('production', 'expired', 'spoiled', 'damaged', 'theft', 'other'); status: null | 'approved' |
+// 'pending' | 'rejected'
+export const fetchWasteReportService = ({
+  from,
+  to,
+  branchIds = [],
+  reasons = [],
+  status = null,
+}) =>
+  post('/reports/inventory/waste', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(reasons.length ? { reasons } : {}),
+    ...(status ? { status } : {}),
+  });
+
+// one waste entry in full (drill-in), with canReview
+export const fetchWasteDetailService = (id) =>
+  send('GET', `/reports/inventory/waste/${id}`);

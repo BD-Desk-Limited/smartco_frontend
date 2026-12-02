@@ -17,6 +17,7 @@ import CustomerProfileSideView from './CustomerProfileSideView';
 import { useRouter } from 'next/navigation';
 import FilterSheet from '@/components/account/admin/ui/FilterSheet';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const SORT_OPTIONS = [
   { value: 'name', label: 'Name (A-Z)' },
@@ -34,6 +35,7 @@ const buildInitialFilters = () => ({
 });
 
 const MyCustomers = ({ pageDescription }) => {
+  const { menus, to } = useAccountArea();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [userBranches, setUserBranches] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -134,7 +136,7 @@ const MyCustomers = ({ pageDescription }) => {
             selectedSubMenu="my-customers"
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
-            sideBarSubmenus={MY_CUSTOMER_SUBMENUS}
+            sideBarSubmenus={menus(MY_CUSTOMER_SUBMENUS)}
           />
         </div>
         <div className="flex flex-col h-full w-full relative">
@@ -284,7 +286,9 @@ const MyCustomers = ({ pageDescription }) => {
                         type="button"
                         onClick={() =>
                           Router.push(
-                            '/pages/account/admin/my-customers/customer-groups'
+                            to(
+                              '/pages/account/admin/my-customers/customer-groups'
+                            )
                           )
                         }
                         className="hover:text-brand-blue underline-offset-2 hover:underline"

@@ -78,6 +78,7 @@ const MovementTip = ({ active, payload, unit }) => {
       {line('Used in conversions', d.converted, 'text-amber-800')}
       {line('  of which wasted', d.wasted, 'text-error pl-3')}
       {line('Transferred out', d.transferOut, 'text-amber-800')}
+      {line('Wasted (expired, spoiled, missing...)', d.disposed, 'text-error')}
       {line('Stock count correction', d.adjusted, 'text-purple-800')}
     </div>
   );
@@ -252,8 +253,8 @@ const StockItemDetail = ({ detail, filters, onBack, openDetail }) => {
                 <p className="text-xs text-text-gray">
                   Stock over the period: the balance at the end of each day,
                   what came in (bought, transferred in, made), what went out
-                  (sold, used in conversions, transferred out) and stock-count
-                  corrections.
+                  (sold, used in conversions, transferred out, wasted) and
+                  stock-count corrections.
                 </p>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">

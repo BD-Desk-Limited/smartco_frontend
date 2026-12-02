@@ -1,6 +1,7 @@
 import React from 'react';
 import { FaReply } from 'react-icons/fa';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { isManagerPath } from '@/utilities/accountArea';
 import { useAuth } from '@/contexts/authContext';
 import { firstName, initials } from '@/utilities/stringUtils';
 import Image from 'next/image';
@@ -11,9 +12,13 @@ import NotificationBell from '@/components/notifications/NotificationBell';
 // Top bar on every admin page. Fixed height (h-14) so sticky sub headers can sit
 // right under it (top-14). On phones the Back label and the greeting are hidden,
 // and the page description sits behind the lightbulb button.
+// An admin screen shown in the manager's area (utilities/accountArea.jsx) has the manager's
+// header from its frame, so this one is not shown there.
 const Header = () => {
   const router = useRouter();
   const { user } = useAuth();
+  const pathname = usePathname() || '';
+  if (isManagerPath(pathname)) return null;
   return (
     <header className="h-14 px-2 md:px-5 flex justify-between items-center gap-2 md:gap-5 w-full bg-text-white text-brand-green">
       <button

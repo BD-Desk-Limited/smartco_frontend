@@ -22,6 +22,8 @@ import {
 import SuccessModal from '@/components/account/common/SuccessModal';
 import ProductDescriptionSection from './ProductDescriptionSection';
 import { FaBarcode, FaEdit, FaPowerOff, FaTrash } from 'react-icons/fa';
+import { useAccountArea } from '@/utilities/accountArea';
+import { useAuth } from '@/contexts/authContext';
 
 const ViewProductDetails = ({
   pageDescription,
@@ -66,6 +68,16 @@ const ViewProductDetails = ({
   const [loading, setLoading] = React.useState(false);
   const [selectedBranches, setSelectedBranches] = React.useState([]);
   const Router = useRouter();
+  // a manager (their area): no edit / activate / delete, and availability only at their branches
+  const { manager, to } = useAccountArea();
+  const { user } = useAuth();
+  const myBranchIds = React.useMemo(
+    () => new Set((user?.branch || []).map((b) => String(b?._id ?? b))),
+    [user]
+  );
+  const shownBranches = manager
+    ? (branches || []).filter((b) => myBranchIds.has(String(b._id)))
+    : branches;
 
   const handleDeleteProducts = async () => {
     try {
@@ -173,7 +185,7 @@ const ViewProductDetails = ({
     setProductAvailabilityUpdateMessages([]);
     setProductAvailabilityUpdateSuccess(false);
     if (redirect) {
-      Router.push('/pages/account/admin/product-management');
+      Router.push(to('/pages/account/admin/product-management'));
     }
   };
 
@@ -331,33 +343,35 @@ const ViewProductDetails = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch sm:w-40 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      Router.push(
-                        `/pages/account/admin/product-management/edit-product?id=${productData._id}`
-                      )
-                    }
-                    className="h-10 px-4 rounded-lg bg-brand-blue text-white flex items-center justify-center gap-2 hover:bg-blue-shadow1 flex-1 sm:flex-none"
-                  >
-                    <FaEdit /> Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOpenEnableOrDisableModal(true)}
-                    className={`h-10 px-4 rounded-lg border flex items-center justify-center gap-2 flex-1 sm:flex-none ${disabled ? 'border-brand-green text-brand-green hover:bg-green-50' : 'border-amber-500 text-amber-700 hover:bg-amber-50'}`}
-                  >
-                    <FaPowerOff /> {disabled ? 'Activate' : 'Deactivate'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOpenDeleteModal(true)}
-                    className="h-10 px-4 rounded-lg border border-gray-border text-error flex items-center justify-center gap-2 hover:bg-red-50 flex-1 sm:flex-none"
-                  >
-                    <FaTrash /> Delete
-                  </button>
-                </div>
+                {!manager && (
+                  <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch sm:w-40 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        Router.push(
+                          `/pages/account/admin/product-management/edit-product?id=${productData._id}`
+                        )
+                      }
+                      className="h-10 px-4 rounded-lg bg-brand-blue text-white flex items-center justify-center gap-2 hover:bg-blue-shadow1 flex-1 sm:flex-none"
+                    >
+                      <FaEdit /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpenEnableOrDisableModal(true)}
+                      className={`h-10 px-4 rounded-lg border flex items-center justify-center gap-2 flex-1 sm:flex-none ${disabled ? 'border-brand-green text-brand-green hover:bg-green-50' : 'border-amber-500 text-amber-700 hover:bg-amber-50'}`}
+                    >
+                      <FaPowerOff /> {disabled ? 'Activate' : 'Deactivate'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDeleteModal(true)}
+                      className="h-10 px-4 rounded-lg border border-gray-border text-error flex items-center justify-center gap-2 hover:bg-red-50 flex-1 sm:flex-none"
+                    >
+                      <FaTrash /> Delete
+                    </button>
+                  </div>
+                )}
               </section>
 
               {/* phones and tablets: jump to a section */}
@@ -387,10 +401,19 @@ const ViewProductDetails = ({
                 {/* wide screens: stays in view while the rest scrolls */}
                 <div className="lg:sticky lg:top-20">
                   <ProductAvailabilityDetails
-                    branches={branches}
+                    branches={shownBranches}
+                    allBranchesActions={!manager}
                     selectedBranches={selectedBranches}
                     setSelectedBranches={setSelectedBranches}
-                    branchesWithAvailability={branchesWithAvailability}
+                    branchesWithAvailability={
+                      manager
+                        ? branchesWithAvailability.filter((item) =>
+                            myBranchIds.has(
+                              String(item.branch?._id ?? item.branch)
+                            )
+                          )
+                        : branchesWithAvailability
+                    }
                     branchesAvailabilityStatus={
                       productData?.availabilityStatus || []
                     }
@@ -399,7 +422,11 @@ const ViewProductDetails = ({
                       setOpenUpdateProductAvailabilityModal
                     }
                     productIsDisabled={disabled}
-                    onActivate={() => setOpenEnableOrDisableModal(true)}
+                    onActivate={
+                      manager
+                        ? undefined
+                        : () => setOpenEnableOrDisableModal(true)
+                    }
                   />
                 </div>
               </div>
