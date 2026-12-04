@@ -13,6 +13,7 @@ import DateRangeButton, {
   presetRange,
 } from '../commons/DateRangeButton';
 import BranchMultiSelect from '../commons/BranchMultiSelect';
+import BasisToggles from '../commons/BasisToggles';
 import { INVENTORY_REPORT_NAVS_MAP } from './INVENTORY_REPORT_NAVS';
 
 /*
@@ -25,21 +26,31 @@ const isId = (v) => /^[0-9a-fA-F]{24}$/.test(String(v || ''));
 
 // side: 'admin' (admin pages, with the admin header) | 'manager' (inside the manager's frame,
 // which has its own header; every report covers only the manager's branches, on the server)
-const InventoryReports = ({ pageDescription, side = 'admin' }) => {
+// navs / submenu / Icon / groupLabel: another group of reports on the same screen (Profit Reports);
+// a tab's `toggles` (e.g. ['tax', 'discounts']) show the Gross/Net and discount switches, starting
+// from initialFilters (e.g. { taxBasis: 'net' })
+const InventoryReports = ({
+  pageDescription,
+  side = 'admin',
+  navs = INVENTORY_REPORT_NAVS_MAP,
+  submenu = 'inventory-reports',
+  Icon = FaBoxes,
+  groupLabel = 'Inventory reports',
+  initialFilters = null,
+}) => {
   const searchParams = useSearchParams();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [selectedNav, setSelectedNav] = useState(() => {
     if (isId(searchParams.get('conversion'))) return 'material-conversions';
     if (isId(searchParams.get('waste'))) return 'waste-and-losses';
     const tab = searchParams.get('tab');
-    return INVENTORY_REPORT_NAVS_MAP.some((n) => n.name === tab)
-      ? tab
-      : INVENTORY_REPORT_NAVS_MAP[0].name;
+    return navs.some((n) => n.name === tab) ? tab : navs[0].name;
   });
   const [filters, setFilters] = useState(() => {
     const branch = searchParams.get('branch');
     return {
       ...presetRange('last-30'),
+      ...(initialFilters || {}),
       branchIds: isId(branch) ? [branch] : [],
     };
   });
@@ -86,9 +97,7 @@ const InventoryReports = ({ pageDescription, side = 'admin' }) => {
     }
   }, [trail]);
 
-  const activeNav =
-    INVENTORY_REPORT_NAVS_MAP.find((n) => n.name === selectedNav) ||
-    INVENTORY_REPORT_NAVS_MAP[0];
+  const activeNav = navs.find((n) => n.name === selectedNav) || navs[0];
   const ActiveReport = activeNav.component;
 
   return (
@@ -103,13 +112,13 @@ const InventoryReports = ({ pageDescription, side = 'admin' }) => {
         </div>
       )}
       <SubHeader
-        FirstComponents={<FaBoxes className="mx-1 text-text-gray" />}
+        FirstComponents={<Icon className="mx-1 text-text-gray" />}
         title={`Reports · ${activeNav.label}`}
       />
       <div className="flex flex-col md:flex-row gap-0 w-full h-full relative">
         <div className="min-w-fit md:absolute md:left-0 md:top-0 md:z-50">
           <SideBar
-            selectedSubMenu="inventory-reports"
+            selectedSubMenu={submenu}
             sideBarSubmenus={reportsSubmenus(side)}
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
@@ -118,6 +127,11 @@ const InventoryReports = ({ pageDescription, side = 'admin' }) => {
         <div className="flex flex-col relative h-full w-full min-w-0">
           <div className="bg-text-white shadow-md min-w-0 md:sticky md:top-14 z-[40]">
             <div className="flex flex-row flex-wrap bg-background-1 p-2 w-full items-center justify-end gap-2">
+              <BasisToggles
+                toggles={activeNav.toggles || []}
+                filters={filters}
+                setFilters={setFilters}
+              />
               <DateRangeButton
                 value={{ from: filters.from, to: filters.to }}
                 onChange={(range) =>
@@ -143,10 +157,10 @@ const InventoryReports = ({ pageDescription, side = 'admin' }) => {
             </div>
 
             <nav
-              aria-label="Inventory reports"
+              aria-label={groupLabel}
               className="bg-white rounded-xl px-2 md:px-4 py-2 md:py-3 flex flex-row flex-nowrap md:flex-wrap justify-start md:justify-center gap-x-2 gap-y-1 overflow-x-auto no-scrollbar"
             >
-              {INVENTORY_REPORT_NAVS_MAP.map((nav) => (
+              {navs.map((nav) => (
                 <button
                   key={nav.name}
                   type="button"

@@ -1,5 +1,6 @@
 import Header from '@/components/account/admin/shell/AdminHeader';
 import React, { useState, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
@@ -23,6 +24,7 @@ import ErrorModal from '@/components/account/common/ErrorModal';
 import ExportContent from '@/components/account/common/ExportContent';
 import { getUserBranchesService } from '@/services/branchServices';
 import {
+  fetchTransferService,
   fetchTransfersService,
   fetchTransferDestinationsService,
   acceptTransferService,
@@ -120,6 +122,28 @@ const StockTransfers = ({ pageDescription }) => {
   const [showRaise, setShowRaise] = useState(false);
   const [exportConfig, setExportConfig] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  // ?id=: a transfer opened from a notification or the dashboard
+  const linkedId = useSearchParams().get('id');
+
+  useEffect(() => {
+    if (!linkedId) return undefined;
+    let cancelled = false;
+    fetchTransferService(linkedId).then((res) => {
+      if (cancelled) return;
+      if (res.error) setErrorMessage(String(res.error));
+      else setSelectedTransfer(res.data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [linkedId]);
+
+  const closeTransfer = () => {
+    setSelectedTransfer(null);
+    if (linkedId) router.replace(pathname); // so the same link opens it again
+  };
 
   const onChangeFilter = (field, value) =>
     setDraftFilters((prev) => ({ ...prev, [field]: value }));
@@ -463,14 +487,11 @@ const StockTransfers = ({ pageDescription }) => {
       )}
 
       {selectedTransfer && (
-        <SideView
-          onClose={() => setSelectedTransfer(null)}
-          label="Transfer details"
-        >
+        <SideView onClose={closeTransfer} label="Transfer details">
           <TransferDetailSideView
             key={selectedTransfer._id}
             transfer={selectedTransfer}
-            setTransfer={setSelectedTransfer}
+            setTransfer={(t) => (t ? setSelectedTransfer(t) : closeTransfer())}
             STATUS_OPTIONS={STATUS_OPTIONS}
             onAction={handleAction}
             onExport={setExportConfig}
@@ -479,7 +500,7 @@ const StockTransfers = ({ pageDescription }) => {
       )}
 
       {showRaise && (
-        <Modal bare zClass="z-[55]" label="Raise stock transfer">
+        <Modal bare zClass="z-[70]" label="Raise stock transfer">
           <RaiseTransferModal
             userBranches={userBranches}
             destinations={destinations}

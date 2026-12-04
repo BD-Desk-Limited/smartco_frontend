@@ -12,11 +12,14 @@ import ExportContent from '@/components/account/common/ExportContent';
 import DeleteModal from '@/components/account/common/DeleteModal';
 import ComponentMaterialsModal from './ComponentMaterialsModal';
 import SubMenuQuickLinks from '../SubMenuQuicklinks';
+import { useAccountArea } from '@/utilities/accountArea';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 
+// admins manage prepared materials here; managers (My materials) only view them
 const ViewGroupedMaterials = ({ pageDescription }) => {
+  const { manager, to } = useAccountArea();
   const selectedSubMenu = {
-    name: 'View Grouped Materials',
+    name: 'View Prepared Materials',
     link: '/view-grouped-materials',
   };
 
@@ -52,7 +55,7 @@ const ViewGroupedMaterials = ({ pageDescription }) => {
           setGroupedMaterials(groupedMaterials);
         }
       } catch (error) {
-        console.error('Error fetching grouped materials:', error);
+        console.error('Error fetching prepared materials:', error);
       } finally {
         setLoading(false);
       }
@@ -190,14 +193,16 @@ const ViewGroupedMaterials = ({ pageDescription }) => {
       </div>
       <div className="w-full">
         <SubHeader
-          title={'List of Grouped Materials'}
+          title={'List of Prepared Materials'}
           ExtraComponents={
             <SubMenuQuickLinks
-              currentPageLabel="Grouped materials"
+              currentPageLabel="Prepared materials"
               otherLinks={[
                 {
-                  label: 'Ungrouped materials',
-                  link: '/pages/account/admin/manage-materials/view-materials',
+                  label: 'Raw materials',
+                  link: to(
+                    '/pages/account/admin/manage-materials/view-materials'
+                  ),
                 },
               ]}
             />
@@ -276,20 +281,22 @@ const ViewGroupedMaterials = ({ pageDescription }) => {
                 >
                   {`All Materials - ${groupedMaterials.length}`}
                 </button>
-                <button>
-                  <Link
-                    href="/pages/account/admin/manage-materials/create-grouped-material"
-                    className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-8 px-2 items-center hover:bg-blue-shadow1"
-                  >
-                    <Image
-                      src="/assets/add.png"
-                      alt="add"
-                      width={15}
-                      height={15}
-                    />
-                    <span className="">Add Grouped Material</span>
-                  </Link>
-                </button>
+                {!manager && (
+                  <button>
+                    <Link
+                      href="/pages/account/admin/manage-materials/create-grouped-material"
+                      className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-8 px-2 items-center hover:bg-blue-shadow1"
+                    >
+                      <Image
+                        src="/assets/add.png"
+                        alt="add"
+                        width={15}
+                        height={15}
+                      />
+                      <span className="">Add Prepared Material</span>
+                    </Link>
+                  </button>
+                )}
                 <button
                   className="h-8 px-1 border border-gray-border rounded-md flex flex-row items-center text-text-gray gap-1"
                   onClick={() => setExportContent(true)}
@@ -315,27 +322,33 @@ const ViewGroupedMaterials = ({ pageDescription }) => {
                   emptyMessage="No materials found."
                   onRowClick={(material) =>
                     Router.push(
-                      `/pages/account/admin/manage-materials/view-material-details?id=${material._id}`
+                      to(
+                        `/pages/account/admin/manage-materials/view-material-details?id=${material._id}`
+                      )
                     )
                   }
-                  selection={{
-                    isSelected: (m) => selectedMaterials.includes(m._id),
-                    onToggle: (m) => handleSelectMaterial(m._id),
-                    allSelected:
-                      filteredMaterials.length > 0 &&
-                      filteredMaterials.every((m) =>
-                        selectedMaterials.includes(m._id)
-                      ),
-                    onToggleAll: () =>
-                      setSelectedMaterials(
-                        filteredMaterials.every((m) =>
-                          selectedMaterials.includes(m._id)
-                        )
-                          ? []
-                          : filteredMaterials.map((m) => m._id)
-                      ),
-                    rowLabel: (m) => m.name,
-                  }}
+                  selection={
+                    manager
+                      ? undefined
+                      : {
+                          isSelected: (m) => selectedMaterials.includes(m._id),
+                          onToggle: (m) => handleSelectMaterial(m._id),
+                          allSelected:
+                            filteredMaterials.length > 0 &&
+                            filteredMaterials.every((m) =>
+                              selectedMaterials.includes(m._id)
+                            ),
+                          onToggleAll: () =>
+                            setSelectedMaterials(
+                              filteredMaterials.every((m) =>
+                                selectedMaterials.includes(m._id)
+                              )
+                                ? []
+                                : filteredMaterials.map((m) => m._id)
+                            ),
+                          rowLabel: (m) => m.name,
+                        }
+                  }
                   columns={[
                     {
                       key: 'name',
@@ -374,31 +387,37 @@ const ViewGroupedMaterials = ({ pageDescription }) => {
                           height={15}
                         />
                       </button>
-                      <Link
-                        href={`/pages/account/admin/manage-materials/edit-grouped-material?id=${material._id}`}
-                        title="Edit Material"
-                        aria-label="Edit Material"
-                      >
-                        <Image
-                          src="/assets/edit.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleMaterialToDelete([material._id])}
-                        title="Delete Material"
-                        aria-label="Delete Material"
-                      >
-                        <Image
-                          src="/assets/delete.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                      </button>
+                      {!manager && (
+                        <>
+                          <Link
+                            href={`/pages/account/admin/manage-materials/edit-grouped-material?id=${material._id}`}
+                            title="Edit Material"
+                            aria-label="Edit Material"
+                          >
+                            <Image
+                              src="/assets/edit.png"
+                              alt=""
+                              width={15}
+                              height={15}
+                            />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleMaterialToDelete([material._id])
+                            }
+                            title="Delete Material"
+                            aria-label="Delete Material"
+                          >
+                            <Image
+                              src="/assets/delete.png"
+                              alt=""
+                              width={15}
+                              height={15}
+                            />
+                          </button>
+                        </>
+                      )}
                     </>
                   )}
                 />
@@ -460,7 +479,7 @@ const ViewGroupedMaterials = ({ pageDescription }) => {
               };
             })}
             onClose={() => setExportContent(false)}
-            title={'Export Grouped Materials'}
+            title={'Export Prepared Materials'}
           />
         </div>
       )}

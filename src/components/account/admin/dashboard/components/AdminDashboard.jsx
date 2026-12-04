@@ -10,6 +10,8 @@ import {
 } from 'react-icons/fa';
 import Greeting from './Greeting';
 import StockAlertsCard from './StockAlertsCard';
+import TransfersTodayCard from './TransfersTodayCard';
+import StockTakeCard from './StockTakeCard';
 import { ADMIN_BASE_PATH, ADMIN_MENU, canSeeMenu } from '../../shell/adminMenu';
 
 // Shortcuts to the jobs admins do on the move. `menu` ties each one to a menu
@@ -45,10 +47,13 @@ const AdminDashboard = () => {
   const { user } = useAuth();
   const router = useRouter();
 
-  const actions = QUICK_ACTIONS.filter((action) => {
-    const menu = ADMIN_MENU.find((m) => m.name === action.menu);
-    return menu && canSeeMenu(user, menu);
-  });
+  const sees = (name) => {
+    const menu = ADMIN_MENU.find((m) => m.name === name);
+    return Boolean(menu && canSeeMenu(user, menu));
+  };
+  const actions = QUICK_ACTIONS.filter((action) => sees(action.menu));
+  const showTransfers = sees('inter-branch-transfers');
+  const showStockTakes = sees('materials-management');
 
   return (
     <div className="relative bg-background-1 min-h-full w-full">
@@ -80,6 +85,12 @@ const AdminDashboard = () => {
         </section>
       )}{' '}
       <StockAlertsCard />
+      {(showTransfers || showStockTakes) && (
+        <div className="px-3 md:px-6 pt-4 grid md:grid-cols-2 gap-3 items-start">
+          {showStockTakes && <StockTakeCard />}
+          {showTransfers && <TransfersTodayCard />}
+        </div>
+      )}
       <div className="flex flex-col gap-3 md:gap-5 w-full items-center justify-center text-center px-4 py-12 md:py-24">
         <p className="text-2xl md:text-4xl font-mono text-brand-green">
           Welcome to your dashboard

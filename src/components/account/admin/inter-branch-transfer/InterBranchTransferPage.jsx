@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useAreaAccess } from '@/utilities/accountArea';
+import Spinner from '@/components/account/common/Spinner';
 import StockTransfers from './components/StockTransfers';
 
 const InterBranchTransferPage = () => {
@@ -15,7 +16,10 @@ const InterBranchTransferPage = () => {
   return (
     <div className="flex flex-row gap-0 bg-background-1 h-full">
       <div className="w-full h-full overflow-y-auto ">
-        <StockTransfers pageDescription={pageDescription} />
+        {/* StockTransfers reads ?id= (useSearchParams) */}
+        <Suspense fallback={<Spinner />}>
+          <StockTransfers pageDescription={pageDescription} />
+        </Suspense>
       </div>
     </div>
   );

@@ -7,24 +7,30 @@ import React, {
   useSyncExternalStore,
 } from 'react';
 import { FaBarcode, FaCamera, FaTimes } from 'react-icons/fa';
+import CameraScanner from './CameraScanner';
+import { cameraAvailable } from '@/utilities/barcodeReader';
 
 /*
   A product's barcode, three ways:
     - a barcode scanner (USB / Bluetooth): it types the code into the focused box and presses
       Enter. Enter here only ends the scan (it never submits or moves on).
     - typing it in
-    - the device camera ("Scan"), where the browser can read barcodes (BarcodeDetector: Chrome,
-      Edge, Android). The button does not show where it cannot.
+    - the device camera ("Scan"): built into Chrome, Edge and Android, and loaded for iPhone and
+      Firefox (utilities/barcodeReader.jsx). The button does not show without a camera.
   value / onChange(value): the barcode as text ('' = none)
+  label: what it is the barcode of (default "Barcode")
 */
-const canUseCamera = () =>
-  typeof window !== 'undefined' &&
-  'BarcodeDetector' in window &&
-  Boolean(navigator.mediaDevices?.getUserMedia);
+const canUseCamera = cameraAvailable;
 
 const noSubscription = () => () => {};
 
-const BarcodeField = ({ value, onChange, bad = false, hint }) => {
+const BarcodeField = ({
+  value,
+  onChange,
+  bad = false,
+  hint,
+  label = 'Barcode',
+}) => {
   const inputRef = useRef(null);
   const inputId = useId();
   const [scanning, setScanning] = useState(false);
@@ -46,7 +52,7 @@ const BarcodeField = ({ value, onChange, bad = false, hint }) => {
   return (
     <div className="flex flex-col gap-1 text-sm">
       <label htmlFor={inputId} className="font-medium">
-        Barcode <span className="font-normal text-text-gray">(optional)</span>
+        {label} <span className="font-normal text-text-gray">(optional)</span>
       </label>
       <div className="flex gap-2">
         <span className="relative flex-1 min-w-0">
@@ -114,107 +120,6 @@ const BarcodeField = ({ value, onChange, bad = false, hint }) => {
           onClose={() => setScanning(false)}
         />
       )}
-    </div>
-  );
-};
-
-// the camera, until a barcode is seen (or closed)
-const CameraScanner = ({ onDetected, onClose }) => {
-  const videoRef = useRef(null);
-  const [error, setError] = useState(null);
-  // the latest callbacks, so the camera is not restarted when they change
-  const done = useRef({ onDetected, onClose });
-  useEffect(() => {
-    done.current = { onDetected, onClose };
-  });
-
-  useEffect(() => {
-    let stream;
-    let timer;
-    let stopped = false;
-    (async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false,
-        });
-        if (stopped) return;
-        const video = videoRef.current;
-        video.srcObject = stream;
-        await video.play();
-        const detector = new window.BarcodeDetector();
-        const look = async () => {
-          if (stopped) return;
-          try {
-            const found = await detector.detect(video);
-            const code = found.find((b) => b.rawValue)?.rawValue;
-            if (code) {
-              done.current.onDetected(code.trim());
-              return;
-            }
-          } catch {
-            // a frame that could not be read: try the next one
-          }
-          timer = setTimeout(look, 250);
-        };
-        look();
-      } catch (err) {
-        setError(
-          err?.name === 'NotAllowedError'
-            ? 'The camera is blocked. Allow it in the browser settings, or use a barcode scanner.'
-            : 'Could not open the camera. Use a barcode scanner or type the code instead.'
-        );
-      }
-    })();
-    const onKey = (e) => e.key === 'Escape' && done.current.onClose();
-    window.addEventListener('keydown', onKey);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-      window.removeEventListener('keydown', onKey);
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
-
-  return (
-    <div
-      className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Scan a barcode"
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-xl w-full max-w-md p-4 flex flex-col gap-3"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-text-black">Scan a barcode</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 text-text-gray hover:text-text-black"
-          >
-            <FaTimes />
-          </button>
-        </div>
-        {error ? (
-          <p className="text-sm text-error">{error}</p>
-        ) : (
-          <>
-            <video
-              ref={videoRef}
-              muted
-              playsInline
-              className="w-full aspect-video rounded-lg bg-black object-cover"
-            />
-            <p className="text-sm text-text-gray">
-              Hold the barcode inside the picture, steady and well lit.
-            </p>
-          </>
-        )}
-      </div>
     </div>
   );
 };

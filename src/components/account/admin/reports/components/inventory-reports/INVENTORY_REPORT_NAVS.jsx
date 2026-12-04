@@ -2,6 +2,8 @@
 import MaterialStockLevels from './material-stock-levels/MaterialStockLevels';
 import MaterialConversions from './material-conversions/MaterialConversions';
 import WasteAndLosses from './waste-and-losses/WasteAndLosses';
+import StockReconciliation from './stock-reconciliation/StockReconciliation';
+import StockMovements from './stock-movements/StockMovements';
 
 export const INVENTORY_REPORT_NAVS_MAP = [
   {
@@ -13,14 +15,14 @@ export const INVENTORY_REPORT_NAVS_MAP = [
   {
     name: 'stock-reconciliation',
     label: 'Stock Reconciliation',
-    ready: false,
-    component: null,
+    ready: true,
+    component: StockReconciliation,
   },
   {
     name: 'stock-movements',
     label: 'Stock Movements',
-    ready: false,
-    component: null,
+    ready: true,
+    component: StockMovements,
   },
   {
     name: 'material-conversions',

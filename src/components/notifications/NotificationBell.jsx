@@ -156,6 +156,10 @@ export const SnoozeOptions = ({ onPick, onCancel, idSuffix = '' }) => {
 // Admin pages a manager has a copy of: a notification linking to the admin page opens theirs.
 const MANAGER_COPIES = [
   ['/pages/account/admin/reports', '/pages/account/manager/reports'],
+  [
+    '/pages/account/admin/inter-branch-transfers',
+    '/pages/account/manager/inter-branch-transfers',
+  ],
 ];
 const linkFor = (link, user) =>
   user?.role === 'manager'

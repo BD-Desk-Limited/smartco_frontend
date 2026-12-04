@@ -14,7 +14,7 @@ import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
 
 const BulkMaterialsUpload = ({ pageDescription }) => {
   const selectedSubMenu = {
-    name: 'Create Material',
+    name: 'Create Raw Material',
     link: '/',
   };
 

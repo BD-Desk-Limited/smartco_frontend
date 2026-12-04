@@ -17,7 +17,7 @@ const GroupedMaterialBreakdown = ({ id }) => {
           setGroupedMaterialBreakdown(response.data);
         }
       } catch (error) {
-        console.error('Error fetching grouped material breakdown:', error);
+        console.error('Error fetching prepared material breakdown:', error);
       } finally {
         setLoading(false);
       }

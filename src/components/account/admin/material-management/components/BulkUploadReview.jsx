@@ -21,7 +21,7 @@ const BulkUploadReview = ({ pageDescription }) => {
   const Router = useRouter();
 
   const selectedSubMenu = {
-    name: 'Create Material',
+    name: 'Create Raw Material',
     link: '/',
   };
 

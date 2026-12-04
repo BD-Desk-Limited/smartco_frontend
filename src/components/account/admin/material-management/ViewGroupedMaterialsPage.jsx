@@ -1,16 +1,14 @@
 'use client';
 import React from 'react';
 import ViewGroupedMaterials from './components/groupedMaterials/ViewGroupedMaterials';
-import { PageAccessRequirement } from '../../common/PageAccessRequirement';
+import { useAreaAccess } from '@/utilities/accountArea';
 
 const ViewGroupedMaterialPage = () => {
   const pageDescription =
-    'The Grouped Materials Management page allows you to view all grouped materials, edit and delete existing groups, and see detailed information about each group. This interface provides a comprehensive overview of all grouped materials in your store(s), enabling efficient management and updates. You can click on any group to view its details, including its name, description, associated materials, and metadata. Additionally, you have the option to edit group information or delete groups that are no longer needed. Use the search and filter functionalities to quickly find specific grouped materials.';
+    'The Prepared Materials Management page allows you to view all prepared materials, edit and delete existing groups, and see detailed information about each group. This interface provides a comprehensive overview of all prepared materials in your store(s), enabling efficient management and updates. You can click on any group to view its details, including its name, description, associated materials, and metadata. Additionally, you have the option to edit group information or delete groups that are no longer needed. Use the search and filter functionalities to quickly find specific prepared materials.';
 
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Materials_Management'
-  );
+  // admins with Materials Management; managers view them (My materials)
+  const accessCheckFailed = useAreaAccess('Materials_Management');
 
   if (accessCheckFailed) {
     return accessCheckFailed;

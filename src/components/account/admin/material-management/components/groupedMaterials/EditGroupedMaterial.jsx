@@ -31,7 +31,7 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
   const router = useRouter();
 
   const selectedSubMenu = {
-    name: 'View Grouped Materials',
+    name: 'View Prepared Materials',
     link: '/view-grouped-materials',
   };
 
@@ -184,7 +184,7 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
         <Header />
       </div>
       <div>
-        <SubHeader title={'Edit Grouped Material'} />
+        <SubHeader title={'Edit Prepared Material'} />
       </div>
       <div className="flex flex-col md:flex-row gap-0 w-full h-full">
         <div className="min-w-fit">
@@ -258,10 +258,10 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
       {showSuccess && (
         <div className="inset-0 bg-black bg-opacity-70 z-50 fixed w-full h-full flex justify-center items-center">
           <SuccessModal
-            message={'Grouped material updated successfully'}
+            message={'Prepared material updated successfully'}
             title={'Success'}
             onClose={handleCloseSuccessModal}
-            subText={`you can now view the updated grouped material in the materials list`}
+            subText={`you can now view the updated prepared material in the materials list`}
             buttonStyle={'bg-brand-blue'}
             buttonText={'Close'}
           />

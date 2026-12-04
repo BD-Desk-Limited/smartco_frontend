@@ -27,6 +27,9 @@ const PurchaseAndSupplyDetailSideView = ({
       Expiry: i.expiryDate ? formatDate(new Date(i.expiryDate)) : '-',
       Quantity: i.quantity,
       Unit: i.unit || '-',
+      Pack: i.pack
+        ? `${i.pack.count ? `${i.pack.count} x ` : ''}${i.pack.name} (pack of ${i.pack.quantity})`
+        : '-',
       'Unit Cost': round2(i.unitCost),
       'Line Total': round2(i.lineTotal),
     }));
@@ -156,6 +159,9 @@ const PurchaseAndSupplyDetailSideView = ({
                 <span className="text-xs">
                   Batch {item.batchNumber}
                   {item.brand ? ` · ${item.brand}` : ''}
+                  {item.pack
+                    ? ` · ${item.pack.count ? `${commaNumberFormat(item.pack.count)} × ` : ''}${item.pack.name} (pack of ${commaNumberFormat(item.pack.quantity)} ${item.unit || ''})`
+                    : ''}
                   {item.expiryDate
                     ? ` · Exp ${ISOStringToLocalTime(item.expiryDate)}`
                     : ''}

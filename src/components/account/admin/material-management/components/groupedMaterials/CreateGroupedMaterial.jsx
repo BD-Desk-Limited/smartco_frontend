@@ -36,7 +36,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
 
   const [openSidebar, setOpenSidebar] = React.useState(false);
   const selectedSubMenu = {
-    name: 'Create Grouped Material',
+    name: 'Create Prepared Material',
     link: '/create-grouped-material',
   };
 
@@ -108,7 +108,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       if (Array.isArray(field)) {
         if (field.length < 2) {
           setError(
-            'Please select at least two component materials to create a grouped material'
+            'Please select at least two component materials to create a prepared material'
           );
           return;
         }
@@ -133,8 +133,8 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       const { data, error } = await createMaterial(body);
 
       if (error) {
-        setError('An error occurred while creating the grouped material');
-        console.error('Error creating grouped material: ', error);
+        setError('An error occurred while creating the prepared material');
+        console.error('Error creating prepared material: ', error);
       }
 
       if (data && data.success) {
@@ -151,8 +151,8 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
         setShowReview(false);
       }
     } catch (err) {
-      setError('An error occurred while creating the grouped material');
-      console.error('Error creating grouped material: ', err);
+      setError('An error occurred while creating the prepared material');
+      console.error('Error creating prepared material: ', err);
     } finally {
       setLoading(false);
     }
@@ -176,7 +176,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
         <Header />
       </div>
       <div>
-        <SubHeader title={'Grouped material'} />
+        <SubHeader title={'Prepared material'} />
       </div>
       <div className="flex flex-col md:flex-row gap-5 w-full h-full">
         <div className="min-w-fit">
@@ -229,10 +229,10 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       {showSuccess && (
         <div className="inset-0 bg-black bg-opacity-70 z-50 fixed w-full h-full flex justify-center items-center">
           <SuccessModal
-            message={'Grouped material created successfully'}
+            message={'Prepared material created successfully'}
             title={'Success'}
             onClose={handleCloseSuccessModal}
-            subText={`you can now view the grouped material in the materials list`}
+            subText={`you can now view the prepared material in the materials list`}
             buttonStyle={'bg-brand-blue'}
             buttonText={'Close'}
           />

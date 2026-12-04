@@ -22,6 +22,8 @@ import {
   Per ingredient: the TOTAL used, waste included (what comes off stock), then how much of it was
   wasted or bad, so a yield difference can be told apart from waste (Waste and Losses report).
   Below: the latest conversions at the manager's branches.
+  station: { branch: { _id, name } }: at a production station (sales point, production staff): the
+  branch is fixed, what they record waits for a manager's approval, and their own entries show.
 */
 const fmt = (n) =>
   Number(n || 0).toLocaleString('en', { maximumFractionDigits: 3 });
@@ -46,15 +48,18 @@ const localDateTime = (value) => {
 const field =
   'h-10 w-full rounded-md border border-gray-border px-3 text-sm text-text-black bg-white';
 
-const Conversions = () => {
+const Conversions = ({ station = null }) => {
   const { user } = useAuth();
+  const stationBranch = station?.branch;
   const branches = useMemo(
     () =>
-      (user?.branchDetails || []).map((b) => ({
-        _id: String(b._id),
-        name: b.name,
-      })),
-    [user]
+      stationBranch
+        ? [{ _id: String(stationBranch._id), name: stationBranch.name }]
+        : (user?.branchDetails || []).map((b) => ({
+            _id: String(b._id),
+            name: b.name,
+          })),
+    [user, stationBranch]
   );
 
   const [prepared, setPrepared] = useState(null);
@@ -207,7 +212,9 @@ const Conversions = () => {
     }
     setMessage({
       error: false,
-      text: `Recorded: ${fmt(quantity)} ${current.data.material.unit} of ${current.data.material.name}. The stock has been updated.`,
+      text: station
+        ? `Recorded: ${fmt(quantity)} ${current.data.material.unit} of ${current.data.material.name}. A manager will approve it; the stock moves then.`
+        : `Recorded: ${fmt(quantity)} ${current.data.material.unit} of ${current.data.material.name}. The stock has been updated.`,
     });
     setForm((f) => ({ ...f, quantity: '', note: '', wasteNote: '' }));
     setListVersion((v) => v + 1);
@@ -222,16 +229,20 @@ const Conversions = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-3 md:p-6 max-w-5xl w-full mx-auto text-text-black">
-      <div>
-        <h1 className="text-xl font-semibold flex items-center gap-2">
-          <FaBlender className="text-brand-blue" /> Conversions
-        </h1>
-        <p className="text-sm text-text-gray">
-          Record what you made from ingredients. The ingredients come off the
-          stock, and what you made is added to it, ready to sell.
-        </p>
-      </div>
+    <div
+      className={`flex flex-col gap-4 max-w-5xl w-full mx-auto text-text-black ${station ? '' : 'p-3 md:p-6'}`}
+    >
+      {!station && (
+        <div>
+          <h1 className="text-xl font-semibold flex items-center gap-2">
+            <FaBlender className="text-brand-blue" /> Conversions
+          </h1>
+          <p className="text-sm text-text-gray">
+            Record what you made from ingredients. The ingredients come off the
+            stock, and what you made is added to it, ready to sell.
+          </p>
+        </div>
+      )}
 
       <form
         onSubmit={submit}
@@ -468,13 +479,19 @@ const Conversions = () => {
             disabled={!current?.data || saving}
             className="h-10 px-5 rounded-md bg-brand-green text-white text-sm hover:bg-green-shadow1 disabled:opacity-50"
           >
-            {saving ? 'Recording…' : 'Record conversion'}
+            {saving
+              ? 'Recording…'
+              : station
+                ? 'Record production'
+                : 'Record conversion'}
           </button>
         </div>
       </form>
 
       <section className="bg-white rounded-xl p-4 md:p-5 shadow-sm flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">Latest conversions</h2>
+        <h2 className="text-sm font-semibold">
+          {station ? 'What you recorded' : 'Latest conversions'}
+        </h2>
         {history.version !== listVersion && !history.rows.length ? (
           <Spinner />
         ) : (
@@ -550,6 +567,11 @@ const Conversions = () => {
                   ) : c.status === 'rejected' ? (
                     <span className="text-error">
                       Rejected{c.rejectedBy ? ` by ${c.rejectedBy}` : ''}
+                      {c.reviewNote ? `: ${c.reviewNote}` : ''}
+                    </span>
+                  ) : station ? (
+                    <span className="text-amber-700">
+                      Waiting for a manager
                     </span>
                   ) : (
                     <span className="text-amber-700">

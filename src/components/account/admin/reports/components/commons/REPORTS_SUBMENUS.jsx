@@ -17,7 +17,7 @@ export const REPORTS_SUBMENUS = [
   {
     name: 'profit-reports',
     label: 'Profit Reports',
-    link: BASE_URL,
+    link: `${BASE_URL}/profit`,
   },
   {
     name: 'inventory-reports',

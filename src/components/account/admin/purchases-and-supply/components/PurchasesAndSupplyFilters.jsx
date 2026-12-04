@@ -167,7 +167,7 @@ const PurchasesAndSupplyFilters = ({
 
   return (
     <div className="flex flex-col md:flex-row gap-3 md:gap-5 w-full justify-between md:items-center">
-      <div className="flex flex-col gap-2 w-full md:border border-collapse border-gray-border rounded-md md:p-2">
+      <div className="flex flex-col gap-2 w-full min-w-0 md:border border-collapse border-gray-border rounded-md md:p-2">
         <FilterSheet
           activeCount={activeCount}
           leading={searchBox('flex w-full')}
@@ -358,11 +358,11 @@ const PurchasesAndSupplyFilters = ({
         </FilterSheet>
       </div>
 
-      <div className="text-sm rounded-md flex flex-row md:flex-col justify-between md:justify-center gap-2 md:max-w-[100px] h-full">
+      <div className="text-sm rounded-md flex flex-row md:flex-col justify-between md:justify-center gap-2 md:shrink-0 h-full">
         <button
           onClick={onExport}
           disabled={preparingExport}
-          className="shadow-md border border-gray-border rounded-md p-2 md:p-1 whitespace-nowrap flex items-center gap-1 hover:bg-gray-shadow10 disabled:opacity-50 w-fit text-center bg-white"
+          className="shadow-md border border-gray-border rounded-md p-2 md:p-1 whitespace-nowrap flex items-center gap-1 hover:bg-gray-shadow10 disabled:opacity-50 w-fit md:w-full justify-center text-center bg-white"
         >
           <FaDownload aria-hidden="true" />
           {preparingExport ? 'Preparing...' : 'Print / Export'}
@@ -371,7 +371,7 @@ const PurchasesAndSupplyFilters = ({
           onClick={() =>
             Router.push(to('/pages/account/admin/purchases/new-purchase'))
           }
-          className="shadow-md bg-blue-shadow1 text-text-white rounded-md hover:bg-brand-blue p-2 whitespace-nowrap w-fit text-center"
+          className="shadow-md bg-blue-shadow1 text-text-white rounded-md hover:bg-brand-blue p-2 whitespace-nowrap w-fit md:w-full text-center"
         >
           Record new purchase
         </button>

@@ -9,6 +9,7 @@ import ErrorModal from '@/components/auth/commons/ErrorModal';
 import Spinner from '../../common/Spinner';
 import { useTheme } from '@/contexts/themeContext';
 import ShiftManagement from './shift-management/ShiftManagement';
+import ProductionStation from './ProductionStation';
 
 const SalesPointPage = () => {
   const router = useRouter();
@@ -220,19 +221,29 @@ const SalesPointPage = () => {
           />
         )*/}
 
-        {/* Main Sales Point Interface */}
-        <SalesPoint
-          mode={mode}
-          setMode={setMode}
-          menuItems={menuItems}
-          activeMenuItem={activeMenuItem}
-          setActiveMenuItem={setActiveMenuItem}
-          lightThemeStyle={lightThemeStyle}
-          darkThemeStyle={darkThemeStyle}
-          workBranch={workBranch}
-          workBranchKey={workBranchKey}
-          logOutSalesPoint={logOutSalesPoint}
-        />
+        {/* Production staff (My staffs): a production station, no till. Others: the till. */}
+        {user.role === 'seller' && user.position === 'production' ? (
+          <ProductionStation
+            mode={mode}
+            setMode={setMode}
+            lightThemeStyle={lightThemeStyle}
+            darkThemeStyle={darkThemeStyle}
+            workBranch={workBranch}
+          />
+        ) : (
+          <SalesPoint
+            mode={mode}
+            setMode={setMode}
+            menuItems={menuItems}
+            activeMenuItem={activeMenuItem}
+            setActiveMenuItem={setActiveMenuItem}
+            lightThemeStyle={lightThemeStyle}
+            darkThemeStyle={darkThemeStyle}
+            workBranch={workBranch}
+            workBranchKey={workBranchKey}
+            logOutSalesPoint={logOutSalesPoint}
+          />
+        )}
       </div>
     </div>
   );

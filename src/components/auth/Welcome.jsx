@@ -143,7 +143,7 @@ const Welcome = () => {
         </Link>
         <Link href="/pages/auth/login/sales-point">
           <button className="bg-white px-3 py-3 lg:py-1 w-full rounded-md text-[16px] text-brand-blue font-bold hover:bg-brand-blue hover:text-white">
-            Sales point
+            Staff Login
           </button>
         </Link>
 

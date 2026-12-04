@@ -2,6 +2,7 @@ import Button from '@/components/account/common/Button';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import React from 'react';
 import ShelfLifeInput from '@/components/account/common/ShelfLifeInput';
+import MaterialTypeHint from '../MaterialTypeHint';
 
 const CreateGroupedMaterialForm = ({
   formData,
@@ -58,9 +59,9 @@ const CreateGroupedMaterialForm = ({
     <form className="flex flex-col gap-5 my-5 bg-white p-4 md:p-10 rounded-md w-full max-h-[80vh] overflow-y-auto scrollbar-thin">
       <div className="flex flex-col gap-10">
         <div>
-          <h1 className="font-bold">Creating grouped material</h1>
+          <h1 className="font-bold">Creating prepared material</h1>
           <span className="text-sm text-text-gray font-thin">
-            Let&apos;s create a grouped material for your store...
+            Let&apos;s create a prepared material for your store...
           </span>
         </div>
 
@@ -69,7 +70,7 @@ const CreateGroupedMaterialForm = ({
             <div className="flex flex-col gap-5 w-full md:w-[50%]">
               <div>
                 <label className="text-text-gray text-sm">
-                  Grouped Material Name
+                  Prepared Material Name
                 </label>
                 <input
                   type="text"
@@ -77,7 +78,7 @@ const CreateGroupedMaterialForm = ({
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Enter grouped material name"
+                  placeholder="Enter prepared material name"
                   className="border border-gray-border text-text-gray rounded-md p-2 w-full focus:outline-none focus:ring-1 focus:ring-text-gray"
                 />
               </div>
@@ -182,6 +183,7 @@ const CreateGroupedMaterialForm = ({
                   <option value="raw-material">Raw Material</option>
                   <option value="packaging">Packaging material</option>
                 </select>
+                <MaterialTypeHint type={formData.materialType} />
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-text-gray text-sm">
@@ -245,7 +247,7 @@ const CreateGroupedMaterialForm = ({
           <div className="flex items-center justify-center bg-gray-shadow9 w-full p-3 rounded-md">
             <div className="flex flex-col items-center justify-center gap-2 w-full">
               <h2 className="text-text-black text-md text-center">
-                select component materials for your new grouped material. After
+                select component materials for your new prepared material. After
                 you have finished, click submit on the summary panel on the
                 right to create the new material.
               </h2>

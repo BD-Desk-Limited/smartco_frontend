@@ -18,12 +18,14 @@ import SuccessModal from '@/components/account/common/SuccessModal';
 import { verifyInputText } from '@/utilities/verifyInput';
 import BarcodeField from '@/components/account/common/BarcodeField';
 import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
+import MaterialPacks from './MaterialPacks';
+import MaterialTypeHint from './MaterialTypeHint';
 
 const EditMaterial = ({ materialData, pageDescription }) => {
   const [openSidebar, setOpenSidebar] = React.useState(false);
 
   const selectedSubMenu = {
-    name: 'View All Materials',
+    name: 'View Raw Materials',
     link: '/view-materials',
   };
 
@@ -280,6 +282,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                         </option>
                       ))}
                     </select>
+                    <MaterialTypeHint type={updatedMaterialData.materialType} />
                   </div>
                   {createdNewCategory ? (
                     <div className="w-full text-center px-5">
@@ -494,6 +497,15 @@ const EditMaterial = ({ materialData, pageDescription }) => {
             <div className="w-full mt-10">
               {error && <ErrorInterface error={error} />}
             </div>
+            {/* pack sizes save on their own (not with Update Material) */}
+            {materialData?._id && (
+              <div className="mt-6">
+                <MaterialPacks
+                  key={materialData._id}
+                  materialId={materialData._id}
+                />
+              </div>
+            )}
             <div className="flex flex-row flex-wrap justify-center w-full gap-4 md:gap-20 my-6 md:my-10 items-center">
               <Button
                 text={'Cancel'}

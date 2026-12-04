@@ -8,6 +8,13 @@ import Image from 'next/image';
 import Button from '@/components/account/common/Button';
 import GroupedMaterialBreakdown from './groupedMaterials/GroupedMaterialBreakdown';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import MaterialPacks from './MaterialPacks';
+import { useAccountArea } from '@/utilities/accountArea';
+
+const TYPE_LABEL = {
+  'raw-material': 'Raw material',
+  packaging: 'Packaging',
+};
 
 const ViewMaterialDetails = ({
   materialData,
@@ -20,9 +27,10 @@ const ViewMaterialDetails = ({
   const [branchDropdownOpen, setBranchDropdownOpen] = React.useState(false);
   const [draftSelected, setDraftSelected] = React.useState([]);
   const Router = useRouter();
+  const { manager, to } = useAccountArea();
 
   const selectedSubMenu = {
-    name: 'View All Materials',
+    name: 'View Raw Materials',
     link: '/view-materials',
   };
 
@@ -59,55 +67,101 @@ const ViewMaterialDetails = ({
 
         <div className="flex flex-col w-full pb-6">
           <div className="bg-white p-3 md:p-5 m-2 md:m-3 rounded-md text-text-gray flex flex-col md:flex-row gap-5">
-            {/* Image and details */}
-            <div className="items-center w-full md:w-1/4">
-              <Image
-                src={materialData.imageURL || '/assets/edit-material.png'}
-                alt={materialData.name || 'Material Image'}
-                width={200}
-                height={200}
-                className="rounded-[100%] h-[200px] w-[200px] max-w-full"
-              />
-              <div>
-                <h1 className="font-bold text-lg">{materialData.name}</h1>
-
-                <p className="max-h-28 overflow-y-auto scrollbar-thin py-1 italic">
-                  {materialData.description}
-                </p>
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm">
-                    <span className="flex flex-col gap-1">Material Type:</span>
-                    <span className="font-semibold text-base">
-                      {materialData.materialType}
+            {/* the material: picture, name, kind, description and details */}
+            <aside className="w-full md:w-72 lg:w-80 shrink-0 flex flex-col gap-4 md:border-r md:border-gray-border md:pr-5">
+              <div className="flex flex-col items-center text-center gap-3">
+                <Image
+                  src={materialData.imageURL || '/assets/edit-material.png'}
+                  alt={materialData.name || 'Material Image'}
+                  width={160}
+                  height={160}
+                  className="rounded-full h-32 w-32 md:h-40 md:w-40 object-cover border-4 border-blue-shadow10 shadow-sm"
+                />
+                <div className="flex flex-col items-center gap-1.5 min-w-0 w-full">
+                  <h1 className="font-bold text-xl text-text-black capitalize break-words">
+                    {materialData.name}
+                  </h1>
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold bg-blue-shadow10 text-brand-blue">
+                      {materialData.isGroup ? 'Prepared' : 'Raw'}
                     </span>
-                  </p>
-                  <p className="text-sm">
-                    <span className="flex flex-col gap-1">
-                      Material Category:{' '}
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        materialData.materialType === 'packaging'
+                          ? 'bg-amber-50 text-amber-800'
+                          : 'bg-gray-100 text-text-gray'
+                      }`}
+                      title={
+                        materialData.materialType === 'packaging'
+                          ? 'Never shows on the till; used up when a product that includes it is sold'
+                          : undefined
+                      }
+                    >
+                      {TYPE_LABEL[materialData.materialType] ||
+                        materialData.materialType ||
+                        'No type'}
                     </span>
-                    <span className="font-semibold text-base">
-                      {materialData.category?.name}
-                    </span>
-                  </p>
-                  <p className="text-sm">
-                    <span className="flex flex-col gap-1">Unit: </span>
-                    <span className="font-semibold text-base">
-                      {materialData.unitOfMeasurement?.name}
-                    </span>
-                  </p>
-                  <p className="text-sm">
-                    <span className="flex flex-col gap-1">Barcode:</span>
-                    {materialData.barcode ? (
-                      <span className="font-semibold text-base font-mono tracking-wide break-all">
-                        {materialData.barcode}
-                      </span>
-                    ) : (
-                      <span className="italic">None</span>
-                    )}
-                  </p>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              {materialData.description ? (
+                <p className="text-sm text-text-gray leading-relaxed bg-gray-50 rounded-lg p-3 max-h-32 overflow-y-auto scrollbar-thin whitespace-pre-line break-words">
+                  {materialData.description}
+                </p>
+              ) : (
+                <p className="text-sm italic text-text-gray text-center">
+                  No description.
+                </p>
+              )}
+
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-border bg-gray-border text-sm">
+                {[
+                  { label: 'Category', value: materialData.category?.name },
+                  {
+                    label: 'Unit',
+                    value: materialData.unitOfMeasurement?.name,
+                  },
+                  {
+                    label: 'Barcode',
+                    value: materialData.barcode,
+                    wide: true,
+                    mono: true,
+                  },
+                ].map(({ label, value, wide, mono }) => (
+                  <div
+                    key={label}
+                    className={`bg-white p-3 flex flex-col gap-0.5 min-w-0 ${wide ? 'col-span-2' : ''}`}
+                  >
+                    <dt className="text-[11px] uppercase tracking-wide text-text-gray">
+                      {label}
+                    </dt>
+                    <dd
+                      className={`font-semibold text-text-black break-all ${mono ? 'font-mono tracking-wide' : 'capitalize'}`}
+                    >
+                      {value || (
+                        <span className="font-normal font-sans italic text-text-gray">
+                          None
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {materialData.materialType === 'packaging' && (
+                <p className="text-xs text-amber-800">
+                  Packaging never shows on the till. It is used up whenever a
+                  product that includes it is sold.
+                </p>
+              )}
+
+              {!materialData.isGroup && materialData._id && (
+                <MaterialPacks
+                  key={materialData._id}
+                  materialId={materialData._id}
+                />
+              )}
+            </aside>
 
             <div className="flex flex-col gap-2 h-full w-full min-w-0">
               {/** component breakdown */}
@@ -284,31 +338,37 @@ const ViewMaterialDetails = ({
           </div>
 
           <div className="flex flex-row flex-wrap w-full gap-4 md:gap-10 py-4 justify-center items-center sticky bottom-0 bg-background-1">
-            <Button
-              text={'Edit Material'}
-              onClick={
-                materialData.isGroup
-                  ? () =>
-                      Router.push(
-                        `/pages/account/admin/manage-materials/edit-grouped-material?id=${materialData._id}`
-                      )
-                  : () =>
-                      Router.push(
-                        `/pages/account/admin/manage-materials/edit-material?id=${materialData._id}`
-                      )
-              }
-            />
+            {!manager && (
+              <Button
+                text={'Edit Material'}
+                onClick={
+                  materialData.isGroup
+                    ? () =>
+                        Router.push(
+                          `/pages/account/admin/manage-materials/edit-grouped-material?id=${materialData._id}`
+                        )
+                    : () =>
+                        Router.push(
+                          `/pages/account/admin/manage-materials/edit-material?id=${materialData._id}`
+                        )
+                }
+              />
+            )}
             <Button
               text={'Exit'}
               onClick={
                 materialData.isGroup
                   ? () =>
                       Router.push(
-                        '/pages/account/admin/manage-materials/view-grouped-materials'
+                        to(
+                          '/pages/account/admin/manage-materials/view-grouped-materials'
+                        )
                       )
                   : () =>
                       Router.push(
-                        '/pages/account/admin/manage-materials/view-materials'
+                        to(
+                          '/pages/account/admin/manage-materials/view-materials'
+                        )
                       )
               }
               buttonStyle={'bg-brand-gray px-5'}

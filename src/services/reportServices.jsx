@@ -341,3 +341,46 @@ export const fetchWasteReportService = ({
 // one waste entry in full (drill-in), with canReview
 export const fetchWasteDetailService = (id) =>
   send('GET', `/reports/inventory/waste/${id}`);
+
+// Stock Reconciliation: what the stock takes posted in the period found, and the count schedule
+export const fetchStockReconciliationReportService = ({
+  from,
+  to,
+  branchIds = [],
+}) =>
+  post('/reports/inventory/stock-reconciliation', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Stock Movements: per material and branch, opening, in, out, closing, usage and variance
+// type: 'raw' | 'prepared'
+export const fetchStockMovementsReportService = ({
+  from,
+  to,
+  branchIds = [],
+  type = 'raw',
+}) =>
+  post('/reports/inventory/stock-movements', {
+    from,
+    to,
+    type,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Packaging: packaging planned (recipes x sales) against used (the stock)
+// taxBasis 'net' | 'gross', discounts 'exclude' | 'include': the sales the gross profit is on
+export const fetchPackagingReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+}) =>
+  post('/reports/profit/packaging', {
+    from,
+    to,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+  });

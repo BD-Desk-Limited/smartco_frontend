@@ -40,7 +40,7 @@ const CreateGroupedMaterialsPreview = ({
 
     if (formData?.components?.length < 2) {
       setPreviewError(
-        'Please select at least two component materials to create a grouped material'
+        'Please select at least two component materials to create a prepared material'
       );
       return;
     }
@@ -49,7 +49,7 @@ const CreateGroupedMaterialsPreview = ({
 
   return (
     <div className="bg-white w-full lg:w-[40%] p-3 md:p-5 rounded-md md:m-5 flex flex-col gap-5 text-text-gray border border-brand-gray">
-      <h2 className="font-semibold text-md">Grouped Material Summary</h2>
+      <h2 className="font-semibold text-md">Prepared Material Summary</h2>
       <div className="flex flex-col gap-1 text-sm">
         <p className="font-bold text-md">
           <span>{formData?.name}</span>

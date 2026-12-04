@@ -15,6 +15,8 @@ import { listDeclarations } from '@/services/cashDeclarationServices';
 import { ymd } from '@/components/account/common/cash-reconciliation/cashRecHelpers';
 import { MANAGER_BASE_PATH } from './shell/MANAGER_MENU';
 import StockAlertsCard from '@/components/account/admin/dashboard/components/StockAlertsCard';
+import TransfersTodayCard from '@/components/account/admin/dashboard/components/TransfersTodayCard';
+import StockTakeCard from '@/components/account/admin/dashboard/components/StockTakeCard';
 
 const CASH_REC = `${MANAGER_BASE_PATH}/cash-reconciliation`;
 
@@ -172,6 +174,11 @@ const ManagerDashboard = () => {
 
       <div className="px-3 md:px-6 pt-4">
         <BankingThisWeek />
+      </div>
+
+      <div className="px-3 md:px-6 py-4 grid md:grid-cols-2 gap-3 items-start">
+        <StockTakeCard />
+        <TransfersTodayCard />
       </div>
     </div>
   );

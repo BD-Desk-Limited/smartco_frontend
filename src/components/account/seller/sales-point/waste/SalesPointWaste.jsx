@@ -26,13 +26,16 @@ const SalesPointWaste = ({
     <div
       className={`w-full max-w-3xl mx-auto p-4 flex flex-col gap-4 ${dark ? darkThemeStyle : lightThemeStyle}`}
     >
-      <button
-        type="button"
-        onClick={() => setActiveMenuItem('sales-items')}
-        className="self-start flex items-center gap-2 text-sm underline"
-      >
-        <FaChevronLeft /> Back to sales
-      </button>
+      {/* at a production station there is no till to go back to (no setActiveMenuItem) */}
+      {setActiveMenuItem && (
+        <button
+          type="button"
+          onClick={() => setActiveMenuItem('sales-items')}
+          className="self-start flex items-center gap-2 text-sm underline"
+        >
+          <FaChevronLeft /> Back to sales
+        </button>
+      )}
       <div>
         <h1 className="text-lg font-semibold">Record waste</h1>
         <p className="text-sm opacity-70">

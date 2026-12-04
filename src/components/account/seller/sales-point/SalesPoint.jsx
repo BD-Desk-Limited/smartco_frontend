@@ -14,6 +14,7 @@ import SubHeadbar from './SubHeadbar';
 import SalesPointNotification from './notifications/SalesPointNotification';
 import ScheduledOrdersForToday from './scheduled-orders-for-today/ScheduledOrdersForToday';
 import SalesPointWaste from './waste/SalesPointWaste';
+import SalesPointStockCount from './stock-count/SalesPointStockCount';
 import SuccessfullPaymentCard from './payment/SuccessfullPaymentCard';
 
 const SalesPoint = ({
@@ -285,6 +286,7 @@ const SalesPoint = ({
     'pending-orders': PendingOrder,
     'scheduled-orders-for-today': ScheduledOrdersForToday,
     waste: SalesPointWaste, // record stock lost (a manager approves it)
+    'stock-count': SalesPointStockCount, // count stock during a stock take (a manager approves it)
   };
 
   // Determine which content component to render based on the active menu item. If the active menu item doesn't have a specific component, default to SalesPointContent.
@@ -325,6 +327,7 @@ const SalesPoint = ({
         pendingOrders={pendingOrders}
         activeMenuItem={activeMenuItem}
         setActiveMenuItem={setActiveMenuItem}
+        workBranch={workBranch}
       />
 
       {/* Content area with dynamic component based on active menu item */}

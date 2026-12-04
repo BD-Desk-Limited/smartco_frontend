@@ -133,14 +133,21 @@ const SalesPointContent = ({
         );
       }
       if (product && !selectedProduct) {
+        // nothing to choose (no components at the till, e.g. packaging only), or one fixed choice
+        const nothingToChoose = !product.components?.length;
         const noOptions =
-          product.components?.length === 1 &&
-          product.components[0]?.materialChoices?.length === 1;
+          nothingToChoose ||
+          (product.components.length === 1 &&
+            product.components[0]?.materialChoices?.length === 1);
 
-        const singleChoice = product.components[0]?.materialChoices[0];
+        const singleChoice = product.components?.[0]?.materialChoices?.[0];
 
         if (noOptions) {
-          handleAddToCart(product, [singleChoice], quantity);
+          handleAddToCart(
+            product,
+            nothingToChoose ? [] : [singleChoice],
+            quantity
+          );
           setActiveMenuItem('cart');
         } else {
           setSelectedProduct(product);

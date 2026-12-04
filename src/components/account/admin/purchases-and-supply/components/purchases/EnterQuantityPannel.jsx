@@ -1,6 +1,10 @@
 import ErrorInterface from '@/components/account/common/errorInterface';
 import React from 'react';
 import { FaCheckCircle, FaTimes } from 'react-icons/fa';
+import { activePacks, packLabel } from '@/utilities/packs';
+
+// true when the date and time have already gone
+const isPast = (value) => new Date(value).getTime() <= Date.now();
 
 const EnterQuantityPannel = ({
   material,
@@ -12,6 +16,10 @@ const EnterQuantityPannel = ({
   setValidationsError = () => {},
 }) => {
   const [purchaseDetailError, setPurchaseDetailError] = React.useState(null);
+  const unit = material?.unitOfMeasurement ?? '';
+  // pack sizes of the material used at the receiving branch; bought in one, quantity = packs x size
+  const packs = activePacks(material, purchaseRecord?.destination?._id);
+  const pack = packs.find((p) => p._id === material?.packId) || null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -21,9 +29,34 @@ const EnterQuantityPannel = ({
     }));
   };
 
+  const choosePack = (packId) => {
+    const chosen = packs.find((p) => p._id === packId);
+    setMaterial((prev) => ({
+      ...prev,
+      packId: chosen ? chosen._id : '',
+      packCount: chosen ? prev.packCount : '',
+      quantity:
+        chosen && Number(prev.packCount) > 0
+          ? Number(prev.packCount) * chosen.quantity
+          : prev.quantity,
+    }));
+  };
+
+  const changePackCount = (value) => {
+    setMaterial((prev) => ({
+      ...prev,
+      packCount: value,
+      quantity: Number(value) > 0 ? Number(value) * pack.quantity : '',
+    }));
+  };
+
   const onUpdatePurchaseItems = (e) => {
     setPurchaseDetailError(null);
 
+    if (pack && !(Number(material.packCount) > 0)) {
+      setPurchaseDetailError(`Enter how many ${pack.name} were bought.`);
+      return;
+    }
     if (!material.quantity || Number(material.quantity) <= 0) {
       setPurchaseDetailError('Please enter valid quantity.');
       return;
@@ -35,9 +68,7 @@ const EnterQuantityPannel = ({
 
     //check that expiry date is in the future, if provided
     if (material.expiryDate) {
-      const selectedTimestamp = new Date(material.expiryDate).getTime();
-      const dateNow = Date.now();
-      if (selectedTimestamp <= dateNow) {
+      if (isPast(material.expiryDate)) {
         setPurchaseDetailError('Error, expiry date cannot be in the past.');
         return;
       }
@@ -57,6 +88,12 @@ const EnterQuantityPannel = ({
       totalCost: Number(material.totalCost),
       brand: material.brand || null,
       expiryDate: material.expiryDate || null,
+      // the pack it came in (optional); packs travel with the item so it can be edited again
+      packId: pack ? pack._id : null,
+      packCount: pack ? Number(material.packCount) : null,
+      packName: pack ? pack.name : null,
+      packQuantity: pack ? pack.quantity : null,
+      packs: material.packs || [],
     };
 
     const addItem = () => {
@@ -111,11 +148,45 @@ const EnterQuantityPannel = ({
         <li className="font-semibold">
           {material?.name || 'unnamed material'}
         </li>
+        {/* Bought in a pack (only when the material has pack sizes) */}
+        {packs.length > 0 && (
+          <li className="flex flex-col gap-1">
+            <label className="text-sm">Bought in (optional):</label>
+            <select
+              value={pack?._id || ''}
+              onChange={(e) => choosePack(e.target.value)}
+              className="border-2 border-gray-border rounded-md p-2 sm:p-1 text-base sm:text-sm w-full focus:outline-none focus:ring-2 focus:ring-brand-blue"
+            >
+              <option value="">Loose / no pack</option>
+              {packs.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {packLabel(p, unit)}
+                </option>
+              ))}
+            </select>
+            {pack && (
+              <span className="flex flex-row items-center gap-2">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="any"
+                  placeholder={`How many ${pack.name}`}
+                  aria-label={`How many ${pack.name}`}
+                  value={material?.packCount || ''}
+                  onChange={(e) => changePackCount(e.target.value)}
+                  className="border-2 border-gray-border rounded-md p-2 sm:p-1 text-base sm:text-sm w-full sm:w-auto min-w-0 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                />
+                <span className="text-sm text-brand-blue font-semibold whitespace-nowrap">
+                  × {pack.name}
+                </span>
+              </span>
+            )}
+          </li>
+        )}
         {/* Enter quantity */}
         <li>
-          <label className="text-sm">
-            Quantity in {material?.unitOfMeasurement ?? ''}:
-          </label>
+          <label className="text-sm">Quantity in {unit}:</label>
           <span className="flex flex-row items-center gap-2">
             <input
               type="number"
@@ -124,7 +195,9 @@ const EnterQuantityPannel = ({
               name="quantity"
               value={material?.quantity || ''}
               onChange={handleChange}
-              className="border-2 border-gray-border rounded-md p-2 sm:p-1 text-base sm:text-sm w-full sm:w-auto min-w-0 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+              readOnly={Boolean(pack)}
+              title={pack ? 'Worked out from the packs' : undefined}
+              className={`border-2 border-gray-border rounded-md p-2 sm:p-1 text-base sm:text-sm w-full sm:w-auto min-w-0 focus:outline-none focus:ring-2 focus:ring-brand-blue ${pack ? 'bg-gray-100' : ''}`}
             />
             <span className="text-sm ml-2 text-brand-blue font-semibold">
               {material?.unitOfMeasurement ?? ''}

@@ -246,7 +246,15 @@ const PurchaseDetails = ({
               key: 'quantity',
               header: 'Quantity',
               cell: (item) =>
-                `${commaNumberFormat(item.quantity)} ${item.unitOfMeasurement || ''}`,
+                `${commaNumberFormat(item.quantity)} ${item.unitOfMeasurement || ''}${
+                  item.packName
+                    ? ` (${commaNumberFormat(item.packCount)} × ${item.packName}${
+                        item.packQuantity
+                          ? `, pack of ${commaNumberFormat(item.packQuantity)}`
+                          : ''
+                      })`
+                    : ''
+                }`,
             },
             {
               key: 'total',

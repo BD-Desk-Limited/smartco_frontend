@@ -17,6 +17,7 @@ import { verifyInputText } from '@/utilities/verifyInput';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import BarcodeField from '@/components/account/common/BarcodeField';
 import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
+import MaterialTypeHint from './MaterialTypeHint';
 
 const CreateMaterial = ({ pageDescription }) => {
   const [form, setForm] = React.useState({
@@ -42,7 +43,7 @@ const CreateMaterial = ({ pageDescription }) => {
   const [success, setSuccess] = React.useState(false);
 
   const selectedSubMenu = {
-    name: 'Create Material',
+    name: 'Create Raw Material',
     link: '/',
   };
 
@@ -283,6 +284,7 @@ const CreateMaterial = ({ pageDescription }) => {
                       <option value="raw-material">Raw Material</option>
                       <option value="packaging">Packaging material</option>
                     </select>
+                    <MaterialTypeHint type={form.materialType} />
                   </div>
                   <div>
                     {!categoryCreated ? (

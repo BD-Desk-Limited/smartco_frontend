@@ -12,10 +12,14 @@ import Spinner from '@/components/account/common/Spinner';
 import { useRouter } from 'next/navigation';
 import DeleteModal from '@/components/account/common/DeleteModal';
 import SubMenuQuickLinks from './SubMenuQuicklinks';
+import { useAccountArea } from '@/utilities/accountArea';
+import BulkPacks from './BulkPacks';
 
+// admins manage materials here; managers (My materials) only view them and open their details
 const ViewMaterial = ({ pageDescription }) => {
+  const { manager, to } = useAccountArea();
   const selectedSubMenu = {
-    name: 'View All Materials',
+    name: 'View Raw Materials',
     link: '/view-materials',
   };
   const [openSidebar, setOpenSidebar] = React.useState(false);
@@ -26,6 +30,7 @@ const ViewMaterial = ({ pageDescription }) => {
   const [selectedCategory, setSelectedCategory] = React.useState('');
   const [selectedMaterialType, setSelectedMaterialType] = React.useState('');
   const [exportContent, setExportContent] = React.useState(false);
+  const [bulkPacks, setBulkPacks] = React.useState(false);
   const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [deleteErrors, setDeleteErrors] = React.useState([]);
@@ -171,14 +176,16 @@ const ViewMaterial = ({ pageDescription }) => {
       </div>
       <div className="w-full">
         <SubHeader
-          title={'List of Materials'}
+          title={manager ? 'My Materials' : 'List of Materials'}
           ExtraComponents={
             <SubMenuQuickLinks
-              currentPageLabel="Ungrouped materials"
+              currentPageLabel="Raw materials"
               otherLinks={[
                 {
-                  label: 'Grouped materials',
-                  link: '/pages/account/admin/manage-materials/view-grouped-materials',
+                  label: 'Prepared materials',
+                  link: to(
+                    '/pages/account/admin/manage-materials/view-grouped-materials'
+                  ),
                 },
               ]}
             />
@@ -257,19 +264,29 @@ const ViewMaterial = ({ pageDescription }) => {
                 >
                   {`All Materials - ${allMaterials.length}`}
                 </button>
-                <button>
-                  <Link
-                    href="/pages/account/admin/manage-materials/create-material"
-                    className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-8 px-2 items-center hover:bg-blue-shadow1"
-                  >
-                    <Image
-                      src="/assets/add.png"
-                      alt="add"
-                      width={15}
-                      height={15}
-                    />
-                    <span className="">Add Material</span>
-                  </Link>
+                {!manager && (
+                  <button>
+                    <Link
+                      href="/pages/account/admin/manage-materials/create-material"
+                      className="flex flex-row gap-1 rounded-md bg-brand-blue text-white h-8 px-2 items-center hover:bg-blue-shadow1"
+                    >
+                      <Image
+                        src="/assets/add.png"
+                        alt="add"
+                        width={15}
+                        height={15}
+                      />
+                      <span className="">Add Material</span>
+                    </Link>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-text-black gap-1"
+                  onClick={() => setBulkPacks(true)}
+                  title="Add, change or archive pack sizes for many materials from a spreadsheet"
+                >
+                  Bulk pack sizes
                 </button>
                 <button
                   className="h-8 px-1 border border-gray-border rounded-md flex flex-row items-center text-text-gray gap-1"
@@ -296,27 +313,33 @@ const ViewMaterial = ({ pageDescription }) => {
                   emptyMessage="No materials found."
                   onRowClick={(material) =>
                     Router.push(
-                      `/pages/account/admin/manage-materials/view-material-details?id=${material._id}`
+                      to(
+                        `/pages/account/admin/manage-materials/view-material-details?id=${material._id}`
+                      )
                     )
                   }
-                  selection={{
-                    isSelected: (m) => selectedMaterials.includes(m._id),
-                    onToggle: (m) => handleSelectMaterial(m._id),
-                    allSelected:
-                      filteredMaterials.length > 0 &&
-                      filteredMaterials.every((m) =>
-                        selectedMaterials.includes(m._id)
-                      ),
-                    onToggleAll: () =>
-                      setSelectedMaterials(
-                        filteredMaterials.every((m) =>
-                          selectedMaterials.includes(m._id)
-                        )
-                          ? []
-                          : filteredMaterials.map((m) => m._id)
-                      ),
-                    rowLabel: (m) => m.name,
-                  }}
+                  selection={
+                    manager
+                      ? undefined
+                      : {
+                          isSelected: (m) => selectedMaterials.includes(m._id),
+                          onToggle: (m) => handleSelectMaterial(m._id),
+                          allSelected:
+                            filteredMaterials.length > 0 &&
+                            filteredMaterials.every((m) =>
+                              selectedMaterials.includes(m._id)
+                            ),
+                          onToggleAll: () =>
+                            setSelectedMaterials(
+                              filteredMaterials.every((m) =>
+                                selectedMaterials.includes(m._id)
+                              )
+                                ? []
+                                : filteredMaterials.map((m) => m._id)
+                            ),
+                          rowLabel: (m) => m.name,
+                        }
+                  }
                   columns={[
                     {
                       key: 'name',
@@ -340,35 +363,41 @@ const ViewMaterial = ({ pageDescription }) => {
                       cell: (m) => m.unitOfMeasurement?.name,
                     },
                   ]}
-                  actions={(material) => (
-                    <>
-                      <Link
-                        href={`/pages/account/admin/manage-materials/edit-material?id=${material._id}`}
-                        title="Edit Material"
-                        aria-label="Edit Material"
-                      >
-                        <Image
-                          src="/assets/edit.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleMaterialToDelete([material._id])}
-                        title="Delete Material"
-                        aria-label="Delete Material"
-                      >
-                        <Image
-                          src="/assets/delete.png"
-                          alt=""
-                          width={15}
-                          height={15}
-                        />
-                      </button>
-                    </>
-                  )}
+                  actions={
+                    manager
+                      ? undefined
+                      : (material) => (
+                          <>
+                            <Link
+                              href={`/pages/account/admin/manage-materials/edit-material?id=${material._id}`}
+                              title="Edit Material"
+                              aria-label="Edit Material"
+                            >
+                              <Image
+                                src="/assets/edit.png"
+                                alt=""
+                                width={15}
+                                height={15}
+                              />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleMaterialToDelete([material._id])
+                              }
+                              title="Delete Material"
+                              aria-label="Delete Material"
+                            >
+                              <Image
+                                src="/assets/delete.png"
+                                alt=""
+                                width={15}
+                                height={15}
+                              />
+                            </button>
+                          </>
+                        )
+                  }
                 />
 
                 {selectedMaterials.length > 0 && (
@@ -401,6 +430,13 @@ const ViewMaterial = ({ pageDescription }) => {
         </div>
       </div>
 
+      {bulkPacks && (
+        <BulkPacks
+          materials={allMaterials}
+          selected={selectedMaterials}
+          onClose={() => setBulkPacks(false)}
+        />
+      )}
       {exportContent && filteredMaterials.length > 0 && (
         <div className="inset-0 fixed bg-black bg-opacity-60 z-50 flex justify-center items-center">
           <ExportContent

@@ -9,6 +9,8 @@ import {
   FaUsers,
   FaBoxOpen,
   FaTrashAlt,
+  FaCubes,
+  FaUserTag,
 } from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
@@ -69,6 +71,16 @@ export const MANAGER_MENU = [
     description:
       'Record stock lost (expired, spoiled, damaged, missing), and approve what staff recorded.',
   },
+  {
+    name: 'my-staffs',
+    Icon: FaUserTag,
+    ActiveIcon: FaUserTag,
+    link: '/my-staffs',
+    label: 'My staffs',
+    shortLabel: 'Staff',
+    description:
+      'Choose where each of your staff works: the till, or a production station.',
+  },
   // the admin screens a manager shares (utilities/accountArea.jsx): their branches only
   {
     name: 'purchases-and-supply',
@@ -107,6 +119,16 @@ export const MANAGER_MENU = [
     shortLabel: 'Products',
     description:
       'See the products, and choose which are sold at your branches (the sales point follows).',
+  },
+  {
+    name: 'my-materials',
+    Icon: FaCubes,
+    ActiveIcon: FaCubes,
+    link: '/manage-materials',
+    label: 'My materials',
+    shortLabel: 'Materials',
+    description:
+      'See the materials, and add pack sizes for what your branches buy (e.g. on the open market).',
   },
   {
     name: 'local-data-management',

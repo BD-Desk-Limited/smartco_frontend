@@ -2,9 +2,11 @@ import Image from 'next/image';
 import React from 'react';
 import {useRouter} from 'next/navigation';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const ComponentMaterialsModal = ({material, onClose, allMaterials}) => {
     const Router = useRouter();
+    const { manager } = useAccountArea(); // managers view prepared materials; admins edit them
     
     const getComponentById = (id) => {
         return allMaterials.find((material) => material._id === id)
@@ -20,7 +22,7 @@ const ComponentMaterialsModal = ({material, onClose, allMaterials}) => {
           X
         </button>
         <div className='flex flex-col gap-3 bg-background-1 rounded-lg p-3 w-full flex-1 md:flex-none md:h-[80vh] overflow-y-auto'>
-            <h1 className='font-bold'>Grouped Material Summary</h1>
+            <h1 className='font-bold'>Prepared Material Summary</h1>
             <h1 className='text-lg font-semibold text-brand-blue'>{material.name}</h1>
             <span className='text-sm max-h-40 overflow-y-auto scrollbar-thin'>{material.description}</span>
 
@@ -51,6 +53,7 @@ const ComponentMaterialsModal = ({material, onClose, allMaterials}) => {
                         </div>
                     )}
             </div>
+            {!manager && (
             <div className='flex items-center justify-center w-full'>
                 <button
                     onClick={()=>Router.push(`/pages/account/admin/manage-materials/edit-grouped-material?id=${material._id}`)}
@@ -67,6 +70,7 @@ const ComponentMaterialsModal = ({material, onClose, allMaterials}) => {
                     Edit
                 </button>
             </div>
+            )}
             
         </div>
     </div>

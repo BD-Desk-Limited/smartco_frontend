@@ -8,6 +8,7 @@ import { verifyInputText } from '@/utilities/verifyInput';
 import Image from 'next/image';
 import React from 'react';
 import ShelfLifeInput from '@/components/account/common/ShelfLifeInput';
+import MaterialTypeHint from '../MaterialTypeHint';
 
 const EditGroupedMaterialForm = ({
   updatedMaterialData = {},
@@ -224,6 +225,7 @@ const EditGroupedMaterialForm = ({
                 </option>
               ))}
             </select>
+            <MaterialTypeHint type={updatedMaterialData.materialType} />
           </div>
           {createdNewCategory ? (
             <div className="w-full text-center px-5">
@@ -399,7 +401,7 @@ const EditGroupedMaterialForm = ({
       <div className="flex items-center justify-center bg-gray-shadow9 w-full p-3 rounded-md">
         <div className="flex flex-col items-center justify-center gap-2 w-full">
           <h2 className="text-text-black text-md text-center">
-            Add a new component materials for your grouped material. After you
+            Add a new component materials for your prepared material. After you
             have finished, click submit on the summary panel on the right to
             update the material.
           </h2>

@@ -247,3 +247,32 @@ export const cancelTransferService = async (id, { reason } = {}) => {
     return { error: 'error cancelling transfer, please try again' };
   }
 };
+
+const getJson = async (path) => {
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getToken()}`,
+      },
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data };
+    return {
+      error: payload?.message || 'Something went wrong, please try again',
+    };
+  } catch (error) {
+    console.error('Error:', error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// one transfer (opened from a notification) -> the transfer, as in the list
+export const fetchTransferService = (id) => getJson(`/transfers/${id}`);
+
+// since: the start of the user's day -> { waiting, total, transfers } (raised or received since)
+export const fetchTodayTransfersService = (since) =>
+  getJson(`/transfers/today?since=${encodeURIComponent(since.toISOString())}`);

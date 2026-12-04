@@ -12,6 +12,8 @@ import React from 'react';
 //   mobile: 'title' | 'subtitle' | 'badge' | 'field' | 'wide' | 'hidden',  // default 'field'
 //   mobileLabel: 'Supplier',        // label on the card, defaults to header
 //   desktop: false,                 // set to hide the column on the table (card only)
+//   sticky: true,                   // table only: stays in view while scrolling sideways
+//                                   // (the first column, in a table without `selection`)
 // }]
 // Card layout: title + badge on the first line, subtitle under it, then the
 // 'field' columns as label/value pairs in two columns ('wide' fields take a full
@@ -32,6 +34,8 @@ import React from 'react';
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
 
 const stop = (e) => e.stopPropagation();
+// a column that stays put while the table scrolls sideways (opaque, with an edge on its right)
+const STICKY = 'sticky left-0 shadow-[inset_-1px_0_0_#D9D9D9]';
 
 const ResponsiveTable = ({
   columns,
@@ -128,7 +132,7 @@ const ResponsiveTable = ({
                   <th
                     key={col.key}
                     scope="col"
-                    className={`${headPad} border-b border-gray-shadow8 font-semibold whitespace-nowrap ${ALIGN[col.align || align]}`}
+                    className={`${headPad} border-b border-gray-shadow8 font-semibold whitespace-nowrap ${ALIGN[col.align || align]} ${col.sticky ? `${STICKY} z-[2] bg-gray-shadow10` : ''}`}
                   >
                     {col.header}
                   </th>
@@ -161,7 +165,7 @@ const ResponsiveTable = ({
                       <tr
                         key={getRowKey(row, i)}
                         onClick={clickable ? () => onRowClick(row) : undefined}
-                        className={`border-b border-gray-border text-sm ${clickable ? 'cursor-pointer hover:bg-gray-shadow10' : ''} ${selected(row) ? 'bg-blue-shadow10' : ''} ${rowClassName?.(row) || ''}`}
+                        className={`group border-b border-gray-border text-sm ${clickable ? 'cursor-pointer hover:bg-gray-shadow10' : ''} ${selected(row) ? 'bg-blue-shadow10' : ''} ${rowClassName?.(row) || ''}`}
                       >
                         {selection && (
                           <td className={`${cellPad} w-10`}>{checkbox(row)}</td>
@@ -169,7 +173,11 @@ const ResponsiveTable = ({
                         {tableCols.map((col) => (
                           <td
                             key={col.key}
-                            className={`${cellPad} leading-5 ${ALIGN[col.align || align]} ${col.cellClass?.(row) || ''}`}
+                            className={`${cellPad} leading-5 ${ALIGN[col.align || align]} ${col.cellClass?.(row) || ''} ${
+                              col.sticky
+                                ? `${STICKY} z-[1] ${selected(row) ? 'bg-blue-shadow10' : 'bg-white'} ${clickable ? 'group-hover:bg-gray-shadow10' : ''}`
+                                : ''
+                            }`}
                           >
                             {col.cell(row, i)}
                           </td>
