@@ -87,7 +87,19 @@ const SubscriptionHistory = ({ data, onChanged }) => {
                         {formatPlanDate(p.paidAt || p.createdAt)}
                       </td>
                       <td className="py-2 pr-3">
-                        {p.plan} · {CYCLE_LABELS[p.cycle] || p.cycle}
+                        {p.kind === 'sms'
+                          ? `${Number(p.quantity || 0).toLocaleString('en')} SMS top-up`
+                          : p.kind === 'branches'
+                            ? `${p.quantity} extra branch${p.quantity === 1 ? '' : 'es'}`
+                            : `${p.plan} · ${CYCLE_LABELS[p.cycle] || p.cycle}`}
+                        {p.extraBranches > 0 &&
+                          !['sms', 'branches'].includes(p.kind) && (
+                            <span className="text-text-gray">
+                              {' '}
+                              + {p.extraBranches} extra branch
+                              {p.extraBranches === 1 ? '' : 'es'}
+                            </span>
+                          )}
                         {p.kind === 'renewal' && (
                           <span className="text-text-gray"> (renewal)</span>
                         )}

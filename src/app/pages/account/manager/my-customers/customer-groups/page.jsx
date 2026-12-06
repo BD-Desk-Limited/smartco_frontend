@@ -4,11 +4,14 @@
 // @search segments, categories, customer tiers
 import CustomerGroupsPage from '@/components/account/admin/my-customers/CustomerGroupsPage';
 import React from 'react';
+import FeatureGate from '@/components/account/common/FeatureGate';
 
 const page = () => {
   return (
     <div className="h-full">
-      <CustomerGroupsPage />
+      <FeatureGate feature="customer_engagement">
+        <CustomerGroupsPage />
+      </FeatureGate>
     </div>
   );
 };

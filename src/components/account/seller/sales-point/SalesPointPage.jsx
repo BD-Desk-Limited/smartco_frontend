@@ -10,12 +10,14 @@ import Spinner from '../../common/Spinner';
 import { useTheme } from '@/contexts/themeContext';
 import ShiftManagement from './shift-management/ShiftManagement';
 import ProductionStation from './ProductionStation';
+import { usePlan } from '@/utilities/planFeatures';
 
 const SalesPointPage = () => {
   const router = useRouter();
   const { mode, setMode } = useTheme();
   const { companyData } = useCompanyData();
   const { user, logOutSalesPoint, isLoading } = useAuth();
+  const plan = usePlan();
   const [activeMenuItem, setActiveMenuItem] = React.useState('sales-items');
   const [userBranchAccessWarning, setUserBranchAccessWarning] =
     React.useState(false);
@@ -222,7 +224,9 @@ const SalesPointPage = () => {
         )*/}
 
         {/* Production staff (My staffs): a production station, no till. Others: the till. */}
-        {user.role === 'seller' && user.position === 'production' ? (
+        {user.role === 'seller' &&
+        user.position === 'production' &&
+        (!plan.name || plan.has('staff_positions')) ? (
           <ProductionStation
             mode={mode}
             setMode={setMode}

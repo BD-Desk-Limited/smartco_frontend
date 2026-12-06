@@ -9,6 +9,20 @@ import {
   CYCLE_UNITS,
 } from './subscriptionFormat';
 
+// what a plan allows, in words (limits from the server: branches, extraBranchCost, users, smsPerMonth)
+const limitLines = (limits, currency) =>
+  limits
+    ? [
+        `${limits.branches} branch${limits.branches === 1 ? '' : 'es'} included · ${formatPrice(limits.extraBranchCost, currency)} a month for each extra`,
+        limits.users === null
+          ? 'Unlimited staff logins'
+          : `Up to ${limits.users} staff logins`,
+        limits.smsPerMonth
+          ? `${limits.smsPerMonth.toLocaleString('en')} SMS a month included`
+          : 'No SMS included (buy top-ups)',
+      ]
+    : [];
+
 const sameDay = (a, b) =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
@@ -25,6 +39,22 @@ const PlanPicker = ({ data, highlight }) => {
       : cycles[0]
   );
   const [busy, setBusy] = useState(null);
+  // extra branches paid for with the plan, on top of its own (starts at those kept on now)
+  const [extra, setExtra] = useState(
+    String(data.limits?.extraBranchesNext ?? 0)
+  );
+  const extraBranches = Number(extra);
+  const extraOk =
+    Number.isInteger(extraBranches) &&
+    extraBranches >= 0 &&
+    extraBranches <= 200;
+  // one extra branch for this cycle: its monthly price, scaled as the plan's price is
+  const extraPrice = (p) =>
+    p.prices.monthly
+      ? Math.round(
+          ((p.limits?.extraBranchCost || 0) * p.prices[cycle]) / p.prices.monthly
+        )
+      : 0;
   const [error, setError] = useState(null);
 
   // every extra any plan has, so each card can show what it lacks too
@@ -40,7 +70,11 @@ const PlanPicker = ({ data, highlight }) => {
   const pay = async (planName) => {
     setBusy(planName);
     setError(null);
-    const response = await startCheckoutService({ plan: planName, cycle });
+    const response = await startCheckoutService({
+      plan: planName,
+      cycle,
+      extraBranches: extraOk ? extraBranches : 0,
+    });
     if (response.error) {
       setBusy(null);
       setError(response.error);
@@ -90,6 +124,21 @@ const PlanPicker = ({ data, highlight }) => {
         </div>
       </div>
 
+      <label className="flex flex-wrap items-center gap-2 text-sm text-text-black">
+        Extra branches, on top of the plan&apos;s
+        <input
+          type="number"
+          min={0}
+          max={200}
+          value={extra}
+          onChange={(e) => setExtra(e.target.value)}
+          className="h-9 w-20 rounded-md border border-gray-border px-2"
+        />
+        <span className="text-xs text-text-gray">
+          Prices below include them.
+        </span>
+      </label>
+
       {!paymentsReady && (
         <p className="text-sm bg-amber-50 text-amber-900 rounded-md px-3 py-2">
           Online payment is not available yet. Please contact support to
@@ -105,7 +154,8 @@ const PlanPicker = ({ data, highlight }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {plans.map((p) => {
           const isCurrent = current.active && p.name === current.name;
-          const price = p.prices[cycle];
+          const price =
+            p.prices[cycle] + (extraOk ? extraBranches * extraPrice(p) : 0);
           const saving =
             cycle === 'yearly' && p.prices.monthly
               ? p.prices.monthly * 12 - p.prices.yearly
@@ -151,6 +201,11 @@ const PlanPicker = ({ data, highlight }) => {
                   Save {formatPrice(saving, currency)} a year
                 </p>
               )}
+              <ul className="flex flex-col gap-0.5 text-xs text-text-black border-y border-gray-shadow10 py-2">
+                {limitLines(p.limits, currency).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
               <ul className="flex flex-col gap-1 text-sm flex-1">
                 {extras.length === 0 && (
                   <li className="text-text-gray">Everything SmartCo has.</li>
@@ -204,6 +259,9 @@ const PlanPicker = ({ data, highlight }) => {
         Payments are made securely with Paystack. An upgrade starts at once; a
         downgrade starts when your current plan ends. Your card is saved for
         automatic renewal, which you can cancel at any time.
+        {data.smsTopupPrice
+          ? ` SMS beyond a plan's monthly allowance cost ${formatPrice(data.smsTopupPrice, currency)} each.`
+          : ''}
       </p>
     </section>
   );

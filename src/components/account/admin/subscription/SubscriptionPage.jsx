@@ -14,10 +14,29 @@ import CurrentPlan from './CurrentPlan';
 import PlanPicker from './PlanPicker';
 import SubscriptionHistory from './SubscriptionHistory';
 import AccountActions from './AccountActions';
+import PlanUsage from './PlanUsage';
 import { formatPlanDate } from './subscriptionFormat';
 
 // what to say once Paystack has sent the admin back (?reference=...)
-const paymentNotice = ({ status, failureReason, subscription }) => {
+const paymentNotice = ({
+  status,
+  kind,
+  quantity,
+  failureReason,
+  subscription,
+}) => {
+  if (status === 'success' && kind === 'sms') {
+    return {
+      tone: 'success',
+      text: `Payment received: ${Number(quantity).toLocaleString('en')} SMS added to your top-ups.`,
+    };
+  }
+  if (status === 'success' && kind === 'branches') {
+    return {
+      tone: 'success',
+      text: `Payment received: ${quantity} extra branch${quantity === 1 ? '' : 'es'} added. You can open ${quantity === 1 ? 'it' : 'them'} now.`,
+    };
+  }
   if (status === 'success') {
     const plan = subscription?.plan;
     return {
@@ -137,6 +156,7 @@ const SubscriptionContent = () => {
       {data && (
         <>
           <CurrentPlan data={data} onChanged={onChanged} />
+          <PlanUsage data={data} onChanged={onChanged} />
           <PlanPicker data={data} highlight={highlight} />
           <SubscriptionHistory data={data} onChanged={onChanged} />
           <AccountActions data={data} companyName={user?.companyName} />

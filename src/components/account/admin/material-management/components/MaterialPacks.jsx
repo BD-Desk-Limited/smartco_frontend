@@ -11,6 +11,8 @@ import {
   updateMaterialPackService,
 } from '@/services/stockSetupServices';
 import { packLabel } from '@/utilities/packs';
+import UpgradeHint from '@/components/account/common/UpgradeHint';
+import { usePlan } from '@/utilities/planFeatures';
 
 /*
   A material's pack sizes, e.g. "Box of 120" = 120 pcs. Used on purchases ("5 × Box of 250") and in
@@ -346,4 +348,17 @@ const MaterialPacks = ({ materialId }) => {
   );
 };
 
-export default MaterialPacks;
+// pack sizes need the pack_sizes plan feature: without it, a one-line upgrade hint
+const MaterialPacksOnPlan = (props) => {
+  const plan = usePlan();
+  if (plan.name && !plan.has('pack_sizes')) {
+    return (
+      <div className="py-2">
+        <UpgradeHint feature="pack_sizes" compact />
+      </div>
+    );
+  }
+  return <MaterialPacks {...props} />;
+};
+
+export default MaterialPacksOnPlan;

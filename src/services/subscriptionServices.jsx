@@ -33,8 +33,22 @@ const request = async (method, path, body) => {
 export const fetchSubscriptionService = () => request('GET', '/subscriptions');
 
 // -> { authorizationUrl, reference }: send the browser to authorizationUrl (Paystack)
-export const startCheckoutService = ({ plan, cycle }) =>
-  request('POST', '/subscriptions/checkout', { plan, cycle });
+// extraBranches: branches paid for on top of the plan's (left out: those kept on now)
+export const startCheckoutService = ({ plan, cycle, extraBranches }) =>
+  request('POST', '/subscriptions/checkout', {
+    plan,
+    cycle,
+    ...(extraBranches !== undefined ? { extraBranches } : {}),
+  });
+
+// an add-on through Paystack: kind 'branches' (more branches now, for the rest of the paid time)
+// or 'sms' (top-up credits, in hundreds) -> { authorizationUrl, reference, amount }
+export const startAddonCheckoutService = ({ kind, quantity }) =>
+  request('POST', '/subscriptions/addons', { kind, quantity });
+
+// how many extra branches to pay for from the next payment (renewal or checkout)
+export const setExtraBranchesService = (extraBranches) =>
+  request('PATCH', '/subscriptions/extra-branches', { extraBranches });
 
 // back from Paystack -> { status: 'success' | 'failed' | 'pending', failureReason, subscription }
 export const verifyPaymentService = (reference) =>

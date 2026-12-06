@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FaArrowRight, FaExchangeAlt } from 'react-icons/fa';
 import { fetchTodayTransfersService } from '@/services/transferServices';
 import { useAccountArea } from '@/utilities/accountArea';
+import { usePlan } from '@/utilities/planFeatures';
 
 /*
   Dashboard: stock transfers at the user's branches today (raised or received since midnight),
@@ -129,4 +130,10 @@ const TransfersTodayCard = () => {
   );
 };
 
-export default TransfersTodayCard;
+// shown only when the company's plan has transfers (or while the plan loads)
+const TransfersTodayCardOnPlan = () => {
+  const plan = usePlan();
+  return plan.name && !plan.has('transfers') ? null : <TransfersTodayCard />;
+};
+
+export default TransfersTodayCardOnPlan;

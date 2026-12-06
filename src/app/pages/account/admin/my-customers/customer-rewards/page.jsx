@@ -4,11 +4,14 @@
 // @search reward points, loyalty, points, bonus
 import CustomerRewardsPage from '@/components/account/admin/my-customers/CustomerRewardsPage';
 import React from 'react';
+import FeatureGate from '@/components/account/common/FeatureGate';
 
 const page = () => {
   return (
     <div className="h-full">
-      <CustomerRewardsPage />
+      <FeatureGate feature="customer_engagement">
+        <CustomerRewardsPage />
+      </FeatureGate>
     </div>
   );
 };

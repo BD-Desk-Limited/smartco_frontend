@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaChevronDown } from 'react-icons/fa';
 import { fetchUnreadCountMessagesService } from '@/services/stockTakeServices';
+import { usePlan } from '@/utilities/planFeatures';
 
 const UNREAD_EVERY_MS = 60000;
 
@@ -25,10 +26,14 @@ const SubHeadbar = ({
   // unread messages on this person's stock counts (a manager's reply, a count sent back): shown on
   // the Stock menu and its Count stock item; checked every minute, on coming back to the tab, and
   // on moving between screens (e.g. after reading them)
+  // what the company's plan has (offline the plan is not known: everything is offered)
+  const plan = usePlan();
+  const allows = (feature) => !plan.name || plan.has(feature);
+  const counting = allows('stock_takes');
   const branch = workBranch?._id ? String(workBranch._id) : null;
   const [unread, setUnread] = useState({ branch: null, count: 0 });
   useEffect(() => {
-    if (!branch) return undefined;
+    if (!branch || !counting) return undefined;
     let live = true;
     const check = () =>
       fetchUnreadCountMessagesService(branch).then((r) => {
@@ -43,7 +48,7 @@ const SubHeadbar = ({
       clearInterval(every);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [branch, activeMenuItem]);
+  }, [branch, activeMenuItem, counting]);
   const unreadCount = unread.branch === branch ? unread.count : 0;
 
   // the Stock menu (waste, counting; more stock tools can be added to its items)
@@ -75,7 +80,7 @@ const SubHeadbar = ({
       badgeStyle:
         'absolute -top-1 -right-2 bg-error text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center',
     },
-    {
+    allows('scheduled_orders') && {
       label: 'Scheduled Orders for today',
       key: 'scheduled-orders-for-today',
       onClick: () => {
@@ -94,14 +99,18 @@ const SubHeadbar = ({
         // stock lost at the branch: a manager approves it before it comes off the stock
         { label: 'Record waste', key: 'waste' },
         // counting a work station (or store) during a stock take; a manager approves it
-        { label: 'Count stock', key: 'stock-count', badge: unreadCount },
-      ],
+        counting && {
+          label: 'Count stock',
+          key: 'stock-count',
+          badge: unreadCount,
+        },
+      ].filter(Boolean),
       showBadge: unreadCount > 0,
       badgeContent: unreadCount > 99 ? '99+' : unreadCount,
       badgeStyle:
         'absolute -top-1 -right-2 bg-error text-white text-xs font-bold rounded-full min-w-6 h-6 px-1 flex items-center justify-center',
     },
-  ];
+  ].filter(Boolean);
 
   // mapping filter options for easier management and scalability
   const filterOptions = [

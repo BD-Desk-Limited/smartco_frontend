@@ -14,6 +14,7 @@ import DeleteModal from '@/components/account/common/DeleteModal';
 import SubMenuQuickLinks from './SubMenuQuicklinks';
 import { useAccountArea } from '@/utilities/accountArea';
 import BulkPacks from './BulkPacks';
+import { usePlan } from '@/utilities/planFeatures';
 
 // admins manage materials here; managers (My materials) only view them and open their details
 const ViewMaterial = ({ pageDescription }) => {
@@ -31,6 +32,7 @@ const ViewMaterial = ({ pageDescription }) => {
   const [selectedMaterialType, setSelectedMaterialType] = React.useState('');
   const [exportContent, setExportContent] = React.useState(false);
   const [bulkPacks, setBulkPacks] = React.useState(false);
+  const plan = usePlan();
   const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [deleteErrors, setDeleteErrors] = React.useState([]);
@@ -280,14 +282,16 @@ const ViewMaterial = ({ pageDescription }) => {
                     </Link>
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-text-black gap-1"
-                  onClick={() => setBulkPacks(true)}
-                  title="Add, change or archive pack sizes for many materials from a spreadsheet"
-                >
-                  Bulk pack sizes
-                </button>
+                {(!plan.name || plan.has('pack_sizes')) && (
+                  <button
+                    type="button"
+                    className="h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-text-black gap-1"
+                    onClick={() => setBulkPacks(true)}
+                    title="Add, change or archive pack sizes for many materials from a spreadsheet"
+                  >
+                    Bulk pack sizes
+                  </button>
+                )}
                 <button
                   className="h-8 px-1 border border-gray-border rounded-md flex flex-row items-center text-text-gray gap-1"
                   onClick={() => setExportContent(true)}

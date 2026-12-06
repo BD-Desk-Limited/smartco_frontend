@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { FaDownload, FaExchangeAlt, FaFilter, FaTimes } from 'react-icons/fa';
+import {
+  FaDownload,
+  FaExchangeAlt,
+  FaFilter,
+  FaLock,
+  FaTimes,
+} from 'react-icons/fa';
+import { usePlan } from '@/utilities/planFeatures';
 import { rangeLabel } from '../../reportFormat';
 import DateRangeButton, { pillClass } from '../commons/DateRangeButton';
 import BranchMultiSelect from '../commons/BranchMultiSelect';
@@ -20,6 +27,9 @@ const SalesReportFilters = ({
   toggles = [], // the Gross/Net and discount switches the active tab uses ('tax', 'discounts')
 }) => {
   const [comparing, setComparing] = useState(false);
+  // comparing periods is a plan feature (report_compare); while the plan loads it is offered
+  const plan = usePlan();
+  const canCompare = !plan.name || plan.has('report_compare');
   const [filtering, setFiltering] = useState(false);
   const filterCount = filterPanel ? activeFilterCount(filters, filterPanel) : 0;
   const period = { from: filters.from, to: filters.to };
@@ -66,7 +76,7 @@ const SalesReportFilters = ({
             <FaTimes className="text-xs" />
           </button>
         </div>
-      ) : (
+      ) : canCompare ? (
         <button
           type="button"
           onClick={() => setComparing(true)}
@@ -75,6 +85,14 @@ const SalesReportFilters = ({
           <FaExchangeAlt />
           Compare
         </button>
+      ) : (
+        <span
+          className={`${pillClass} opacity-60 cursor-not-allowed`}
+          title={`Comparing periods comes with the ${plan.needs('report_compare') || 'Pro'} plan and above`}
+        >
+          <FaLock className="text-[10px]" />
+          Compare
+        </span>
       )}
 
       {filterPanel && (

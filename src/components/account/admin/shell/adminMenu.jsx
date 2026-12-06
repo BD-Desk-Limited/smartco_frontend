@@ -45,6 +45,7 @@ export const ADMIN_MENU = [
     link: '/cash-reconciliation',
     label: 'Cash Reconciliation',
     shortLabel: 'Banking',
+    feature: 'cash_reconciliation', // plan feature: shown with a lock without it
     requiredAccess: 'Finance_Management',
   },
   {
@@ -64,6 +65,7 @@ export const ADMIN_MENU = [
     link: '/inter-branch-transfers',
     label: 'Inter-Branch Transfers',
     shortLabel: 'Transfers',
+    feature: 'transfers',
     requiredAccess: '',
     mobileTab: true,
   },

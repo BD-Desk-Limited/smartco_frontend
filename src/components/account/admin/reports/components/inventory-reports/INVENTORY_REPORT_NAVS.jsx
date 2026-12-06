@@ -1,4 +1,5 @@
 // Tabs of the Inventory reports. `ready: false` tabs show a "coming soon" note until built.
+// `feature`: a plan feature; without it the tab shows locked, with an upgrade hint.
 import MaterialStockLevels from './material-stock-levels/MaterialStockLevels';
 import MaterialConversions from './material-conversions/MaterialConversions';
 import WasteAndLosses from './waste-and-losses/WasteAndLosses';
@@ -14,24 +15,28 @@ export const INVENTORY_REPORT_NAVS_MAP = [
   },
   {
     name: 'stock-reconciliation',
+    feature: 'stock_takes',
     label: 'Stock Reconciliation',
     ready: true,
     component: StockReconciliation,
   },
   {
     name: 'stock-movements',
+    feature: 'stock_reports',
     label: 'Stock Movements',
     ready: true,
     component: StockMovements,
   },
   {
     name: 'material-conversions',
+    feature: 'production',
     label: 'Material Conversions',
     ready: true,
     component: MaterialConversions,
   },
   {
     name: 'waste-and-losses',
+    feature: 'stock_reports',
     label: 'Waste and Losses',
     ready: true,
     component: WasteAndLosses,

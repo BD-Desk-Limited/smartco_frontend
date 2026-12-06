@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { FaChevronRight, FaChevronLeft } from 'react-icons/fa';
+import { FaChevronRight, FaChevronLeft, FaLock } from 'react-icons/fa';
+import { usePlan } from '@/utilities/planFeatures';
 import { useAuth } from '@/contexts/authContext';
 import {
   MANAGER_MENU,
@@ -20,6 +21,7 @@ const ManagerSideBar = () => {
   const [showLabels, setShowLabels] = useState(false);
   const closeTimer = React.useRef(null);
   const { user, logOut } = useAuth();
+  const plan = usePlan(); // a menu whose plan feature is missing shows a lock
   const router = useRouter();
   const pathname = usePathname();
   const activeMenu = managerMenuNameForPath(pathname);
@@ -103,6 +105,15 @@ const ManagerSideBar = () => {
                   {showLabels && (
                     <span className="ml-2 text-sm">{menu.label}</span>
                   )}
+                  {showLabels &&
+                    menu.feature &&
+                    plan.name &&
+                    !plan.has(menu.feature) && (
+                      <FaLock
+                        aria-label="Not on your plan"
+                        className="ml-auto mr-1 text-[10px] opacity-70"
+                      />
+                    )}
                 </button>
               );
             })}

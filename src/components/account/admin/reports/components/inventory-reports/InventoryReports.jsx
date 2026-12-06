@@ -1,7 +1,9 @@
 'use client';
 import React, { useCallback, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { FaBoxes, FaDownload, FaTools } from 'react-icons/fa';
+import { FaBoxes, FaDownload, FaLock, FaTools } from 'react-icons/fa';
+import UpgradeHint from '@/components/account/common/UpgradeHint';
+import { usePlan, visibleNavsByPlanType } from '@/utilities/planFeatures';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import SubHeader from '../../../shell/SubHeader';
 import SideBar from '../../../shell/SideBar';
@@ -32,12 +34,15 @@ const isId = (v) => /^[0-9a-fA-F]{24}$/.test(String(v || ''));
 const InventoryReports = ({
   pageDescription,
   side = 'admin',
-  navs = INVENTORY_REPORT_NAVS_MAP,
+  navs: allNavs = INVENTORY_REPORT_NAVS_MAP,
   submenu = 'inventory-reports',
   Icon = FaBoxes,
   groupLabel = 'Inventory reports',
   initialFilters = null,
 }) => {
+  // tabs whose plan feature the company lacks show locked, with an upgrade hint
+  const plan = usePlan();
+  const navs = visibleNavsByPlanType(allNavs, plan.has);
   const searchParams = useSearchParams();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [selectedNav, setSelectedNav] = useState(() => {
@@ -179,13 +184,24 @@ const InventoryReports = ({
                         : 'text-text-gray hover:bg-gray-shadow10'
                   } hover:bg-green-shadow8`}
                 >
+                  {nav.locked && (
+                    <FaLock
+                      aria-label="Not on your plan"
+                      className="inline mr-1 text-[10px] align-baseline"
+                    />
+                  )}
                   {nav.label}
                 </button>
               ))}
             </nav>
           </div>
 
-          {ActiveReport ? (
+          {/* a locked tab: the upgrade hint (one waste entry, opened to approve it, still shows) */}
+          {activeNav.locked && detail?.kind !== 'waste' ? (
+            <div className="m-2 md:m-4">
+              <UpgradeHint feature={activeNav.feature} />
+            </div>
+          ) : ActiveReport ? (
             <ActiveReport
               filters={filters}
               onLoaded={handleLoaded}

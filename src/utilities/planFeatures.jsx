@@ -3,7 +3,8 @@ import { useAuth } from '@/contexts/authContext';
 
 /*
   The company's plan, as the server worked it out. Which features each plan includes lives only on
-  the server (Backend configs/PLAN_AND_FEATURES.js).
+  the server (Backend configs/PLAN_AND_FEATURES.js; how it all fits and where to change what:
+  Backend docs/PLANS_AND_BILLING.md). A whole page: <FeatureGate feature="..."> (common/).
   `user.plan` =
   { name, active, features, missing, kind, startDate, endsAt, daysLeft, upcoming, access }.
 

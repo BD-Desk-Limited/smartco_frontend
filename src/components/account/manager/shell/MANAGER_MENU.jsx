@@ -35,6 +35,7 @@ export const MANAGER_MENU = [
     link: '/cash-reconciliation',
     label: 'Cash reconciliation',
     shortLabel: 'Banking',
+    feature: 'cash_reconciliation', // plan feature: shown with a lock without it
     mobileTab: true,
     description:
       'Declare what was banked each day, with proof of payment, for finance to approve.',
@@ -46,6 +47,7 @@ export const MANAGER_MENU = [
     link: '/conversions',
     label: 'Conversions',
     shortLabel: 'Make',
+    feature: 'production',
     mobileTab: true,
     description:
       'Record what was made from ingredients: they come off the stock and what was made is added.',
@@ -78,6 +80,7 @@ export const MANAGER_MENU = [
     link: '/my-staffs',
     label: 'My staffs',
     shortLabel: 'Staff',
+    feature: 'staff_positions',
     description:
       'Choose where each of your staff works: the till, or a production station.',
   },
@@ -98,6 +101,7 @@ export const MANAGER_MENU = [
     link: '/inter-branch-transfers',
     label: 'Stock transfers',
     shortLabel: 'Transfers',
+    feature: 'transfers',
     description:
       'Send stock to another branch, and accept what is sent to yours.',
   },

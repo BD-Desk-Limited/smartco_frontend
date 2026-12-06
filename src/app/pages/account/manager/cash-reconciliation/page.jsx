@@ -3,6 +3,7 @@
 import React, { Suspense } from 'react';
 import CashReconciliation from '@/components/account/common/cash-reconciliation/CashReconciliation';
 import { PageAccessRequirement } from '@/components/account/common/PageAccessRequirement';
+import FeatureGate from '@/components/account/common/FeatureGate';
 
 const Page = () => {
   // manager pages are for managers only (finance admins use the admin page)
@@ -10,7 +11,9 @@ const Page = () => {
   if (accessCheckFailed) return accessCheckFailed;
   return (
     <Suspense fallback={<div className="p-6 text-sm">Loading…</div>}>
-      <CashReconciliation side="manager" />
+      <FeatureGate feature="cash_reconciliation">
+        <CashReconciliation side="manager" />
+      </FeatureGate>
     </Suspense>
   );
 };

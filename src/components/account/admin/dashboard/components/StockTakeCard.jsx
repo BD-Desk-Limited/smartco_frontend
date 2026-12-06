@@ -7,6 +7,7 @@ import {
   fetchStockTakesService,
 } from '@/services/stockTakeServices';
 import { useAccountArea } from '@/utilities/accountArea';
+import { usePlan } from '@/utilities/planFeatures';
 
 /*
   Dashboard: stock takes at the user's branches: counts overdue on the count schedule first, then
@@ -192,4 +193,10 @@ const StockTakeCard = () => {
   );
 };
 
-export default StockTakeCard;
+// shown only when the company's plan has stock_takes (or while the plan loads)
+const StockTakeCardOnPlan = () => {
+  const plan = usePlan();
+  return plan.name && !plan.has('stock_takes') ? null : <StockTakeCard />;
+};
+
+export default StockTakeCardOnPlan;

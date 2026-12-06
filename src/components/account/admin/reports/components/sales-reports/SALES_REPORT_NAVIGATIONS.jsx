@@ -24,12 +24,14 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   {
     name: 'scheduled-orders',
+    feature: 'scheduled_orders', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Scheduled Orders',
     ready: true,
     component: ScheduledOrders,
   },
   {
     name: 'sales-by-payment-type',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Sales by Payment Type',
     ready: true,
     // no Gross/Net or discount switches: the figures are what customers actually paid
@@ -55,6 +57,7 @@ export const SALES_REPORT_NAVS_MAP = [
 
   {
     name: 'sales-by-month',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Monthly Sales',
     ready: true,
     toggles: ['tax', 'discounts'],
@@ -71,6 +74,7 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   {
     name: 'sales-by-seller',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Sales by Seller',
     ready: true,
     toggles: ['tax', 'discounts'],
@@ -86,6 +90,7 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   {
     name: 'sales-by-category',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Sales by Product Category',
     ready: true,
     toggles: ['tax'], // as Sales by Product: products carry no share of a sale's discount
@@ -94,6 +99,7 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   {
     name: 'sales-by-branch',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Sales by Branches',
     ready: true,
     toggles: ['tax', 'discounts'],
@@ -102,6 +108,7 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   {
     name: 'customer-sales',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Customer Sales',
     ready: true,
     toggles: ['tax', 'discounts'],
@@ -110,6 +117,7 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   {
     name: 'basket-analysis',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Basket Analysis',
     ready: true,
     toggles: ['tax', 'discounts'],

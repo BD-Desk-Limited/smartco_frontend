@@ -4,6 +4,7 @@ import PackagingReport from './packaging/PackagingReport';
 export const PROFIT_REPORT_NAVS_MAP = [
   {
     name: 'packaging',
+    feature: 'profit_reports',
     label: 'Packaging',
     ready: true,
     component: PackagingReport,

@@ -20,6 +20,7 @@ import { OFFERED_METHODS } from '@/utilities/paymentMethods';
 import { persistTransactionMultiLayer } from '@/services/transactionPersistenceService';
 import { buildRewardSelections } from '../cart/offerHelpers';
 import { useAuth } from '@/contexts/authContext';
+import { usePlan } from '@/utilities/planFeatures';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { PAYMENT_PLAN_LABELS } from './PaymentProgress';
 
@@ -51,6 +52,7 @@ const Payment = ({
   workBranch,
 }) => {
   const { user } = useAuth(); // the seller logged in at this till right now
+  const plan = usePlan(); // what the company's plan has (scheduling)
   const [isHydrated, setIsHydrated] = React.useState(false);
   const [paymentType, setPaymentType] = React.useState(
     cart?.payment?.paymentType || null
@@ -167,9 +169,13 @@ const Payment = ({
     setCart,
   ]);
 
+  // scheduling for later needs the scheduled_orders plan feature (offline: the plan is not
+  // known, so it is offered)
   const FulfilmentTimeOptions = [
     { label: 'Now', value: 'Now' },
-    { label: 'Schedule for later', value: 'scheduled' },
+    ...(!plan.name || plan.has('scheduled_orders')
+      ? [{ label: 'Schedule for later', value: 'scheduled' }]
+      : []),
   ];
 
   // choices for what is collected at this checkout of a scheduled order
