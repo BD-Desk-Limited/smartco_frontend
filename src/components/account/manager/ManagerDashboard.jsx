@@ -7,6 +7,8 @@ import {
   FaDatabase,
   FaExclamationCircle,
   FaMoneyCheckAlt,
+  FaPlusCircle,
+  FaShippingFast,
 } from 'react-icons/fa';
 import { useAuth } from '@/contexts/authContext';
 import Greeting from '@/components/account/admin/dashboard/components/Greeting';
@@ -21,19 +23,22 @@ import ShiftRemindersCard from '@/components/account/admin/dashboard/components/
 import OngoingShiftsCard from '@/components/account/admin/dashboard/components/OngoingShiftsCard';
 import ExpiringStockCard from '@/components/account/admin/dashboard/components/ExpiringStockCard';
 
-const CASH_REC = `${MANAGER_BASE_PATH}/cash-reconciliation`;
-
 // Shortcuts to the jobs managers do every day.
 const QUICK_ACTIONS = [
   {
     label: 'Declare banking',
-    href: CASH_REC,
+    href: `${MANAGER_BASE_PATH}/cash-reconciliation`,
     Icon: FaMoneyCheckAlt,
   },
   {
-    label: 'Sales point',
-    href: '/pages/account/sales-point',
-    Icon: FaCashRegister,
+    label: 'Record a purchase',
+    href: `${MANAGER_BASE_PATH}/purchases/new-purchase`,
+    Icon: FaPlusCircle,
+  },
+  {
+    label: 'Purchase orders',
+    href: `${MANAGER_BASE_PATH}/purchases`,
+    Icon: FaShippingFast,
   },
 ];
 

@@ -24,7 +24,8 @@ const ShareBar = ({ share }) => (
   </span>
 );
 
-const ProductCard = ({ p, money, open, onToggle }) => (
+// also the till's offline Sales Details (Unsynced data)
+export const ProductCard = ({ p, money, open, onToggle }) => (
   <li className="rounded-xl border border-gray-border bg-white">
     <button
       type="button"

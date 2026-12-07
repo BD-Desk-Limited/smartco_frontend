@@ -13,8 +13,8 @@ export const PageAccessRequirement = (requiredRole, requiredAccess) => {
 
   // Check if the user meets the conditions to access the page
   const allActiveUserAccess =
-    (user?.accessLevel.length > 0 &&
-      user?.accessLevel.filter((access) => access.accessGranted === true)) ||
+    (user?.accessLevel?.length > 0 &&
+      user?.accessLevel?.filter((access) => access.accessGranted === true)) ||
     [];
 
   // No access level named (e.g. PageAccessRequirement('manager', '')): the role alone is enough.

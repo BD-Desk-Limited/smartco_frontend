@@ -299,6 +299,9 @@ const Payment = ({
       // WHO made this sale, stamped now. The sale may sync much later (offline), after this seller has logged out
       // and someone else is logged in, so the server must not guess it from whoever syncs.
       seller: user?._id || user?.id,
+      // their name too, for this till's own screens while the sale waits offline (Unsynced data
+      // filters by seller; the server keeps only the id)
+      sellerName: user?.fullName || '',
       // the shift it is sold on (kept offline too; never a reason for the server to refuse it)
       ...(shift?._id ? { shift: shift._id } : {}),
       branch: workBranch?._id,

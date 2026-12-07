@@ -157,6 +157,7 @@ const handleOnlineLogin = async (
       //add new seller to the list
       const newSeller = {
         staffId: body.staffId,
+        _id: response?.data?.user?._id, // names offline sales by their seller (Unsynced data)
         imageURL: response?.data?.user?.profilePictureUrl,
         name: response?.data?.user?.fullName,
         companyId: companyData?.id,
