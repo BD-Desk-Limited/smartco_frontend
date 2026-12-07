@@ -11,6 +11,7 @@ import {
   FaChartLine,
   FaExchangeAlt,
   FaMoneyCheckAlt,
+  FaUserClock,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -68,6 +69,16 @@ export const ADMIN_MENU = [
     feature: 'transfers',
     requiredAccess: '',
     mobileTab: true,
+  },
+  {
+    // shifts at every branch (turning them off is open to every plan: no plan lock on the menu)
+    name: 'my-shifts',
+    Icon: FaUserClock,
+    ActiveIcon: FaUserClock,
+    link: '/my-shifts',
+    label: 'My Shifts',
+    shortLabel: 'Shifts',
+    requiredAccess: 'Shift_Management',
   },
   {
     name: 'my-customers',

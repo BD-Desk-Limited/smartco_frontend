@@ -12,6 +12,9 @@ import Greeting from './Greeting';
 import StockAlertsCard from './StockAlertsCard';
 import TransfersTodayCard from './TransfersTodayCard';
 import StockTakeCard from './StockTakeCard';
+import ShiftRemindersCard from './ShiftRemindersCard';
+import OngoingShiftsCard from './OngoingShiftsCard';
+import ExpiringStockCard from './ExpiringStockCard';
 import { ADMIN_BASE_PATH, ADMIN_MENU, canSeeMenu } from '../../shell/adminMenu';
 
 // Shortcuts to the jobs admins do on the move. `menu` ties each one to a menu
@@ -56,7 +59,7 @@ const AdminDashboard = () => {
   const showStockTakes = sees('materials-management');
 
   return (
-    <div className="relative bg-background-1 min-h-full w-full">
+    <div className="relative bg-background-1 min-h-full w-full mb-10">
       <div className="w-full sticky top-0 z-50">
         <Header />
       </div>
@@ -84,25 +87,16 @@ const AdminDashboard = () => {
           </ul>
         </section>
       )}{' '}
+      <ShiftRemindersCard />
+      {sees('my-shifts') && <OngoingShiftsCard />}
       <StockAlertsCard />
+      <ExpiringStockCard />
       {(showTransfers || showStockTakes) && (
         <div className="px-3 md:px-6 pt-4 grid md:grid-cols-2 gap-3 items-start">
           {showStockTakes && <StockTakeCard />}
           {showTransfers && <TransfersTodayCard />}
         </div>
       )}
-      <div className="flex flex-col gap-3 md:gap-5 w-full items-center justify-center text-center px-4 py-12 md:py-24">
-        <p className="text-2xl md:text-4xl font-mono text-brand-green">
-          Welcome to your dashboard
-        </p>
-        <p className="text-base md:text-xl font-mono">
-          Watch this space, fantastic functionalities are coming-up soonest!!!
-          You will love it
-        </p>
-        <p className="text-base md:text-xl font-mono">
-          For now, you can explore the existing features and provide feedback.
-        </p>
-      </div>
     </div>
   );
 };

@@ -18,12 +18,16 @@ const roleFromToken = () => {
   }
 };
 
-// '/reports/sales/total' -> '/reports/manager/sales/total' for managers (the stock alerts of the
-// dashboard are shared, not under /manager)
+// '/reports/sales/total' -> '/reports/manager/sales/total' for managers (the dashboard's stock
+// alerts and expiring batches are shared, not under /manager)
+const SHARED = [
+  '/reports/inventory/stock-alerts',
+  '/reports/inventory/expiring',
+];
 const reportPath = (path) =>
   roleFromToken() === 'manager' &&
   path.startsWith('/reports/') &&
-  !path.startsWith('/reports/inventory/stock-alerts')
+  !SHARED.some((shared) => path.startsWith(shared))
     ? path.replace(/^\/reports\//, '/reports/manager/')
     : path;
 
@@ -51,10 +55,12 @@ const post = async (path, body) => {
 };
 
 // filters: { from, to, branchIds: [] (empty = all), compare: null | { from, to },
-//            exclude: null | { aboveAmount, scheduledOrders },
+//            exclude: null | { aboveAmount, scheduledOrders, shifts },
 //            taxBasis: 'gross' | 'net', discounts: 'include' | 'exclude' }, dates 'YYYY-MM-DD'
 // (taxBasis / discounts: which figure each sale counts for, see the reports' Gross/Net and discount
-// switches; the server defaults to gross, discounts included)
+// switches; the server defaults to gross, discounts included). exclude.shifts: the Shift filter
+// (shift ids, a Pro feature), sent on its own as `shifts`: it rides in `exclude` so every tab
+// already reloads when it changes.
 const toBody = ({
   from,
   to,
@@ -68,7 +74,15 @@ const toBody = ({
   to,
   ...(branchIds.length ? { branchIds } : {}),
   ...(compare ? { compare: { from: compare.from, to: compare.to } } : {}),
-  ...(exclude ? { exclude } : {}),
+  ...(exclude?.aboveAmount || exclude?.scheduledOrders
+    ? {
+        exclude: {
+          aboveAmount: exclude.aboveAmount || null,
+          scheduledOrders: Boolean(exclude.scheduledOrders),
+        },
+      }
+    : {}),
+  ...(exclude?.shifts?.length ? { shifts: exclude.shifts } : {}),
   ...(taxBasis || discounts
     ? { basis: { tax: taxBasis || 'gross', discounts: discounts || 'include' } }
     : {}),
@@ -288,6 +302,12 @@ export const saveStockLevelSettingsService = ({ kind, item = null, levels }) =>
 export const fetchStockAlertsService = () =>
   send('GET', '/reports/inventory/stock-alerts');
 
+// the dashboard card: batches with stock that are expired or expire within `days` (default 7)
+// -> [{ _id, batchNumber, material: { _id, name, unit }, branch: { _id, name }, balance,
+//      expiryDate, daysLeft }]
+export const fetchExpiringBatchesService = (days) =>
+  send('GET', `/reports/inventory/expiring${days ? `?days=${days}` : ''}`);
+
 // Material Conversions: what was made in the period, the ingredients used against the recipe, and
 // the waste. materialIds: [] = all prepared materials; status: null | 'approved' | 'pending' | 'rejected'
 export const fetchConversionsReportService = ({
@@ -384,3 +404,48 @@ export const fetchPackagingReportService = ({
     basis: { tax: taxBasis, discounts },
     ...(branchIds.length ? { branchIds } : {}),
   });
+
+// Item Sales Breakdown: the items (materials) the period's sales took from the stock, added up
+// (prepared materials as one item). No comparison or tax basis: quantities and their cost.
+// -> { items: [{ material: { _id, name, unit, type, category }, sold, rewards, total, cost,
+//      sales }], totals: { items, cost, sales, withoutBreakdown }, exclude, currency, filters }
+export const fetchItemSalesReportService = ({ from, to, branchIds, exclude }) =>
+  post('/reports/sales/items', toBody({ from, to, branchIds, exclude }));
+
+// Sales Details: each product sold, with the choices made at the till added up by component
+// -> { products: [{ product: { _id, name, category }, units, revenue, sales, groups: [{ name,
+//      optional, choices: [{ material, units, share, extra }], none }] }], totals, currency, filters }
+export const fetchSalesDetailsReportService = ({
+  from,
+  to,
+  branchIds,
+  exclude,
+}) => post('/reports/sales/details', toBody({ from, to, branchIds, exclude }));
+
+/* ---------------- shifts (Pro: 'shifts') ---------------- */
+
+// the shifts the Shift filter offers: open at some time in the period at the branches
+// -> [{ _id, number, name, branch: { _id, name }, status, openedAt, closedAt }]
+export const fetchShiftOptionsService = ({ from, to, branchIds = [] }) =>
+  post('/reports/sales/shifts/options', toBody({ from, to, branchIds }));
+
+// Sales by Shift: the shifts opened in the period, with all their sales
+// -> { shifts: [{ _id, number, name, branch, status, openedAt, closedAt, hours, openedBy, closedBy,
+//      staff, sales, transactions, average, unpaid, methods, share, sellers }], totals, methods,
+//      basis, currency, filters, truncated }
+export const fetchSalesByShiftReportService = ({
+  from,
+  to,
+  branchIds,
+  taxBasis,
+  discounts,
+}) =>
+  post(
+    '/reports/sales/shifts',
+    toBody({ from, to, branchIds, taxBasis, discounts })
+  );
+
+// Shift Variances: what the counts of the shifts closed in the period found
+// -> { totals, shifts, byMaterial, byStaff, currency, filters, truncated }
+export const fetchShiftVariancesReportService = ({ from, to, branchIds }) =>
+  post('/reports/inventory/shift-variances', toBody({ from, to, branchIds }));

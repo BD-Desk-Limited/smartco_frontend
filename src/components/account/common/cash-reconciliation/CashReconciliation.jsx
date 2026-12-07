@@ -12,6 +12,7 @@ import ExportContent from '@/components/account/common/ExportContent';
 import { FaFileExport } from 'react-icons/fa';
 import { STATUS, makeMoney, showDay, ymd } from './cashRecHelpers';
 import ReconcilliationsTable from './ReconcilliationsTable';
+import CashPickups from './CashPickups';
 
 const MAX_DAYS = 93; // the server allows the same
 const daysAgo = (n) => {
@@ -170,6 +171,7 @@ const FILTERS = [
   Cash reconciliation list: one row per branch per business day that had till activity (or has a
   declaration). side 'manager': prepare and submit; side 'finance': check and approve.
   ?declaration=<id> in the URL (a notification's link) opens that declaration.
+  ?view=pickups shows the cash pickups and drawer counts instead (CashPickups; ?pickup=<id> opens one).
 */
 const CashReconciliation = ({ side }) => {
   const router = useRouter();
@@ -178,6 +180,7 @@ const CashReconciliation = ({ side }) => {
   const linkedId = params.get('declaration');
   // ?status=<status> (e.g. from the manager dashboard) starts with that filter
   const linkedStatus = params.get('status');
+  const view = params.get('view') === 'pickups' ? 'pickups' : 'declarations';
 
   const [dates, setDates] = React.useState({ from: daysAgo(6), to: ymd() });
   const [branchId, setBranchId] = React.useState('');
@@ -204,7 +207,7 @@ const CashReconciliation = ({ side }) => {
           : null;
 
   const load = React.useCallback(async () => {
-    if (datesError) return;
+    if (datesError || view === 'pickups') return;
     setLoading(true);
     setError(null);
     const { data: d, error: err } = await listDeclarations(side, {
@@ -214,7 +217,7 @@ const CashReconciliation = ({ side }) => {
     setLoading(false);
     if (err) return setError(err);
     setData(d);
-  }, [side, dates, branchId, datesError]);
+  }, [side, dates, branchId, datesError, view]);
 
   React.useEffect(() => {
     load();
@@ -264,6 +267,47 @@ const CashReconciliation = ({ side }) => {
   const count = (s) =>
     s === 'all' ? data?.rows?.length || 0 : data?.summary?.[s] || 0;
 
+  // Declarations (banking per branch and day) | Cash pickups (cash lifted from the tills, drawers)
+  const tabs = (
+    <div
+      role="tablist"
+      aria-label="Cash reconciliation"
+      className="flex gap-1 border-b text-sm"
+    >
+      {[
+        ['declarations', 'Banking declarations'],
+        ['pickups', 'Cash pickups and drawers'],
+      ].map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={view === key}
+          onClick={() =>
+            router.replace(
+              key === 'pickups' ? `${pathname}?view=pickups` : pathname
+            )
+          }
+          className={`px-3 py-2 -mb-px border-b-2 ${view === key ? 'border-brand-green text-brand-green font-semibold' : 'border-transparent text-text-gray hover:text-text-black'}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === 'pickups') {
+    return (
+      <div className="flex flex-col gap-3 p-3 sm:p-5 w-full min-w-0">
+        <h1 className="font-bold text-lg text-text-black">
+          Cash reconciliation
+        </h1>
+        {tabs}
+        <CashPickups />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3 p-3 sm:p-5 w-full min-w-0">
       <div className="flex flex-col gap-1">
@@ -276,6 +320,7 @@ const CashReconciliation = ({ side }) => {
             : 'Check what managers declared as banked against the bank or settlement records, then approve it or send it back with what needs to change.'}
         </p>
       </div>
+      {tabs}
 
       <div className="flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col">

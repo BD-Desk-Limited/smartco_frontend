@@ -2,9 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaChevronDown } from 'react-icons/fa';
 import { fetchUnreadCountMessagesService } from '@/services/stockTakeServices';
+import { fetchMyCashPickupsService } from '@/services/cashPickupServices';
 import { usePlan } from '@/utilities/planFeatures';
+import { useAuth } from '@/contexts/authContext';
 
 const UNREAD_EVERY_MS = 60000;
+const CASH_EVERY_MS = 30000;
 
 const SubHeadbar = ({
   searchTerm,
@@ -29,6 +32,11 @@ const SubHeadbar = ({
   // what the company's plan has (offline the plan is not known: everything is offered)
   const plan = usePlan();
   const allows = (feature) => !plan.name || plan.has(feature);
+  // managers and admins (their own role; offline it rides on the sales point token as consoleRole)
+  const { user } = useAuth();
+  const manages = ['manager', 'admin'].some(
+    (role) => user?.role === role || user?.consoleRole === role
+  );
   const counting = allows('stock_takes');
   const branch = workBranch?._id ? String(workBranch._id) : null;
   const [unread, setUnread] = useState({ branch: null, count: 0 });
@@ -50,6 +58,28 @@ const SubHeadbar = ({
     };
   }, [branch, activeMenuItem, counting]);
   const unreadCount = unread.branch === branch ? unread.count : 0;
+
+  // cash pickups waiting for this cashier (a manager asked for cash, or counted differently):
+  // checked every 30 seconds and on moving between screens
+  const cashOn = Boolean(plan.name) && plan.has('cash_reconciliation');
+  const [cash, setCash] = useState({ branch: null, count: 0 });
+  useEffect(() => {
+    if (!branch || !cashOn) return undefined;
+    let live = true;
+    const check = () =>
+      fetchMyCashPickupsService(branch).then((r) => {
+        if (live && !r.error) {
+          setCash({ branch, count: r.data?.attention || 0 });
+        }
+      });
+    check();
+    const every = setInterval(check, CASH_EVERY_MS);
+    return () => {
+      live = false;
+      clearInterval(every);
+    };
+  }, [branch, activeMenuItem, cashOn]);
+  const cashCount = cash.branch === branch ? cash.count : 0;
 
   // the Stock menu (waste, counting; more stock tools can be added to its items)
   const [openMenu, setOpenMenu] = useState(null);
@@ -91,6 +121,16 @@ const SubHeadbar = ({
       badgeStyle:
         'absolute -top-1 -right-2 bg-error text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center',
     },
+    // cash out of the drawer: handed to a manager, the drawer count (a manager signs it too)
+    cashOn && {
+      label: 'Cash',
+      key: 'cash',
+      onClick: () => setActiveMenuItem('cash'),
+      showBadge: cashCount > 0,
+      badgeContent: cashCount,
+      badgeStyle:
+        'absolute -top-1 -right-2 bg-error text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center',
+    },
     {
       // stock tools: each opens in the main area
       label: 'Stock',
@@ -104,6 +144,8 @@ const SubHeadbar = ({
           key: 'stock-count',
           badge: unreadCount,
         },
+        // this till's offline sales and product list (managers and admins)
+        manages && { label: 'Unsynced data', key: 'unsynced-data' },
       ].filter(Boolean),
       showBadge: unreadCount > 0,
       badgeContent: unreadCount > 99 ? '99+' : unreadCount,

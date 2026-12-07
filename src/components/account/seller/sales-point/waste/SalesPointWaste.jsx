@@ -54,8 +54,8 @@ const SalesPointWaste = ({
         <p className="text-sm text-error">Choose your branch first.</p>
       )}
       <div className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">Your recent waste</h2>
-        <WasteEntryList version={version} dark={dark} />
+        <h2 className="text-sm font-semibold">Waste you recorded</h2>
+        <WasteEntryList version={version} dark={dark} byDay />
       </div>
     </div>
   );

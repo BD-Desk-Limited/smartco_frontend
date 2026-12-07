@@ -5,6 +5,7 @@ import MaterialConversions from './material-conversions/MaterialConversions';
 import WasteAndLosses from './waste-and-losses/WasteAndLosses';
 import StockReconciliation from './stock-reconciliation/StockReconciliation';
 import StockMovements from './stock-movements/StockMovements';
+import ShiftVariances from './shift-variances/ShiftVariances';
 
 export const INVENTORY_REPORT_NAVS_MAP = [
   {
@@ -40,5 +41,13 @@ export const INVENTORY_REPORT_NAVS_MAP = [
     label: 'Waste and Losses',
     ready: true,
     component: WasteAndLosses,
+  },
+  {
+    // what the shift counts at the work stations found, across the shifts closed in the period
+    name: 'shift-variances',
+    feature: 'shifts',
+    label: 'Shift Variances',
+    ready: true,
+    component: ShiftVariances,
   },
 ];

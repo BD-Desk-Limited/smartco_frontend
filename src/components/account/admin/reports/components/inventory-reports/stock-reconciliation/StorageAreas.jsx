@@ -17,6 +17,7 @@ import {
   reorderStorageAreasService,
   updateStorageAreaService,
 } from '@/services/stockSetupServices';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   A branch's storage areas, in the order someone walks them during a stock take:
@@ -34,6 +35,7 @@ const input =
   'h-9 rounded-md border border-gray-border px-2 text-sm text-text-black';
 
 const StorageAreas = ({ branch }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState({ key: null, data: null, error: null });
   const [draft, setDraft] = useState({ name: '', kind: 'store' });
@@ -105,6 +107,7 @@ const StorageAreas = ({ branch }) => {
 
   return (
     <div className="flex flex-col gap-3">
+      {confirmModal}
       {areas.length === 0 ? (
         <p className="text-sm text-text-gray">
           No storage areas yet.
@@ -217,9 +220,9 @@ const StorageAreas = ({ branch }) => {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => {
+                        onClick={async () => {
                           if (
-                            window.confirm(
+                            await askConfirm(
                               `Remove ${a.name}? Counts already made there keep its name.`
                             )
                           ) {

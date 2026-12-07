@@ -130,9 +130,12 @@ const Welcome = () => {
       <div className="flex flex-col justify-center lg:absolute lg:bottom-10 text-left lg:left-28 lg:w-80 text-white text-[12px] order-3">
         <p>
           For support or enquiry, please reach out to us through our email{' '}
-          <strong>info@bd-desk.com</strong>
+          <strong>{process.env.NEXT_PUBLIC_SUPPORT_EMAIL}</strong>
+          <span className=""> or chat with us through our live chat </span>
         </p>
-        <p>All rights reserved BD-Desk Limited &copy;2024.</p>
+        <p>
+          All rights reserved BD-Desk Limited &copy; {new Date().getFullYear()}
+        </p>
       </div>
       <div className="lg:absolute lg:top-0 lg:h-full justify-center lg:right-28 flex flex-col gap-3 w-full sm:w-72 lg:w-56 sm:self-center order-2">
         <p className="text-text-white text-center">Continue to</p>
@@ -144,12 +147,6 @@ const Welcome = () => {
         <Link href="/pages/auth/login/sales-point">
           <button className="bg-white px-3 py-3 lg:py-1 w-full rounded-md text-[16px] text-brand-blue font-bold hover:bg-brand-blue hover:text-white">
             Staff Login
-          </button>
-        </Link>
-
-        <Link href="/pages/splash/open-pages/local-data-management">
-          <button className="w-full py-2 lg:py-0 text-sm text-text-white lg:text-brand-blue font-semibold hover:bg-brand-blue hover:text-white rounded-md">
-            local data management
           </button>
         </Link>
       </div>

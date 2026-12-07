@@ -12,6 +12,7 @@ import {
   removeSheetService,
   startSheetService,
 } from '@/services/stockTakeServices';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   Sales point > Stock > Count stock: when a stock take is open at this branch, staff count what is
@@ -38,6 +39,7 @@ const SalesPointStockCount = ({
   lightThemeStyle,
   darkThemeStyle,
 }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const branch = workBranch?._id ? String(workBranch._id) : null;
   const [result, setResult] = useState({
     key: null,
@@ -87,9 +89,9 @@ const SalesPointStockCount = ({
 
   const remove = async (take, sheet) => {
     if (
-      !window.confirm(
+      !(await askConfirm(
         `Remove your count of ${sheet.area?.name || 'this area'}?`
-      )
+      ))
     )
       return;
     setBusy(sheet._id);
@@ -125,6 +127,7 @@ const SalesPointStockCount = ({
     <div
       className={`w-full self-start max-w-3xl mx-auto p-4 flex flex-col gap-4 ${dark ? darkThemeStyle : lightThemeStyle}`}
     >
+      {confirmModal}
       {/* at a production station there is no till to go back to (no setActiveMenuItem) */}
       {setActiveMenuItem && (
         <button

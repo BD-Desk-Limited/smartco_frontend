@@ -45,7 +45,9 @@ import { lookupMaterialBarcodeService } from '@/services/stockSetupServices';
 import { useAccountArea } from '@/utilities/accountArea';
 import useCountQueue, { queueId, queuedFigures } from './useCountQueue';
 import { SheetTrail, StaffCounts, StatusChip } from './StaffSheets';
+import { MentionField } from '@/components/account/common/messages/MentionInput';
 import StockTakeReview from './StockTakeReview';
+import FromShiftClosing from './FromShiftClosing';
 import CountCard, {
   NONE,
   figureKey,
@@ -53,6 +55,7 @@ import CountCard, {
   fmt,
   inputId,
 } from './CountCard';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   Counting a stock take, on any device:
@@ -113,6 +116,7 @@ const toFigure = (line) => ({
   loose: line.loose ? line.loose : line.packs?.length ? '' : line.loose,
   countedBy: line.countedBy?.name || '',
   countedAt: line.countedAt,
+  fromShift: line.fromShift?.number || '',
 });
 const figuresFrom = (counts, queued) => {
   const figures = {};
@@ -144,6 +148,7 @@ const StockTakeCount = ({
   onBack = null,
   initialSheet = null,
 }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const router = useRouter();
   const { to } = useAccountArea();
   const backLink = to(
@@ -174,6 +179,7 @@ const StockTakeCount = ({
   const [notice, setNotice] = useState(null);
   const [staffSheet, setStaffSheet] = useState(null); // the count sheet, in sheet mode
   const [note, setNote] = useState('');
+  const [noteTags, setNoteTags] = useState([]); // people @-tagged in the note
   const [sheetsVersion, setSheetsVersion] = useState(0);
   const scanRef = useRef(null);
   const recentlyEdited = useRef({}); // key -> time: not overwritten by the 30-second refresh
@@ -511,11 +517,11 @@ const StockTakeCount = ({
   };
 
   // clear every figure of a material in this area: back to not counted here
-  const clearCard = (m) => {
+  const clearCard = async (m) => {
     if (
-      !window.confirm(
+      !(await askConfirm(
         `Clear ${m.name}${sheet.areas.length ? ` in ${areaName(area)}` : ''}? It goes back to not counted.`
-      )
+      ))
     )
       return;
     const prefix = `${area || ''}|${m._id}|`;
@@ -591,16 +597,16 @@ const StockTakeCount = ({
     Object.values(countedWhere).some((where) => where[a] !== undefined);
   const removeArea = async (a) => {
     if (
-      !window.confirm(
+      !(await askConfirm(
         `Take ${areaName(a)} off this stock take? Nothing is counted there. You can put it back.`
-      )
+      ))
     )
       return;
     const next = sheet.areas.find((x) => x._id !== a)?._id ?? null;
     if (await run(() => removeStockTakeAreaService(id, a))) setArea(next);
   };
   const removeEmptySheet = async () => {
-    if (!window.confirm(`Remove your count of ${staffSheet.area?.name}?`))
+    if (!(await askConfirm(`Remove your count of ${staffSheet.area?.name}?`)))
       return;
     if (await run(() => removeSheetService(id, sheetId))) {
       if (onBack) onBack();
@@ -614,6 +620,7 @@ const StockTakeCount = ({
 
   return (
     <div className="min-h-full bg-background-1 flex flex-col">
+      {confirmModal}
       {/* header (inside the sales point, onBack: below its search bar and menus) */}
       <div
         className={`sticky top-0 ${onBack ? 'z-[5]' : 'z-40'} bg-white shadow-sm px-3 md:px-5 py-2 flex flex-col gap-2`}
@@ -774,7 +781,10 @@ const StockTakeCount = ({
             busy={busy}
             unread={staffSheet.unread}
             onRead={readOwn}
-            onSend={(text) => run(() => sheetMessageService(id, sheetId, text))}
+            people={staffSheet.people || []}
+            onSend={(text, mentions) =>
+              run(() => sheetMessageService(id, sheetId, text, mentions))
+            }
           />
         )}
         {staffSheet?.canEdit && countedCount === 0 && queue.pending === 0 && (
@@ -797,6 +807,9 @@ const StockTakeCount = ({
             version={sheetsVersion}
             initialSheet={initialSheet}
           />
+        )}
+        {!staffSheet && take.canRun && take.status === 'counting' && (
+          <FromShiftClosing id={id} onUsed={load} />
         )}
         {!staffSheet && take.status !== 'counting' && (
           <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900 flex flex-col gap-2">
@@ -1141,12 +1154,17 @@ const StockTakeCount = ({
                   in {staffSheet.area?.name}. A manager approves it or sends it
                   back to you.
                 </p>
-                <input
+                <MentionField
+                  listBelow
                   value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  maxLength={500}
-                  placeholder="Note for the manager (optional)"
-                  className="h-10 rounded-md border border-gray-border px-2 text-sm"
+                  onChange={(text, mentions) => {
+                    setNote(text);
+                    setNoteTags(mentions);
+                  }}
+                  people={staffSheet.people || []}
+                  placeholder="Note for the manager (optional) · @ to tag"
+                  ariaLabel="Note for the manager"
+                  className="w-full h-10 rounded-md border border-gray-border px-2 text-sm"
                 />
                 {queue.pending > 0 && (
                   <p className="text-sm text-amber-800">
@@ -1232,7 +1250,8 @@ const StockTakeCount = ({
                           submitSheetService(
                             id,
                             sheetId,
-                            note.trim() || undefined
+                            note.trim() || undefined,
+                            noteTags
                           )
                         )
                       )

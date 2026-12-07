@@ -34,11 +34,18 @@ export const fetchWasteOptionsService = () => request('GET', '/waste/options');
 // { branch, material, quantity, reason, note } -> { _id, status } and a message
 export const recordWasteService = (body) => request('POST', '/waste', body);
 
-// -> the latest entries (staff: their own; managers: their branches), with canReview
-export const fetchWasteEntriesService = ({ branch, status, limit = 30 } = {}) =>
+// -> the latest entries (staff: their own; managers: their branches), with canReview.
+// from / to: YYYY-MM-DD days they were recorded on
+export const fetchWasteEntriesService = ({
+  branch,
+  status,
+  limit = 30,
+  from,
+  to,
+} = {}) =>
   request(
     'GET',
-    `/waste?limit=${limit}${branch ? `&branch=${branch}` : ''}${status ? `&status=${status}` : ''}`
+    `/waste?limit=${limit}${branch ? `&branch=${branch}` : ''}${status ? `&status=${status}` : ''}${from ? `&from=${from}` : ''}${to ? `&to=${to}` : ''}`
   );
 
 export const approveWasteService = (id) =>

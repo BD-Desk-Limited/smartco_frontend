@@ -9,7 +9,11 @@ import ErrorModal from '@/components/auth/commons/ErrorModal';
 import Spinner from '../../common/Spinner';
 import { useTheme } from '@/contexts/themeContext';
 import ShiftManagement from './shift-management/ShiftManagement';
+import { ShiftProvider } from './shift-management/ShiftContext';
+import ShiftStation from './shift-management/ShiftStation';
 import ProductionStation from './ProductionStation';
+import ManagerPinGate, { PIN_OK_KEY } from './ManagerPinGate';
+import { jwtDecode } from 'jwt-decode';
 import { usePlan } from '@/utilities/planFeatures';
 
 const SalesPointPage = () => {
@@ -18,6 +22,8 @@ const SalesPointPage = () => {
   const { companyData } = useCompanyData();
   const { user, logOutSalesPoint, isLoading } = useAuth();
   const plan = usePlan();
+  // a manager here from their console: the sales point PIN first (ManagerPinGate)
+  const [pinPassed, setPinPassed] = React.useState(false);
   const [activeMenuItem, setActiveMenuItem] = React.useState('sales-items');
   const [userBranchAccessWarning, setUserBranchAccessWarning] =
     React.useState(false);
@@ -149,107 +155,144 @@ const SalesPointPage = () => {
     return <Spinner />;
   }
 
+  // signed in at the sales point (staff ID + PIN): its token says 'seller'; from the console it
+  // says their own role, and they are asked for their PIN once in this tab
+  const tokenRole = (() => {
+    try {
+      return jwtDecode(sessionStorage.getItem('token') || '')?.role || null;
+    } catch {
+      return null;
+    }
+  })();
+  const pinRemembered = (() => {
+    try {
+      return sessionStorage.getItem(PIN_OK_KEY(user._id)) === '1';
+    } catch {
+      return false;
+    }
+  })();
+  const needsPin =
+    ['manager', 'admin'].includes(user.role) &&
+    tokenRole !== 'seller' &&
+    !pinPassed &&
+    !pinRemembered;
+
   return (
-    <div>
-      <div
-        className={`relative w-full h-full overflow-hidden ${mode === 'light' ? lightThemeStyle : darkThemeStyle}`}
-      >
-        {/* Select Branch */}
-        {branchesAccessibleOnDevice.length > 0 && !workBranch && (
-          <div
-            className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-70 flex items-center justify-center z-50`}
-          >
-            <SelectWorkBranch
-              branchesAccessibleOnDevice={branchesAccessibleOnDevice}
-              handleWorkBranchSelect={handleWorkBranchSelect}
-              logOutSalesPoint={logOutSalesPoint}
+    // the till's shift (shifts on at the branch: nothing happens until a shift is open)
+    <ShiftProvider branchId={workBranch?._id} userId={user._id}>
+      <div>
+        <div
+          className={`relative w-full h-full overflow-hidden ${mode === 'light' ? lightThemeStyle : darkThemeStyle}`}
+        >
+          {needsPin && (
+            <ManagerPinGate
+              user={user}
+              passed={() => setPinPassed(true)}
               style={mode === 'light' ? lightThemeStyle : darkThemeStyle}
             />
-          </div>
-        )}
+          )}
+          {/* Select Branch */}
+          {branchesAccessibleOnDevice.length > 0 && !workBranch && (
+            <div
+              className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-70 flex items-center justify-center z-50`}
+            >
+              <SelectWorkBranch
+                branchesAccessibleOnDevice={branchesAccessibleOnDevice}
+                handleWorkBranchSelect={handleWorkBranchSelect}
+                logOutSalesPoint={logOutSalesPoint}
+                style={mode === 'light' ? lightThemeStyle : darkThemeStyle}
+              />
+            </div>
+          )}
 
-        {/* User Branch Access Warning Modal */}
-        {userBranchAccessWarning && (
-          <div
-            className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-100 flex items-center justify-center z-50`}
-          >
-            <WarningModal
-              title="Access Denied"
-              message={`Sorry, you do not have access to ${userBranchAccessWarningBranch?.name}, kindly contact your admin for assistance`}
-              onClick={() => {
-                setWorkBranch(null);
-                setUserBranchAccessWarning(false);
-              }}
-              onClose={() => router.push(`/pages/auth/login/sales-point`)}
-              button1Text={`Choose another branch`}
-              button2Text={`Logout`}
+          {/* User Branch Access Warning Modal */}
+          {userBranchAccessWarning && (
+            <div
+              className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-100 flex items-center justify-center z-50`}
+            >
+              <WarningModal
+                title="Access Denied"
+                message={`Sorry, you do not have access to ${userBranchAccessWarningBranch?.name}, kindly contact your admin for assistance`}
+                onClick={() => {
+                  setWorkBranch(null);
+                  setUserBranchAccessWarning(false);
+                }}
+                onClose={() => router.push(`/pages/auth/login/sales-point`)}
+                button1Text={`Choose another branch`}
+                button2Text={`Logout`}
+              />
+            </div>
+          )}
+
+          {/* No Branches Authorized for Device */}
+          {deviceNotAuthorizedForAnyBranch && (
+            <div
+              className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-100 flex items-center justify-center z-50`}
+            >
+              <ErrorModal
+                title="Unauthorized Device"
+                message={`Sorry, this device is not authorized for any branch use, kindly contact your admin for assistance`}
+                buttonStyle={`bg-error text-white`}
+                onClose={logOutSalesPoint}
+              />
+            </div>
+          )}
+
+          {/* check if the branch the user has logged into is active */}
+          {workBranch && workBranch.status !== 'active' && (
+            <div
+              className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-100 flex items-center justify-center z-50`}
+            >
+              <ErrorModal
+                title="Inactive Branch"
+                message={`Sorry, this branch is inactive, kindly contact your admin for assistance`}
+                buttonStyle={`bg-error text-white`}
+                onClose={logOutSalesPoint}
+              />
+            </div>
+          )}
+
+          {/* shifts on at the branch: the floating My Shift button, countdown and "sales ended" */}
+          {workBranch && (
+            <ShiftManagement
+              style={mode === 'light' ? lightThemeStyle : darkThemeStyle}
             />
-          </div>
-        )}
+          )}
 
-        {/* No Branches Authorized for Device */}
-        {deviceNotAuthorizedForAnyBranch && (
-          <div
-            className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-100 flex items-center justify-center z-50`}
-          >
-            <ErrorModal
-              title="Unauthorized Device"
-              message={`Sorry, this device is not authorized for any branch use, kindly contact your admin for assistance`}
-              buttonStyle={`bg-error text-white`}
-              onClose={logOutSalesPoint}
-            />
-          </div>
-        )}
-
-        {/* check if the branch the user has logged into is active */}
-        {workBranch && workBranch.status !== 'active' && (
-          <div
-            className={`absolute top-0 left-0 w-full h-full bg-black bg-opacity-100 flex items-center justify-center z-50`}
-          >
-            <ErrorModal
-              title="Inactive Branch"
-              message={`Sorry, this branch is inactive, kindly contact your admin for assistance`}
-              buttonStyle={`bg-error text-white`}
-              onClose={logOutSalesPoint}
-            />
-          </div>
-        )}
-
-        {/* Shift Creation Enforcement Check */}
-        {/*workBranch && workBranch.settings.shiftCreationEnforced && (
-          <ShiftManagement
-            onClose={logOutSalesPoint}
-            style={mode === 'light' ? lightThemeStyle : darkThemeStyle}
+          {/* Production staff: a production station, no till. Others: the till. The position
+              on the shift wins over My staffs; a change moves the person there (ShiftStation). */}
+          <ShiftStation
+            staff={user.role === 'seller' && !user.consoleRole}
+            positionsOn={!plan.name || plan.has('staff_positions')}
+            userPosition={user.position}
+            renderStation={(station) =>
+              station === 'production' ? (
+                <ProductionStation
+                  mode={mode}
+                  setMode={setMode}
+                  lightThemeStyle={lightThemeStyle}
+                  darkThemeStyle={darkThemeStyle}
+                  workBranch={workBranch}
+                />
+              ) : (
+                <SalesPoint
+                  mode={mode}
+                  setMode={setMode}
+                  menuItems={menuItems}
+                  activeMenuItem={activeMenuItem}
+                  setActiveMenuItem={setActiveMenuItem}
+                  lightThemeStyle={lightThemeStyle}
+                  darkThemeStyle={darkThemeStyle}
+                  workBranch={workBranch}
+                  workBranchKey={workBranchKey}
+                  logOutSalesPoint={logOutSalesPoint}
+                />
+              )
+            }
           />
-        )*/}
-
-        {/* Production staff (My staffs): a production station, no till. Others: the till. */}
-        {user.role === 'seller' &&
-        user.position === 'production' &&
-        (!plan.name || plan.has('staff_positions')) ? (
-          <ProductionStation
-            mode={mode}
-            setMode={setMode}
-            lightThemeStyle={lightThemeStyle}
-            darkThemeStyle={darkThemeStyle}
-            workBranch={workBranch}
-          />
-        ) : (
-          <SalesPoint
-            mode={mode}
-            setMode={setMode}
-            menuItems={menuItems}
-            activeMenuItem={activeMenuItem}
-            setActiveMenuItem={setActiveMenuItem}
-            lightThemeStyle={lightThemeStyle}
-            darkThemeStyle={darkThemeStyle}
-            workBranch={workBranch}
-            workBranchKey={workBranchKey}
-            logOutSalesPoint={logOutSalesPoint}
-          />
-        )}
+        </div>
       </div>
-    </div>
+    </ShiftProvider>
   );
 };
 

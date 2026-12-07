@@ -1,7 +1,6 @@
 import {
   FaWindows,
   FaMoneyCheckAlt,
-  FaDatabase,
   FaBlender,
   FaChartLine,
   FaShippingFast,
@@ -11,6 +10,8 @@ import {
   FaTrashAlt,
   FaCubes,
   FaUserTag,
+  FaUserCircle,
+  FaUserClock,
 } from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
@@ -74,6 +75,16 @@ export const MANAGER_MENU = [
       'Record stock lost (expired, spoiled, damaged, missing), and approve what staff recorded.',
   },
   {
+    name: 'my-shifts',
+    Icon: FaUserClock,
+    ActiveIcon: FaUserClock,
+    link: '/my-shifts',
+    label: 'My shifts',
+    shortLabel: 'Shifts',
+    description:
+      'Turn shifts on, open shifts with your staff, end and open sales, and close them.',
+  },
+  {
     name: 'my-staffs',
     Icon: FaUserTag,
     ActiveIcon: FaUserTag,
@@ -135,15 +146,15 @@ export const MANAGER_MENU = [
       'See the materials, and add pack sizes for what your branches buy (e.g. on the open market).',
   },
   {
-    name: 'local-data-management',
-    Icon: FaDatabase,
-    ActiveIcon: FaDatabase,
-    link: '/local-data-management',
-    label: 'Unsynced data',
-    shortLabel: 'Unsynced',
-    mobileTab: false, // under More on phones,
+    name: 'my-profile',
+    Icon: FaUserCircle,
+    ActiveIcon: FaUserCircle,
+    link: '/my-profile',
+    label: 'My profile',
+    shortLabel: 'Profile',
+    mobileTab: false, // under More on phones
     description:
-      'Sales and products saved on this device that have not synced yet.',
+      'Your sales point PIN (to use the sales point), password, sign-in codes and sessions.',
   },
 ];
 

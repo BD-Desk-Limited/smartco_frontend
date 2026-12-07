@@ -13,6 +13,7 @@ import {
 import { packLabel } from '@/utilities/packs';
 import UpgradeHint from '@/components/account/common/UpgradeHint';
 import { usePlan } from '@/utilities/planFeatures';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   A material's pack sizes, e.g. "Box of 120" = 120 pcs. Used on purchases ("5 × Box of 250") and in
@@ -129,6 +130,7 @@ const PackForm = ({
 };
 
 const MaterialPacks = ({ materialId }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const [info, setInfo] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [form, setForm] = useState(null); // { id: null (new) | packId, draft }
@@ -224,9 +226,9 @@ const MaterialPacks = ({ materialId }) => {
 
   const remove = async (p) => {
     if (
-      !window.confirm(
+      !(await askConfirm(
         `Remove ${p.name}? Purchases already made in it keep showing it.`
-      )
+      ))
     ) {
       return;
     }
@@ -237,6 +239,7 @@ const MaterialPacks = ({ materialId }) => {
 
   return (
     <section className="flex flex-col gap-3 rounded-md border border-gray-border p-3 md:p-4 text-text-black">
+      {confirmModal}
       <div>
         <h2 className="font-semibold flex items-center gap-2">
           <FaBoxOpen className="text-brand-blue" /> Pack sizes

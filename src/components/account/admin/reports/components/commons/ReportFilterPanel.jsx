@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import Modal from '@/components/account/admin/ui/Modal';
+import { withShifts } from './ShiftFilter';
 
 /*
   The Filters panel of the sales reports (tabs with `filterPanel`). Changes apply together on Apply.
@@ -38,10 +39,13 @@ const ReportFilterPanel = ({
     if (amountBad) return;
     const aboveAmount = limitOn ? amountValue : null;
     onApply({
-      exclude:
+      // the Shift filter (filters.exclude.shifts) is chosen in the toolbar: kept as it is
+      exclude: withShifts(
         aboveAmount || scheduled
           ? { aboveAmount, scheduledOrders: scheduled }
           : null,
+        filters.exclude?.shifts
+      ),
       // a section the tab does not use keeps its value for the tabs that do
       emptyDays: sections.includes('emptyDays')
         ? emptyDays

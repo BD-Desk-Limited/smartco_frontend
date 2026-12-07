@@ -9,6 +9,7 @@ import {
   PAYMENT_STATUS,
   REFUND_STATUS,
 } from './subscriptionFormat';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   Payments made (and tried), and every subscription period the company has had. A paid period that
@@ -16,6 +17,7 @@ import {
   which: periods[].refundable).
 */
 const SubscriptionHistory = ({ data, onChanged }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const { payments, periods } = data;
   const now = new Date();
   const [busy, setBusy] = useState(null);
@@ -27,9 +29,9 @@ const SubscriptionHistory = ({ data, onChanged }) => {
     );
     const amount = payment ? formatPrice(payment.amount, payment.currency) : '';
     if (
-      !window.confirm(
+      !(await askConfirm(
         `Cancel the ${period.plan} period starting ${formatPlanDate(period.startDate)}? ${amount ? `${amount} will` : 'The payment will'} be refunded to your card, and automatic renewal will be turned off. Your current plan stays until it ends.`
-      )
+      ))
     ) {
       return;
     }
@@ -54,6 +56,7 @@ const SubscriptionHistory = ({ data, onChanged }) => {
 
   return (
     <section className="bg-white rounded-xl p-4 md:p-6 flex flex-col gap-6">
+      {confirmModal}
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-text-black">Payments</h2>
         {payments.length === 0 ? (

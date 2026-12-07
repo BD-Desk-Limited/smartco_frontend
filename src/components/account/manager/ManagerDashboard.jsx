@@ -17,6 +17,9 @@ import { MANAGER_BASE_PATH } from './shell/MANAGER_MENU';
 import StockAlertsCard from '@/components/account/admin/dashboard/components/StockAlertsCard';
 import TransfersTodayCard from '@/components/account/admin/dashboard/components/TransfersTodayCard';
 import StockTakeCard from '@/components/account/admin/dashboard/components/StockTakeCard';
+import ShiftRemindersCard from '@/components/account/admin/dashboard/components/ShiftRemindersCard';
+import OngoingShiftsCard from '@/components/account/admin/dashboard/components/OngoingShiftsCard';
+import ExpiringStockCard from '@/components/account/admin/dashboard/components/ExpiringStockCard';
 
 const CASH_REC = `${MANAGER_BASE_PATH}/cash-reconciliation`;
 
@@ -149,9 +152,6 @@ const ManagerDashboard = () => {
       <PageDescription pageDescription="Your branches at a glance: what needs doing today, and shortcuts to the jobs you do every day." />
       <Greeting user={user} />
 
-      {/* items running low at the manager's branches (stock levels that alert) */}
-      <StockAlertsCard reportLink={`${MANAGER_BASE_PATH}/reports/inventory`} />
-
       <section aria-label="Quick actions" className="px-3 md:px-6 pt-4">
         <h2 className="text-sm font-semibold text-text-gray mb-2">
           Quick actions
@@ -172,6 +172,15 @@ const ManagerDashboard = () => {
         </ul>
       </section>
 
+      {/* items running low at the manager's branches (stock levels that alert) */}
+      <StockAlertsCard reportLink={`${MANAGER_BASE_PATH}/reports/inventory`} />
+
+      <ShiftRemindersCard />
+      <OngoingShiftsCard shiftsLink={`${MANAGER_BASE_PATH}/my-shifts`} />
+      {/* batches with stock that have expired or expire within 7 days */}
+      <ExpiringStockCard
+        reportLink={`${MANAGER_BASE_PATH}/reports/inventory`}
+      />
       <div className="px-3 md:px-6 pt-4">
         <BankingThisWeek />
       </div>

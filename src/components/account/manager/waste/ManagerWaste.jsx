@@ -52,6 +52,7 @@ const ManagerWaste = () => {
       <section className="bg-white rounded-xl p-4 md:p-5 shadow-sm flex flex-col gap-2">
         <h2 className="text-sm font-semibold">Latest waste</h2>
         <WasteEntryList
+          byDay
           version={version}
           detailLink={(w) =>
             `${MANAGER_BASE_PATH}/reports/inventory?waste=${w._id}`

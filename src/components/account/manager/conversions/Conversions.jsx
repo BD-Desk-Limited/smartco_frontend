@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/authContext';
 import { MANAGER_BASE_PATH } from '../shell/MANAGER_MENU';
 import { formatShelfLife } from '@/utilities/shelfLife';
 import Spinner from '@/components/account/common/Spinner';
+import DayFilter, { todayRange } from '@/components/account/common/DayFilter';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 import {
   fetchConversionRecipeService,
@@ -13,6 +14,7 @@ import {
   fetchPreparedMaterialsService,
   recordConversionService,
 } from '@/services/conversionServices';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   Manager > Conversions: record that a prepared material was made at a branch ("made 10 kg of
@@ -21,7 +23,7 @@ import {
   shelf life (can be changed). Sales then take the prepared material from that stock.
   Per ingredient: the TOTAL used, waste included (what comes off stock), then how much of it was
   wasted or bad, so a yield difference can be told apart from waste (Waste and Losses report).
-  Below: the latest conversions at the manager's branches.
+  Below: the conversions recorded at the manager's branches, by day (today at first).
   station: { branch: { _id, name } }: at a production station (sales point, production staff): the
   branch is fixed, what they record waits for a manager's approval, and their own entries show.
 */
@@ -49,6 +51,7 @@ const field =
   'h-10 w-full rounded-md border border-gray-border px-3 text-sm text-text-black bg-white';
 
 const Conversions = ({ station = null }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const { user } = useAuth();
   const stationBranch = station?.branch;
   const branches = useMemo(
@@ -65,6 +68,8 @@ const Conversions = ({ station = null }) => {
   const [prepared, setPrepared] = useState(null);
   const [listVersion, setListVersion] = useState(0);
   const [history, setHistory] = useState({ version: -1, rows: [] });
+  // what was recorded, by day (today at first), so the list does not grow without end
+  const [range, setRange] = useState(todayRange);
   const [form, setForm] = useState({
     branch: '',
     material: '',
@@ -102,15 +107,20 @@ const Conversions = ({ station = null }) => {
     };
   }, []);
 
+  const historyKey = `${listVersion}_${range.from}_${range.to}`;
   useEffect(() => {
     let live = true;
-    fetchConversionsService().then((response) => {
-      if (live) setHistory({ version: listVersion, rows: response.data || [] });
+    fetchConversionsService({
+      from: range.from,
+      to: range.to,
+      limit: 100,
+    }).then((response) => {
+      if (live) setHistory({ version: historyKey, rows: response.data || [] });
     });
     return () => {
       live = false;
     };
-  }, [listVersion]);
+  }, [historyKey, range.from, range.to]);
 
   useEffect(() => {
     if (!recipeKey) return undefined;
@@ -181,13 +191,13 @@ const Conversions = ({ station = null }) => {
     }
     if (
       short.length &&
-      !window.confirm(
+      !(await askConfirm(
         `Not enough in stock of ${short
           .map((i) => i.material.name)
           .join(
             ', '
           )}. Record it anyway? Their stock will go negative until more comes in.`
-      )
+      ))
     ) {
       return;
     }
@@ -232,6 +242,7 @@ const Conversions = ({ station = null }) => {
     <div
       className={`flex flex-col gap-4 max-w-5xl w-full mx-auto text-text-black ${station ? '' : 'p-3 md:p-6'}`}
     >
+      {confirmModal}
       {!station && (
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
@@ -490,16 +501,17 @@ const Conversions = ({ station = null }) => {
 
       <section className="bg-white rounded-xl p-4 md:p-5 shadow-sm flex flex-col gap-2">
         <h2 className="text-sm font-semibold">
-          {station ? 'What you recorded' : 'Latest conversions'}
+          {station ? 'What you recorded' : 'Conversions recorded'}
         </h2>
-        {history.version !== listVersion && !history.rows.length ? (
+        <DayFilter value={range} onChange={setRange} />
+        {history.version !== historyKey ? (
           <Spinner />
         ) : (
           <ResponsiveTable
             align="left"
             dense
             rows={history.rows}
-            emptyMessage="Nothing made yet."
+            emptyMessage="Nothing recorded on these days."
             columns={[
               {
                 key: 'date',

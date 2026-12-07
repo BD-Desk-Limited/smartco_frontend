@@ -93,17 +93,30 @@ export const fetchSheetService = (id, sheetId) =>
 export const saveSheetCountsService = (id, sheetId, counts) =>
   request('PUT', `/stock-takes/${id}/sheets/${sheetId}/counts`, { counts });
 
-export const submitSheetService = (id, sheetId, note) =>
-  request('POST', `/stock-takes/${id}/sheets/${sheetId}/submit`, { note });
+// mentions: ids of the people @-tagged in the note (from the sheet's `people`); they are told
+export const submitSheetService = (id, sheetId, note, mentions = []) =>
+  request('POST', `/stock-takes/${id}/sheets/${sheetId}/submit`, {
+    note,
+    mentions,
+  });
 
-export const approveSheetService = (id, sheetId, note) =>
-  request('POST', `/stock-takes/${id}/sheets/${sheetId}/approve`, { note });
+export const approveSheetService = (id, sheetId, note, mentions = []) =>
+  request('POST', `/stock-takes/${id}/sheets/${sheetId}/approve`, {
+    note,
+    mentions,
+  });
 
-export const sendBackSheetService = (id, sheetId, note) =>
-  request('POST', `/stock-takes/${id}/sheets/${sheetId}/send-back`, { note });
+export const sendBackSheetService = (id, sheetId, note, mentions = []) =>
+  request('POST', `/stock-takes/${id}/sheets/${sheetId}/send-back`, {
+    note,
+    mentions,
+  });
 
-export const sheetMessageService = (id, sheetId, note) =>
-  request('POST', `/stock-takes/${id}/sheets/${sheetId}/messages`, { note });
+export const sheetMessageService = (id, sheetId, note, mentions = []) =>
+  request('POST', `/stock-takes/${id}/sheets/${sheetId}/messages`, {
+    note,
+    mentions,
+  });
 
 // the messages on a count have been read
 export const readSheetService = (id, sheetId) =>

@@ -21,6 +21,7 @@ import { persistTransactionMultiLayer } from '@/services/transactionPersistenceS
 import { buildRewardSelections } from '../cart/offerHelpers';
 import { useAuth } from '@/contexts/authContext';
 import { usePlan } from '@/utilities/planFeatures';
+import { useShift } from '../shift-management/ShiftContext';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { PAYMENT_PLAN_LABELS } from './PaymentProgress';
 
@@ -53,6 +54,7 @@ const Payment = ({
 }) => {
   const { user } = useAuth(); // the seller logged in at this till right now
   const plan = usePlan(); // what the company's plan has (scheduling)
+  const { shift } = useShift(); // the shift this sale is made on (shifts on at the branch)
   const [isHydrated, setIsHydrated] = React.useState(false);
   const [paymentType, setPaymentType] = React.useState(
     cart?.payment?.paymentType || null
@@ -297,6 +299,8 @@ const Payment = ({
       // WHO made this sale, stamped now. The sale may sync much later (offline), after this seller has logged out
       // and someone else is logged in, so the server must not guess it from whoever syncs.
       seller: user?._id || user?.id,
+      // the shift it is sold on (kept offline too; never a reason for the server to refuse it)
+      ...(shift?._id ? { shift: shift._id } : {}),
       branch: workBranch?._id,
       totalAmount: cart?.payment?.total || 0,
       transactionType: 'sale',

@@ -5,6 +5,7 @@ import MySessions from './sessions/MySessions';
 import NotificationsSetting from './NotificationsSetting';
 import PersonalInformation from './PersonalInformation';
 import ResetPassword from './password/ResetPassword';
+import SalesPointPinSetting from '../../../common/SalesPointPinSetting';
 import SubscriptionTab from '../../subscription/SubscriptionPage';
 
 // The tabs this user may see: an item with `visibleTo(user)` shows only when it returns true.
@@ -74,6 +75,12 @@ export const PROFILE_MENU_ITEMS = [
           'security questions',
         ],
         content: <MultiFactorAuthentication />,
+      },
+      {
+        name: 'sales-point-pin',
+        label: 'Sales Point PIN',
+        keywords: ['pin', 'sales point', 'till', 'staff login'],
+        content: <SalesPointPinSetting />,
       },
       {
         name: 'reset-password',

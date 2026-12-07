@@ -3,9 +3,12 @@ import TotalSales from './total-sales/TotalSales';
 import ScheduledOrders from './scheduled-orders-report/ScheduledOrders';
 import DailySales from './daily-sales/DailySales';
 import SalesByProduct from './sales-by-products/SalesByProduct';
+import ItemSalesBreakdown from './item-sales-breakdown/ItemSalesBreakdown';
+import SalesDetails from './sales-details/SalesDetails';
 import SalesByPaymentType from './sales-by-payment-types/SalesByPaymentType';
 import HourlySales from './sales-by-hour/HourlySales';
 import SalesBySeller from './sales-by-seller/SalesBySeller';
+import SalesByShift from './sales-by-shift/SalesByShift';
 import SalesByMonth from './sales-by-month/SalesByMonth';
 import SalesByCategory from './sales-by-product-category/SalesByCategory';
 import SalesByBranch from './sales-by-branches/SalesByBranch';
@@ -73,6 +76,23 @@ export const SALES_REPORT_NAVS_MAP = [
     filterPanel: ['exclude'],
   },
   {
+    // the items (materials) sales took from the stock, to reconcile it (no compare or tax basis)
+    name: 'item-sales-breakdown',
+    label: 'Item Sales Breakdown',
+    ready: true,
+    component: ItemSalesBreakdown,
+    filterPanel: ['exclude'],
+  },
+  {
+    // the choices made under each product, added up (no compare or tax basis)
+    name: 'sales-details',
+    feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
+    label: 'Sales Details',
+    ready: true,
+    component: SalesDetails,
+    filterPanel: ['exclude'],
+  },
+  {
     name: 'sales-by-seller',
     feature: 'all_sales_reports', // plan feature (configs/PLAN_AND_FEATURES.js on the server)
     label: 'Sales by Seller',
@@ -83,10 +103,13 @@ export const SALES_REPORT_NAVS_MAP = [
   },
   // plan feature: shown locked (an upgrade hint) unless the company's plan has shifts
   {
+    // each shift opened in the period, with all its sales (no compare, no Filters panel)
     name: 'sales-by-shift',
     label: 'Sales by Shift',
-    ready: false,
+    ready: true,
     feature: 'shifts',
+    toggles: ['tax', 'discounts'],
+    component: SalesByShift,
   },
   {
     name: 'sales-by-category',

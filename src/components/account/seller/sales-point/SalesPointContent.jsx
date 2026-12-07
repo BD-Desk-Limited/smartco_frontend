@@ -4,6 +4,8 @@ import SalesPointProducts from './sales-items/SalesPointProducts';
 import { fetchProductsFromAPI } from './productFetchManagement';
 import Cart from './cart/Cart';
 import Payment from './payment/Payment';
+import { useShift } from './shift-management/ShiftContext';
+import { useNow } from './shift-management/useNow';
 
 const SalesPointContent = ({
   mode,
@@ -38,6 +40,8 @@ const SalesPointContent = ({
   workBranchKey,
 }) => {
   const { showNotification } = useNotification();
+  const shiftState = useShift();
+  const now = useNow(5000);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [productCategories, setProductCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -241,14 +245,40 @@ const SalesPointContent = ({
 
   const ActiveContentComponent =
     CONTENT_COMPONENT_MAP[activeMenuItem] || SalesPointProducts;
+  // shifts on at the branch: the products are greyed out when new sales cannot start (no shift, or
+  // its sales closed); the cart, payment and pending orders still finish
+  const showsProducts = ActiveContentComponent === SalesPointProducts;
+  const blocked = showsProducts && !shiftState.canAdd(now);
 
   return (
     <div className="h-full w-full flex flex-col relative">
       {/* Sales point products */}
       <div className="flex-1 p-4">
-        <div className="w-full h-full rounded-md p-4">
+        <div className="w-full h-full rounded-md p-4 relative">
           {/* Dynamically render the active content component based on the selected menu item */}
-          <ActiveContentComponent {...SHARED_PROPS} />
+          <div
+            className={`relative h-full ${blocked ? 'pointer-events-none' : ''}`}
+          >
+            <div className={blocked ? 'opacity-30 grayscale h-full' : 'h-full'}>
+              <ActiveContentComponent {...SHARED_PROPS} />
+            </div>
+          </div>
+          {blocked && (
+            <div className="absolute inset-0 flex items-center justify-center p-6">
+              <div className="max-w-sm rounded-xl bg-white/95 text-text-black p-5 text-center shadow-lg flex flex-col gap-2">
+                <p className="font-semibold">
+                  {shiftState.shift
+                    ? `Sales are closed on ${shiftState.shift.name}`
+                    : 'You are not on a shift'}
+                </p>
+                <p className="text-sm text-text-gray">
+                  {shiftState.shift
+                    ? 'Finish the order in hand and pending orders. New sales start when a manager opens sales again.'
+                    : 'Shifts are on at this branch. Ask your manager to put you on an open shift.'}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

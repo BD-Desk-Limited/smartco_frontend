@@ -8,9 +8,8 @@ import {
   FaChevronCircleDown,
   FaChevronCircleLeft,
   FaDoorOpen,
-  FaReply,
 } from 'react-icons/fa';
-import { backToConsole, consoleHome } from './consoleHome';
+import { consoleHome } from './consoleHome';
 
 const HeadBar = ({
   style,
@@ -199,19 +198,6 @@ const HeadBar = ({
                 </li>
               ))}
             </ul>
-
-            {home && (
-              <li
-                onClick={(e) => {
-                  e.stopPropagation();
-                  backToConsole(user, router);
-                }}
-                className="flex flex-row justify-center items-center font-semibold text-brand-green hover:underline py-1 rounded-md cursor-pointer space-x-2 w-full"
-              >
-                <FaReply />
-                <span>Back to console</span>
-              </li>
-            )}
 
             {/* Logout Button */}
             <li

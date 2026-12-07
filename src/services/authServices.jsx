@@ -345,3 +345,37 @@ export const changePinService = async (body) => {
     return { error: 'error resetting pin, please try again' };
   }
 };
+
+// a manager's (or admin's) own sales point PIN, and checking it when they go to the sales point
+const pinRequest = async (method, path, body) => {
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionStorage.getItem('token')}`,
+      },
+      body: JSON.stringify(body),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload, message: payload.message };
+    return {
+      error: payload?.message || 'Something went wrong, please try again',
+      code: payload?.code,
+      status: response.status,
+    };
+  } catch {
+    return {
+      error: 'Network error, please check your connection and try again',
+      offline: true,
+    };
+  }
+};
+
+// { password, pin, repeatPin } (6 digits; the account password confirms it is them)
+export const setMySalesPointPinService = (body) =>
+  pinRequest('PUT', '/auth/sales-point/pin', body);
+
+// { pin } -> ok, or { error, code: 'NO_PIN' when none is set }
+export const verifySalesPointPinService = (pin) =>
+  pinRequest('POST', '/auth/sales-point/verify-pin', { pin });

@@ -4,6 +4,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable'; // v3.x+ API: autoTable(doc, {...})
 import { FaFileExcel, FaFilePdf, FaPrint } from 'react-icons/fa';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 // metadata values can be a string or an array; arrays are joined with ", "
 const fmt = (v) => [].concat(v ?? []).join(', ');
@@ -49,6 +50,7 @@ const ExportContent = ({
   totals = null,
   sections = [],
 }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const show = (name) => !hiddenButtons.includes(name);
   const metadataEntries = Object.entries(metadata);
   const baseName = safeFileName(fileName);
@@ -194,9 +196,13 @@ const ExportContent = ({
 
     const printWindow = window.open('', '', 'width=900,height=700');
     if (!printWindow) {
-      alert(
-        'Your browser blocked the print window. Allow pop-ups and try again.'
-      );
+      askConfirm({
+        title: 'Print window blocked',
+        message:
+          'Your browser blocked the print window. Allow pop-ups and try again.',
+        confirmText: 'Ok',
+        cancelText: null,
+      });
       return;
     }
     printWindow.document.write(`<html><head><title>${escapeHtml(title)}</title>
@@ -221,6 +227,7 @@ const ExportContent = ({
 
   return (
     <div className="relative bg-white p-3 sm:p-5 rounded-lg shadow-lg w-[94vw] sm:w-[90vw] max-h-[94dvh] overflow-y-auto">
+      {confirmModal}
       <button
         onClick={onClose}
         title="Close"

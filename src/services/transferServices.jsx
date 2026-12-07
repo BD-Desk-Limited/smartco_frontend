@@ -129,7 +129,9 @@ export const raiseTransferService = async (payload) => {
   }
 };
 
-export const disputeTransferService = async (id, { reason }) => {
+// mentions (accept / dispute / resubmit / cancel): ids of the people @-tagged in the text, from
+// the transfer's `people`; they are told
+export const disputeTransferService = async (id, { reason, mentions = [] }) => {
   const token = getToken();
   try {
     const response = await fetch(
@@ -140,7 +142,7 @@ export const disputeTransferService = async (id, { reason }) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ reason: reason }),
+        body: JSON.stringify({ reason, mentions }),
       }
     );
 
@@ -158,7 +160,10 @@ export const disputeTransferService = async (id, { reason }) => {
   }
 };
 
-export const acceptTransferService = async (id, { note } = {}) => {
+export const acceptTransferService = async (
+  id,
+  { note, mentions = [] } = {}
+) => {
   const token = getToken();
   try {
     const response = await fetch(
@@ -169,7 +174,7 @@ export const acceptTransferService = async (id, { note } = {}) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ note: note }),
+        body: JSON.stringify({ note, mentions }),
       }
     );
 
@@ -188,7 +193,10 @@ export const acceptTransferService = async (id, { note } = {}) => {
 };
 
 // resubmit takes items: [{ batchId, quantity }]. The four actions each resolve to the updated transfer in `data`
-export const resubmitTransferService = async (id, { message, items }) => {
+export const resubmitTransferService = async (
+  id,
+  { message, items, mentions = [] }
+) => {
   const token = getToken();
 
   try {
@@ -200,7 +208,7 @@ export const resubmitTransferService = async (id, { message, items }) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ message: message, items: items }),
+        body: JSON.stringify({ message, items, mentions }),
       }
     );
 
@@ -218,7 +226,10 @@ export const resubmitTransferService = async (id, { message, items }) => {
   }
 };
 
-export const cancelTransferService = async (id, { reason } = {}) => {
+export const cancelTransferService = async (
+  id,
+  { reason, mentions = [] } = {}
+) => {
   const token = getToken();
 
   try {
@@ -230,7 +241,7 @@ export const cancelTransferService = async (id, { reason } = {}) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ reason: reason }),
+        body: JSON.stringify({ reason, mentions }),
       }
     );
 

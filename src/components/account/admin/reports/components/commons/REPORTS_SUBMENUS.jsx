@@ -15,14 +15,14 @@ export const REPORTS_SUBMENUS = [
     link: BASE_URL,
   },
   {
-    name: 'profit-reports',
-    label: 'Profit Reports',
-    link: `${BASE_URL}/profit`,
-  },
-  {
     name: 'inventory-reports',
     label: 'Inventory Reports',
     link: `${BASE_URL}/inventory`,
+  },
+  {
+    name: 'profit-reports',
+    label: 'Profit Reports',
+    link: `${BASE_URL}/profit`,
   },
   {
     name: 'operational-reports',

@@ -42,11 +42,17 @@ export const fetchConversionRecipeService = ({ material, branch, quantity }) =>
 export const recordConversionService = (body) =>
   request('POST', '/conversions', body);
 
-// -> the latest conversions at the user's branches
-export const fetchConversionsService = ({ branch, limit = 30 } = {}) =>
+// -> the latest conversions at the user's branches (production staff: their own).
+// from / to: YYYY-MM-DD days they were recorded on
+export const fetchConversionsService = ({
+  branch,
+  limit = 30,
+  from,
+  to,
+} = {}) =>
   request(
     'GET',
-    `/conversions?limit=${limit}${branch ? `&branch=${branch}` : ''}`
+    `/conversions?limit=${limit}${branch ? `&branch=${branch}` : ''}${from ? `&from=${from}` : ''}${to ? `&to=${to}` : ''}`
   );
 
 // a waiting conversion signed off by a branch manager: its stock moves now
@@ -56,3 +62,14 @@ export const approveConversionService = (id) =>
 // sent back for review, with the reason; nothing moves
 export const rejectConversionService = (id, note) =>
   request('POST', `/conversions/${id}/reject`, { note });
+
+// what this person made that expires soon or has expired and still has stock (the production
+// station's alerts), soonest first
+// -> [{ _id, material: { _id, name, unit }, branch, batchNumber, balance, quantity, expiryDate,
+//      stage: 'soon' | 'expired', when, seen }]
+export const fetchMyExpiringBatchesService = (branch) =>
+  request('GET', `/conversions/expiring${branch ? `?branch=${branch}` : ''}`);
+
+// "Ok" on an expiry alert: hides that stage (soon / expired) for the maker
+export const markExpirySeenService = (id, stage) =>
+  request('POST', `/conversions/${id}/expiry-seen`, { stage });

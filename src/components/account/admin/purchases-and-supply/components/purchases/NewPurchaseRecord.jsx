@@ -22,6 +22,7 @@ import SelectItemPannel from './SelectItemPannel';
 import { savePurchaseRecordService } from '@/services/purchaseAndSupplyServices';
 import WarningWithFeedbackModal from '@/components/account/common/WarningWithFeedbackModal';
 import { useAccountArea } from '@/utilities/accountArea';
+import IssueAfterArrival from '@/components/account/common/shift-issues/IssueAfterArrival';
 
 const NewPurchaseRecord = ({ pageDescription }) => {
   const { menus, to } = useAccountArea();
@@ -54,6 +55,8 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     'Enter at least 3 characters and click search, or select open market...'
   );
   const [successMessage, setSuccessMessage] = useState(null);
+  // a shift open at the receiving branch: offer to issue some of it to the work station
+  const [arrival, setArrival] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [pagination, setPagination] = useState({
     currentPage: 1,
@@ -213,6 +216,16 @@ const NewPurchaseRecord = ({ pageDescription }) => {
       if (data) {
         setErrorMessage(null);
         setSuccessMessage(data.message || 'Purchase record saved successfully');
+        setArrival({
+          branch: purchaseRecord.destination,
+          items: (purchaseRecord.items || []).map((i) => ({
+            material: i.materialId,
+            quantity: i.quantity,
+          })),
+          source: data.data?._id
+            ? { kind: 'purchase', id: data.data._id }
+            : undefined,
+        });
         setPurchaseRecord(emptyForm); // Reset the form after successful save
         return;
       }
@@ -403,6 +416,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
           />
         </div>
       )}
+      <IssueAfterArrival arrival={arrival} onClose={() => setArrival(null)} />
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useSalesPoint } from '@/contexts/salesPointContext';
 import { useAuth } from '@/contexts/authContext';
 import { useNotification } from '@/contexts/notificationContext';
+import { useShift } from './shift-management/ShiftContext';
 import SalesPointContent from './SalesPointContent';
 import PendingOrder from './pending-order/PendingOrder';
 import { loadProducts } from './productFetchManagement';
@@ -15,7 +16,9 @@ import SalesPointNotification from './notifications/SalesPointNotification';
 import ScheduledOrdersForToday from './scheduled-orders-for-today/ScheduledOrdersForToday';
 import SalesPointWaste from './waste/SalesPointWaste';
 import SalesPointStockCount from './stock-count/SalesPointStockCount';
+import SalesPointUnsynced from './SalesPointUnsynced';
 import SuccessfullPaymentCard from './payment/SuccessfullPaymentCard';
+import SalesPointCash from './cash/SalesPointCash';
 
 const SalesPoint = ({
   mode,
@@ -32,7 +35,10 @@ const SalesPoint = ({
   const { salesPointState, handleUpdateSalesPointState, loadingContext } =
     useSalesPoint();
   const { user, isLoading } = useAuth();
-  const { notification, hideNotification } = useNotification();
+  const { notification, hideNotification, showNotification } =
+    useNotification();
+  // shifts on at the branch: new items only on a shift with sales open (or in the countdown)
+  const shiftState = useShift();
   const hydratedFromContextRef = React.useRef(false);
   const [products, setProducts] = React.useState([]);
   const [selectedProduct, setSelectedProduct] = React.useState(null);
@@ -165,6 +171,19 @@ const SalesPoint = ({
     quantity,
     isPromoOffer = false
   ) => {
+    if (!shiftState.canAdd(Date.now())) {
+      showNotification(
+        'warning',
+        shiftState.shift
+          ? 'Sales are closed on this shift'
+          : 'You are not on a shift',
+        shiftState.shift
+          ? 'Finish the order in hand and pending orders; new sales wait until a manager opens sales again.'
+          : 'Ask your manager to put you on an open shift to sell.',
+        4000
+      );
+      return;
+    }
     // construct cart
     const newProduct = {
       cartItemId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -287,6 +306,8 @@ const SalesPoint = ({
     'scheduled-orders-for-today': ScheduledOrdersForToday,
     waste: SalesPointWaste, // record stock lost (a manager approves it)
     'stock-count': SalesPointStockCount, // count stock during a stock take (a manager approves it)
+    'unsynced-data': SalesPointUnsynced, // managers: this till's offline sales and product list
+    cash: SalesPointCash, // cash handed over to a manager, the drawer count (both sign)
   };
 
   // Determine which content component to render based on the active menu item. If the active menu item doesn't have a specific component, default to SalesPointContent.

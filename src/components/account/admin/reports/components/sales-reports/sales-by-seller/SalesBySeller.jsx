@@ -215,6 +215,13 @@ const SalesBySeller = ({ filters, onLoaded }) => {
           Transactions: s.transactions,
           'Avg spent': s.average,
           'Share of sales (%)': s.share,
+          ...Object.fromEntries(
+            (data.methods || []).map((m) => [
+              m.label,
+              s.methods?.[m.value] || 0,
+            ])
+          ),
+          Unpaid: s.unpaid || 0,
           Branches: s.branches
             .filter((b) => b.transactions > 0)
             .map((b) => `${b.name}: ${b.sales} (${b.transactions})`)
@@ -234,6 +241,13 @@ const SalesBySeller = ({ filters, onLoaded }) => {
           Transactions: t.transactions,
           'Avg spent': t.average,
           'Share of sales (%)': t.sales > 0 ? 100 : 0,
+          ...Object.fromEntries(
+            (data.methods || []).map((m) => [
+              m.label,
+              t.methods?.[m.value] || 0,
+            ])
+          ),
+          Unpaid: t.unpaid || 0,
           Branches: '',
           ...(compareName
             ? {
@@ -295,6 +309,13 @@ const SalesBySeller = ({ filters, onLoaded }) => {
   const t = data.totals;
   const ct = shownCompare ? data.compareTotals : null;
   const top = ranked[0]?.transactions > 0 ? ranked[0] : null;
+  // payment types: what customers paid each seller, per method used in the period (as in Sales
+  // by Payment Type), and what is still unpaid
+  const payMethods = (data.methods || []).filter(
+    (m) => (t.methods?.[m.value] || 0) > 0
+  );
+  const showUnpaid = (t.unpaid || 0) > 0;
+  const payCols = payMethods.length + (showUnpaid ? 1 : 0);
   const sellerDiff = ct ? t.sellers - ct.sellers : 0;
   const excludedLine = (summary) =>
     data.exclude && summary
@@ -405,6 +426,16 @@ const SalesBySeller = ({ filters, onLoaded }) => {
                   <th className={`${th} text-right`}>Transactions</th>
                   <th className={`${th} text-right`}>Avg spent</th>
                   <th className={`${th} text-right`}>Share</th>
+                  {payMethods.map((m) => (
+                    <th
+                      key={m.value}
+                      className={`${th} text-right`}
+                      title={`What customers paid by ${m.label}`}
+                    >
+                      {m.label}
+                    </th>
+                  ))}
+                  {showUnpaid && <th className={`${th} text-right`}>Unpaid</th>}
                   {ct && (
                     <th className={`${th} text-right`}>
                       {metric.label} vs{' '}
@@ -496,6 +527,18 @@ const SalesBySeller = ({ filters, onLoaded }) => {
                         {s.transactions ? money(s.average) : '-'}
                       </td>
                       <td className={`${td} text-right`}>{s.share}%</td>
+                      {payMethods.map((m) => (
+                        <td key={m.value} className={`${td} text-right`}>
+                          {money(s.methods?.[m.value] || 0)}
+                        </td>
+                      ))}
+                      {showUnpaid && (
+                        <td
+                          className={`${td} text-right ${s.unpaid > 0 ? 'text-error' : ''}`}
+                        >
+                          {money(s.unpaid || 0)}
+                        </td>
+                      )}
                       {ct && (
                         <td className={`${td} text-right`}>
                           <Change value={s.change?.[metricKey]} />
@@ -536,6 +579,7 @@ const SalesBySeller = ({ filters, onLoaded }) => {
                           >
                             {b.share}%
                           </td>
+                          {payCols > 0 && <td colSpan={payCols} />}
                           {ct && (
                             <td className={`${td} text-right`}>
                               <Change
@@ -565,6 +609,16 @@ const SalesBySeller = ({ filters, onLoaded }) => {
                   <td className={`${td} text-right`}>
                     {t.sales > 0 ? '100%' : '0%'}
                   </td>
+                  {payMethods.map((m) => (
+                    <td key={m.value} className={`${td} text-right`}>
+                      {money(t.methods?.[m.value] || 0)}
+                    </td>
+                  ))}
+                  {showUnpaid && (
+                    <td className={`${td} text-right text-error`}>
+                      {money(t.unpaid)}
+                    </td>
+                  )}
                   {ct && (
                     <td className={`${td} text-right`}>
                       <Change value={data.change?.[metricKey]} />

@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Spinner from '@/components/account/common/Spinner';
+import DayFilter, { todayRange } from '@/components/account/common/DayFilter';
 import {
   approveWasteService,
   fetchWasteEntriesService,
@@ -11,6 +12,7 @@ import {
   The latest waste entries (staff: what they recorded; managers: their branches). A branch manager
   approves (the stock comes off) or rejects (with a reason) what staff recorded, right here.
   version: bump it to reload (after recording one). detailLink(entry): where an entry opens, if any.
+  byDay: a date filter, today at first (staff: so the list does not grow without end).
 */
 const STATUS = {
   pending: { label: 'Waiting for approval', className: 'text-amber-600' },
@@ -27,22 +29,32 @@ const when = (value) =>
 const qty = (n) =>
   Number(n || 0).toLocaleString('en', { maximumFractionDigits: 3 });
 
-const WasteEntryList = ({ version = 0, detailLink = null, dark = false }) => {
-  const [rows, setRows] = useState(null);
+const WasteEntryList = ({
+  version = 0,
+  detailLink = null,
+  dark = false,
+  byDay = false,
+}) => {
+  const [range, setRange] = useState(todayRange);
+  const [data, setData] = useState({ key: null, rows: null });
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(null);
   const [rejecting, setRejecting] = useState(null); // { id, note }
   const [message, setMessage] = useState(null);
 
+  const key = `${version}_${reload}_${byDay ? `${range.from}_${range.to}` : ''}`;
   useEffect(() => {
     let live = true;
-    fetchWasteEntriesService().then((response) => {
-      if (live) setRows(response.data || []);
+    fetchWasteEntriesService(
+      byDay ? { from: range.from, to: range.to, limit: 100 } : {}
+    ).then((response) => {
+      if (live) setData({ key, rows: response.data || [] });
     });
     return () => {
       live = false;
     };
-  }, [version, reload]);
+  }, [key, byDay, range.from, range.to]);
+  const rows = data.rows;
 
   const review = async (id, action, note) => {
     setBusy(id);
@@ -62,13 +74,33 @@ const WasteEntryList = ({ version = 0, detailLink = null, dark = false }) => {
     }
   };
 
-  if (!rows) return <Spinner />;
+  const filter = byDay && (
+    <DayFilter value={range} onChange={setRange} dark={dark} />
+  );
+  if (!rows || (byDay && data.key !== key && !rows.length)) {
+    return (
+      <div className="flex flex-col gap-2">
+        {filter}
+        <Spinner />
+      </div>
+    );
+  }
   if (!rows.length) {
-    return <p className="text-sm opacity-70">No waste recorded yet.</p>;
+    return (
+      <div className="flex flex-col gap-2">
+        {filter}
+        <p className="text-sm opacity-70">
+          {byDay
+            ? 'No waste recorded on these days.'
+            : 'No waste recorded yet.'}
+        </p>
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col gap-2">
+      {filter}
       {message && (
         <p
           role="status"

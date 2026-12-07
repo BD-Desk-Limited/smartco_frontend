@@ -13,6 +13,8 @@ import Conversions from '@/components/account/manager/conversions/Conversions';
 import SalesPointWaste from './waste/SalesPointWaste';
 import SalesPointStockCount from './stock-count/SalesPointStockCount';
 import Footer from './Footer';
+import { useShift } from './shift-management/ShiftContext';
+import ExpiryAlerts from './ExpiryAlerts';
 
 /*
   Sales point for production staff (position "production", set by a manager in My staffs): no till.
@@ -20,6 +22,7 @@ import Footer from './Footer';
     Waste        record stock lost; a manager approves it
     Count stock  count at a work station while a stock take is on (unread messages shown)
   The work branch is chosen as at the till (SalesPointPage).
+  On top, whatever the tab: what this person made that is going off (ExpiryAlerts).
 */
 const TABS = [
   { name: 'production', label: 'Production', Icon: FaBlender },
@@ -35,6 +38,7 @@ const ProductionStation = ({
   darkThemeStyle,
 }) => {
   const { user, logOutSalesPoint } = useAuth();
+  const shiftState = useShift(); // shifts on: work only on an open shift
   const [tab, setTab] = useState('production');
   const [unread, setUnread] = useState({ branch: null, count: 0 });
   const style = mode === 'light' ? lightThemeStyle : darkThemeStyle;
@@ -108,7 +112,22 @@ const ProductionStation = ({
       </nav>
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-2 md:p-4">
-        {!workBranch ? null : tab === 'production' ? (
+        {branchId && (
+          <ExpiryAlerts
+            branchId={branchId}
+            refreshKey={tab}
+            onRecordWaste={() => setTab('waste')}
+          />
+        )}
+        {!workBranch ? null : !shiftState.canWork ? (
+          <div className="max-w-md mx-auto mt-10 rounded-xl bg-white text-text-black p-5 text-center shadow">
+            <p className="font-semibold">You are not on a shift</p>
+            <p className="text-sm text-text-gray">
+              Shifts are on at this branch: production, waste and counting start
+              once a manager puts you on an open shift.
+            </p>
+          </div>
+        ) : tab === 'production' ? (
           <div className="max-w-5xl mx-auto flex flex-col gap-2">
             <div>
               <h1 className="text-lg font-semibold">Record production</h1>

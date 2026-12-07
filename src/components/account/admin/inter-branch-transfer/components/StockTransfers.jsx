@@ -45,6 +45,7 @@ import FilterSheet from '../../ui/FilterSheet';
 import ResponsiveTable from '../../ui/ResponsiveTable';
 import SideView from '../../ui/SideView';
 import Modal from '../../ui/Modal';
+import IssueAfterArrival from '@/components/account/common/shift-issues/IssueAfterArrival';
 
 const TABS = [
   { value: 'incoming', label: 'Incoming Transfers' },
@@ -203,11 +204,30 @@ const StockTransfers = ({ pageDescription }) => {
     setSelectedFilters((prev) => ({ ...prev, page: 1 }));
   };
 
+  const [arrival, setArrival] = useState(null);
   // runs accept / dispute / resubmit / cancel, then swaps in the updated transfer everywhere
   const handleAction = async (kind, id, payload) => {
     const res = await ACTIONS[kind](id, payload);
     if (res.error) return { error: String(res.error) };
     const updated = res.data;
+    // accepted here: a shift open at this branch is offered some of it for the work station
+    if (kind === 'accept' && updated?.toBranch) {
+      const totals = {};
+      for (const i of updated.items || []) {
+        if (i.materialId) {
+          const m = String(i.materialId);
+          totals[m] = (totals[m] || 0) + Number(i.quantity || 0);
+        }
+      }
+      setArrival({
+        branch: String(updated.toBranch?._id ?? updated.toBranch),
+        items: Object.entries(totals).map(([material, quantity]) => ({
+          material,
+          quantity,
+        })),
+        source: { kind: 'transfer', id: updated._id },
+      });
+    }
     setSelectedTransfer(updated);
     setTransfers((prev) =>
       prev.map((t) => (t._id === updated._id ? updated : t))
@@ -523,6 +543,7 @@ const StockTransfers = ({ pageDescription }) => {
           />
         </Modal>
       )}
+      <IssueAfterArrival arrival={arrival} onClose={() => setArrival(null)} />
     </div>
   );
 };

@@ -15,6 +15,7 @@ import BasisToggles from '../commons/BasisToggles';
 import ReportFilterPanel, {
   activeFilterCount,
 } from '../commons/ReportFilterPanel';
+import ShiftFilter, { withShifts } from '../commons/ShiftFilter';
 
 // Period, branches, compare and export controls above every sales report tab.
 const SalesReportFilters = ({
@@ -33,6 +34,11 @@ const SalesReportFilters = ({
   const [filtering, setFiltering] = useState(false);
   const filterCount = filterPanel ? activeFilterCount(filters, filterPanel) : 0;
   const period = { from: filters.from, to: filters.to };
+  // the Shift filter (Pro: shifts), on the tabs with the Filters panel. Shifts belong to a period
+  // and branches: changing either starts again from all shifts.
+  const canFilterShifts = Boolean(filterPanel) && plan.has('shifts');
+  const dropShifts = (prev) =>
+    prev.exclude?.shifts ? withShifts(prev.exclude, null) : prev.exclude;
 
   return (
     <div className="flex flex-row flex-wrap bg-background-1 p-2 w-full items-center justify-end gap-2">
@@ -44,14 +50,30 @@ const SalesReportFilters = ({
 
       <DateRangeButton
         value={period}
-        onChange={(range) => setFilters((prev) => ({ ...prev, ...range }))}
+        onChange={(range) =>
+          setFilters((prev) => ({
+            ...prev,
+            ...range,
+            exclude: dropShifts(prev),
+          }))
+        }
       />
 
       <BranchMultiSelect
         branches={branches}
         value={filters.branchIds}
-        onChange={(branchIds) => setFilters((prev) => ({ ...prev, branchIds }))}
+        onChange={(branchIds) =>
+          setFilters((prev) => ({
+            ...prev,
+            branchIds,
+            exclude: dropShifts(prev),
+          }))
+        }
       />
+
+      {canFilterShifts && (
+        <ShiftFilter filters={filters} setFilters={setFilters} />
+      )}
 
       {filters.compare ? (
         // comparison on: shows what it is compared with; click to change, x to stop

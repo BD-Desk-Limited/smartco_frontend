@@ -17,7 +17,6 @@ import DailySalesChart, {
 } from './DailySalesChart';
 import DailySalesTable from './DailySalesTable';
 import { dayLabel, daysBetween, lastDays } from './dailyFormat';
-import { usePlan } from '@/utilities/planFeatures';
 
 const MAX_DAYS = 92; // the server's limit too
 
@@ -33,7 +32,6 @@ const METRICS = [
   other. Gives the page its branch list, insight and export through onLoaded.
 */
 const DailySales = ({ filters, setFilters, onLoaded }) => {
-  const Plan_feature_includes = usePlan().has; // for the Shift filter.
   const {
     from,
     to,
@@ -528,8 +526,6 @@ const DailySales = ({ filters, setFilters, onLoaded }) => {
                 </button>
               ))}
             </div>
-            {/* Shift filter goes here once shifts exist (higher tier):
-                show it when Plan_feature_includes('shifts') (utilities/planFeatures) */}
           </div>
         </div>
 

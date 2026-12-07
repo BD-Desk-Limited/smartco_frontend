@@ -160,6 +160,7 @@ const MANAGER_COPIES = [
     '/pages/account/admin/inter-branch-transfers',
     '/pages/account/manager/inter-branch-transfers',
   ],
+  ['/pages/account/admin/my-shifts', '/pages/account/manager/my-shifts'],
 ];
 const linkFor = (link, user) =>
   user?.role === 'manager'

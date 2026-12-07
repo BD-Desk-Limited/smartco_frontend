@@ -9,6 +9,7 @@ import {
   removeCountListService,
   updateCountListService,
 } from '@/services/stockSetupServices';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   A branch's count lists: saved groups of materials counted together, e.g. "Daily count" for the
@@ -76,6 +77,7 @@ export const MaterialChecklist = ({ materials, picked, onChange }) => {
 };
 
 const CountLists = ({ branch }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const [lists, setLists] = useState(null);
   const [materials, setMaterials] = useState(null);
   const [form, setForm] = useState(null); // { id: null | listId, name, picked }
@@ -141,9 +143,9 @@ const CountLists = ({ branch }) => {
 
   const remove = async (list) => {
     if (
-      !window.confirm(
+      !(await askConfirm(
         `Remove ${list.name}? Stock takes started from it are not changed.`
-      )
+      ))
     )
       return;
     setBusy(true);
@@ -202,6 +204,7 @@ const CountLists = ({ branch }) => {
 
   return (
     <div className="flex flex-col gap-3 text-text-black">
+      {confirmModal}
       {lists.length === 0 && !form && (
         <p className="text-sm text-text-gray">
           No count lists yet. Make one for the items you count often, e.g.

@@ -64,4 +64,11 @@ export const allAccess = [
     accessGranted: true,
     allowedGrantOthers: true,
   },
+  {
+    // shifts: My shifts (set-up, open / close, stock issues, counts) at any branch. Managers run
+    // shifts at their own branches without it (managers have no access levels).
+    accessName: 'Shift_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
 ];

@@ -28,6 +28,7 @@ import {
   totalsOf,
   visibleMethods,
 } from './cashRecHelpers';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 const BANNER = {
   manager: 'border-blue-300 bg-blue-50 text-blue-900',
@@ -58,6 +59,7 @@ const DeclarationModal = ({
   onClose,
   onChanged,
 }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const [decl, setDecl] = React.useState(initial || null);
   const [form, setForm] = React.useState(() => formFrom(initial));
   const [dirty, setDirty] = React.useState(false);
@@ -166,8 +168,8 @@ const DeclarationModal = ({
     );
   };
 
-  const removeDoc = (doc) => {
-    if (!window.confirm(`Remove "${doc.name}"?`)) return;
+  const removeDoc = async (doc) => {
+    if (!(await askConfirm(`Remove "${doc.name}"?`))) return;
     run('delete', () =>
       handle(deleteDeclarationDocument(decl._id, doc._id), {
         keepForm: dirty,
@@ -243,8 +245,8 @@ const DeclarationModal = ({
       return f;
     });
 
-  const close = () => {
-    if (dirty && !window.confirm('You have unsaved changes. Close anyway?'))
+  const close = async () => {
+    if (dirty && !(await askConfirm('You have unsaved changes. Close anyway?')))
       return;
     onClose();
   };
@@ -276,6 +278,7 @@ const DeclarationModal = ({
         </span>
       }
     >
+      {confirmModal}
       <div className="flex flex-col lg:flex-row gap-4 p-3 sm:p-4 min-h-0 overflow-y-auto lg:overflow-hidden flex-1">
         <div className="flex-1 min-w-0 flex flex-col gap-4 lg:overflow-y-auto lg:pr-2">
           <div
@@ -469,6 +472,82 @@ const DeclarationModal = ({
               </table>
             </div>
           </section>
+
+          {decl.pickups?.list?.length > 0 && (
+            <section>
+              <h3 className="font-semibold text-sm mb-1">
+                Cash pickups and drawer counts
+              </h3>
+              <p className="text-xs text-gray-500 mb-2">
+                Cash lifted from the tills ({money(decl.pickups.picked)}) and
+                the drawers counted at the end of shifts (
+                {money(decl.pickups.cashedUp)}). It moved from the drawers to
+                the managers: it is part of the cash to bank, not taken off it.
+              </p>
+              {decl.pickups.open > 0 && (
+                <p className="text-xs text-amber-700 mb-2">
+                  {decl.pickups.open} still waiting for a signature. Confirm
+                  them in Cash pickups before banking the cash.
+                </p>
+              )}
+              <div className="overflow-x-auto rounded-lg border">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 text-left text-xs text-gray-500">
+                    <tr>
+                      <th className="p-2">Number</th>
+                      <th className="p-2">Cashier</th>
+                      <th className="p-2">Kind</th>
+                      <th className="p-2 text-right">Amount</th>
+                      <th className="p-2 text-right">Drawer</th>
+                      <th className="p-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {decl.pickups.list.map((x) => (
+                      <tr key={x._id} className="border-t">
+                        <td className="p-2">
+                          <a
+                            href={`/pages/account/${side === 'finance' ? 'admin' : 'manager'}/cash-reconciliation?view=pickups&pickup=${x._id}`}
+                            className="text-brand-blue underline"
+                          >
+                            {x.number}
+                          </a>
+                        </td>
+                        <td className="p-2">
+                          {x.cashier?.name}
+                          {x.shift && (
+                            <span className="block text-xs text-gray-500">
+                              {x.shift}
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-2">
+                          {x.kind === 'cashup' ? 'Drawer count' : 'Pickup'}
+                        </td>
+                        <td className="p-2 text-right">{money(x.amount)}</td>
+                        <td className="p-2 text-right">
+                          {x.variance === null ? (
+                            ''
+                          ) : (
+                            <Variance value={x.variance} money={money} />
+                          )}
+                        </td>
+                        <td className="p-2">
+                          {x.status === 'confirmed'
+                            ? 'Confirmed'
+                            : x.status === 'disputed'
+                              ? 'Counts differ'
+                              : x.status === 'requested'
+                                ? 'Asked for'
+                                : 'To confirm'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
           {!decl.preview && (
             <>

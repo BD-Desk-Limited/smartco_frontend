@@ -10,15 +10,17 @@ import {
   CYCLE_LABELS,
   KIND_LABELS,
 } from './subscriptionFormat';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 // The plan in force (or why there is none), and its renewal: cancel = automatic renewal off.
 const CurrentPlan = ({ data, onChanged }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const { plan, access, billing, graceDays } = data;
   const [busy, setBusy] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
   const run = async (key, call, confirmText) => {
-    if (confirmText && !window.confirm(confirmText)) return;
+    if (confirmText && !(await askConfirm(confirmText))) return;
     setBusy(key);
     setFeedback(null);
     const response = await call();
@@ -36,6 +38,7 @@ const CurrentPlan = ({ data, onChanged }) => {
 
   return (
     <section className="bg-white rounded-xl p-4 md:p-6 flex flex-col gap-4">
+      {confirmModal}
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-xs uppercase tracking-wide text-text-gray">

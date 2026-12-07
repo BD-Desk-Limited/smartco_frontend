@@ -20,6 +20,11 @@ import {
   sheetMessageService,
 } from '@/services/stockTakeServices';
 import { fmt } from './CountCard';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
+import MentionInput, {
+  MentionField,
+} from '@/components/account/common/messages/MentionInput';
+import { withTags } from '@/components/account/common/messages/MessageThread';
 
 /*
   Staff counts in a stock take (a sheet per person per area: WIP at a work station, or bulk when
@@ -91,13 +96,13 @@ export const UnreadBadge = ({ count, className = '' }) =>
 */
 export const SheetTrail = ({
   trail,
-  onSend,
+  onSend, // (text, mentions) -> truthy when sent
+  people = [], // who can be @-tagged
   busy,
   unread = 0,
   onRead,
   defaultOpen = false,
 }) => {
-  const [text, setText] = useState('');
   const [open, setOpen] = useState(defaultOpen);
   const listRef = useRef(null);
   const askedAt = useRef(null); // the trail length when it was last marked read
@@ -180,7 +185,7 @@ export const SheetTrail = ({
                     </span>
                   )}
                   <span className="whitespace-pre-wrap break-words">
-                    {t.note}
+                    {withTags(t.note, t.mentions)}
                   </span>
                   <span className="block text-right text-[10px] text-text-gray">
                     {time(t.at)}
@@ -190,31 +195,7 @@ export const SheetTrail = ({
             )}
           </ol>
           {onSend && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!text.trim()) return;
-                const ok = await onSend(text.trim());
-                if (ok) setText('');
-              }}
-              className="flex gap-2"
-            >
-              <input
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                maxLength={500}
-                placeholder="Write a message"
-                aria-label="Write a message"
-                className="flex-1 h-10 rounded-full border border-gray-border px-4 text-sm bg-white"
-              />
-              <button
-                type="submit"
-                disabled={busy || !text.trim()}
-                className="h-10 px-4 rounded-full bg-brand-green text-white text-sm disabled:opacity-50"
-              >
-                Send
-              </button>
-            </form>
+            <MentionInput people={people} onSend={onSend} busy={busy} />
           )}
         </div>
       )}
@@ -224,9 +205,11 @@ export const SheetTrail = ({
 
 // a manager looks at one staff count: its figures and messages; approve or send back
 const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
+  const [askConfirm, confirmModal] = useConfirm();
   const [sheet, setSheet] = useState(null);
   const [error, setError] = useState(null);
   const [note, setNote] = useState('');
+  const [noteTags, setNoteTags] = useState([]); // people @-tagged in the note
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const read = () =>
@@ -283,6 +266,7 @@ const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
       className="fixed inset-0 z-[85] bg-black/60 flex items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
+      {confirmModal}
       <div
         role="dialog"
         aria-modal="true"
@@ -358,8 +342,9 @@ const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
               unread={sheet.unread}
               onRead={read}
               defaultOpen
-              onSend={(text) =>
-                run(() => sheetMessageService(id, sheetId, text))
+              people={sheet.people || []}
+              onSend={(text, mentions) =>
+                run(() => sheetMessageService(id, sheetId, text, mentions))
               }
             />
 
@@ -370,9 +355,9 @@ const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
                   disabled={busy}
                   onClick={async () => {
                     if (
-                      !window.confirm(
+                      !(await askConfirm(
                         `Remove this empty count of ${sheet.area?.name || 'the area'}?`
-                      )
+                      ))
                     )
                       return;
                     setBusy(true);
@@ -397,13 +382,19 @@ const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
                   Approve it to count it in the stock take, or send it back with
                   what needs changing.
                 </p>
-                <textarea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                <MentionField
+                  multiline
                   rows={2}
-                  maxLength={500}
-                  placeholder="Note (needed to send it back), e.g. cups look too high, recount"
-                  className="rounded-md border border-gray-border p-2 text-sm bg-white"
+                  listBelow
+                  value={note}
+                  onChange={(text, mentions) => {
+                    setNote(text);
+                    setNoteTags(mentions);
+                  }}
+                  people={sheet.people || []}
+                  placeholder="Note (needed to send it back), e.g. cups look too high, recount · @ to tag"
+                  ariaLabel="Note"
+                  className="w-full rounded-md border border-gray-border p-2 text-sm bg-white"
                 />
                 <div className="flex flex-wrap justify-end gap-2">
                   <button
@@ -412,7 +403,12 @@ const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
                     onClick={async () => {
                       if (
                         await run(() =>
-                          sendBackSheetService(id, sheetId, note.trim())
+                          sendBackSheetService(
+                            id,
+                            sheetId,
+                            note.trim(),
+                            noteTags
+                          )
                         )
                       )
                         setNote('');
@@ -430,7 +426,8 @@ const SheetReview = ({ id, sheetId, materials, onClose, onChanged }) => {
                           approveSheetService(
                             id,
                             sheetId,
-                            note.trim() || undefined
+                            note.trim() || undefined,
+                            noteTags
                           )
                         )
                       )

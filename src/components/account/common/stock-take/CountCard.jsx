@@ -226,6 +226,9 @@ const CountCard = ({
                   {figure.countedBy && (
                     <span className="block text-[11px] text-text-gray">
                       counted by {figure.countedBy}
+                      {figure.fromShift
+                        ? ` · from shift ${figure.fromShift} closing`
+                        : ''}
                       {figure.pending ? ' · saving…' : ''}
                     </span>
                   )}
