@@ -6,18 +6,24 @@ import {
   deleteProfilePictureService,
   updateMyProfileService,
   updateProfilePictureService,
+  startMyContactChangeService,
+  confirmMyContactChangeService,
 } from '@/services/usersServices';
+import ContactCodes from './ContactCodes';
 import {
   verifyEmail,
   verifyInputText,
   verifyPhoneNumber,
 } from '@/utilities/verifyInput';
-import Button from '@/components/account/Button';
-import ErrorInterface from '@/components/account/errorInterface';
-import WarningModal from '@/components/account/WarningModal';
-import SuccessModal from '@/components/account/SuccessModal';
+import Button from '@/components/account/common/Button';
+import ErrorInterface from '@/components/account/common/errorInterface';
+import WarningModal from '@/components/account/common/WarningModal';
+import SuccessModal from '@/components/account/common/SuccessModal';
 
 const EDITABLE_FIELDS = ['fullName', 'email', 'phoneNumber'];
+// these change only with codes: one to the current email, one to the new email / phone (so
+// someone who only got into the session cannot move the login email to themselves)
+const CONTACT_FIELDS = ['email', 'phoneNumber'];
 
 const toFormState = (user) => ({
   fullName: user?.fullName || '',
@@ -83,6 +89,8 @@ const PersonalInformation = () => {
     useState(false);
   const [success, setSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  // the email / phone change waiting for its codes: { sentTo, contact }
+  const [verification, setVerification] = useState(null);
 
   // Keep the form in sync if the user object is (re)hydrated while not editing.
   useEffect(() => {
@@ -178,8 +186,15 @@ const PersonalInformation = () => {
   const handleUpdate = async () => {
     // Details: PUT /users/me (admins only, changed fields only).
     // Picture: PUT /users/me/profile-picture (anyone).
-    const detailsToSave = isAdmin ? changedDetails : {};
+    const allDetails = isAdmin ? changedDetails : {};
+    const contactToChange = Object.fromEntries(
+      Object.entries(allDetails).filter(([f]) => CONTACT_FIELDS.includes(f))
+    );
+    const detailsToSave = Object.fromEntries(
+      Object.entries(allDetails).filter(([f]) => !CONTACT_FIELDS.includes(f))
+    );
     const hasDetailChanges = Object.keys(detailsToSave).length > 0;
+    const hasContactChanges = Object.keys(contactToChange).length > 0;
 
     setError(null);
     setLoading(true);
@@ -222,6 +237,23 @@ const PersonalInformation = () => {
           ...prev,
           profilePictureUrl: saved.profilePictureUrl || prev?.profilePictureUrl,
         }));
+      }
+
+      if (hasContactChanges) {
+        const response = await startMyContactChangeService(contactToChange);
+        if (response.error) {
+          setError(
+            hasDetailChanges || form.imageFile
+              ? `Your other changes were saved, but the email / phone change could not start: ${response.error}`
+              : response.error
+          );
+          return;
+        }
+        setVerification({
+          sentTo: response.data.sentTo,
+          contact: contactToChange,
+        });
+        return;
       }
 
       setIsEditing(false);
@@ -340,6 +372,11 @@ const PersonalInformation = () => {
               {user.fullName || '—'}
             </h2>
             <span className="text-sm">{user.email}</span>
+            {user.superAdmin && user.companyName && (
+              <span className="text-sm font-semibold text-brand-blue">
+                {user.companyName}
+              </span>
+            )}
             <span className="flex flex-row gap-2 items-center mt-1">
               {user.role && (
                 <span
@@ -465,9 +502,20 @@ const PersonalInformation = () => {
           <WarningModal
             title="Update Personal Information"
             message={
-              isAdmin
-                ? 'Are you sure you want to update your details?'
-                : 'Are you sure you want to update your profile picture?'
+              !isAdmin
+                ? 'Are you sure you want to update your profile picture?'
+                : changedDetails.email !== undefined ||
+                    changedDetails.phoneNumber !== undefined
+                  ? `To change your ${[
+                      changedDetails.email !== undefined && 'email',
+                      changedDetails.phoneNumber !== undefined &&
+                        'phone number',
+                    ]
+                      .filter(Boolean)
+                      .join(
+                        ' and '
+                      )}, we will send a code to your current email (${user.email})${changedDetails.email !== undefined ? ' and one to the new email' : ''}. Continue?`
+                  : 'Are you sure you want to update your details?'
             }
             onClose={() => setOpenConfirmationModal(false)}
             onClick={handleUpdate}
@@ -496,6 +544,35 @@ const PersonalInformation = () => {
             loadingText="Deleting..."
           />
         </div>
+      )}
+
+      {verification && (
+        <ContactCodes
+          sentTo={verification.sentTo}
+          currentLabel="email"
+          onConfirm={confirmMyContactChangeService}
+          onResend={async () => {
+            const response = await startMyContactChangeService(
+              verification.contact
+            );
+            if (!response.error) {
+              setVerification((v) => ({ ...v, sentTo: response.data.sentTo }));
+            }
+            return response;
+          }}
+          onVerified={(saved) => {
+            setUser((prev) => ({
+              ...prev,
+              email: saved?.email ?? prev?.email,
+              phoneNumber: saved?.phoneNumber ?? prev?.phoneNumber,
+            }));
+            setVerification(null);
+            setIsEditing(false);
+            setSuccessMessage('Your details were updated successfully!');
+            setSuccess(true);
+          }}
+          onClose={() => setVerification(null)}
+        />
       )}
 
       {success && (

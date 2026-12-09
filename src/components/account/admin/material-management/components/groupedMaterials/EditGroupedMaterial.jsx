@@ -1,9 +1,9 @@
 import React from 'react';
-import PageDescription from '@/components/account/PageDescription';
+import PageDescription from '@/components/account/common/PageDescription';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '../../../SubHeader';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '../../../shell/SubHeader';
 import MaterialSidebar from '../materialSidebar';
 import {
   getAllMaterials,
@@ -11,7 +11,7 @@ import {
   getMaterialUnits,
   updateMaterial,
 } from '@/services/materialServices';
-import SuccessModal from '@/components/account/SuccessModal';
+import SuccessModal from '@/components/account/common/SuccessModal';
 import EditGroupedMaterialForm from './EditGroupedMaterialForm';
 import EditGroupedMaterialComponentDisplay from './EditGroupedMaterialComponentDisplay';
 import ReviewGroupedMaterial from './ReviewGroupedMaterial';
@@ -31,7 +31,7 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
   const router = useRouter();
 
   const selectedSubMenu = {
-    name: 'View Grouped Materials',
+    name: 'View Prepared Materials',
     link: '/view-grouped-materials',
   };
 
@@ -138,6 +138,11 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
       ...updatedMaterialData,
       category: updatedMaterialData.category._id,
       unitOfMeasurement: updatedMaterialData.unitOfMeasurement._id,
+      // null clears it
+      shelfLifeMinutes:
+        updatedMaterialData.shelfLifeMinutes > 0
+          ? Number(updatedMaterialData.shelfLifeMinutes)
+          : null,
       components: updatedMaterialData.components.map((material) => ({
         id: material.id,
         quantity: material.quantity,
@@ -179,9 +184,9 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
         <Header />
       </div>
       <div>
-        <SubHeader title={'Edit Grouped Material'} />
+        <SubHeader title={'Edit Prepared Material'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full">
         <div className="min-w-fit">
           <MaterialSidebar
             selectedSubMenu={selectedSubMenu}
@@ -190,12 +195,12 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
           />
         </div>
         <div className="flex flex-col w-full h-full">
-          <div className="bg-white p-5 mx-5 my-2 rounded-md max-h-[85vh] overflow-y-auto no-scrollbar text-text-gray">
+          <div className="bg-white p-3 md:p-5 mx-2 md:mx-5 mt-2 mb-6 rounded-md text-text-gray">
             <h1 className="font-bold text-lg">{materialData?.name}</h1>
             <span className="text-sm">
               Edit this material in your stores, Click on any field to update
             </span>
-            <div className="flex flex-row gap-5 mt-5">
+            <div className="flex flex-col lg:flex-row gap-5 mt-5">
               <EditGroupedMaterialForm
                 materialData={materialData}
                 updatedMaterialData={updatedMaterialData}
@@ -253,10 +258,10 @@ const EditGroupedMaterial = ({ materialData, pageDescription }) => {
       {showSuccess && (
         <div className="inset-0 bg-black bg-opacity-70 z-50 fixed w-full h-full flex justify-center items-center">
           <SuccessModal
-            message={'Grouped material updated successfully'}
+            message={'Prepared material updated successfully'}
             title={'Success'}
             onClose={handleCloseSuccessModal}
-            subText={`you can now view the updated grouped material in the materials list`}
+            subText={`you can now view the updated prepared material in the materials list`}
             buttonStyle={'bg-brand-blue'}
             buttonText={'Close'}
           />

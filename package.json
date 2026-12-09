@@ -1,6 +1,5 @@
 {
   "name": "smartco_frontend",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +12,7 @@
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
     "axios": "^1.7.9",
+    "barcode-detector": "3.2.3",
     "country-to-currency": "^3.0.2",
     "framer-motion": "^12.4.2",
     "jose": "^6.1.3",

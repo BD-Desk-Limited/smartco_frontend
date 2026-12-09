@@ -1,7 +1,7 @@
-import PageDescription from '@/components/account/PageDescription';
+import PageDescription from '@/components/account/common/PageDescription';
 import React from 'react';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '../../../SubHeader';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '../../../shell/SubHeader';
 import MaterialSidebar from '../materialSidebar';
 import CreateGroupedMaterialForm from './CreateGroupedMaterialForm';
 import CreateGroupedMaterialPreview from './CreateGroupedMaterialPreview';
@@ -13,7 +13,7 @@ import {
 } from '@/services/materialServices';
 import ReviewGroupedMaterial from './ReviewGroupedMaterial';
 import { verifyInputText } from '@/utilities/verifyInput';
-import SuccessModal from '@/components/account/SuccessModal';
+import SuccessModal from '@/components/account/common/SuccessModal';
 
 const CreateGroupedMaterial = ({ pageDescription }) => {
   const [formData, setFormData] = React.useState({
@@ -23,6 +23,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
     category: '',
     unit: '',
     components: [],
+    shelfLifeMinutes: null, // optional: a made batch's expiry (conversions)
   });
   const [allCategories, setAllCategories] = React.useState([]);
   const [allUnits, setAllUnits] = React.useState([]);
@@ -35,7 +36,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
 
   const [openSidebar, setOpenSidebar] = React.useState(false);
   const selectedSubMenu = {
-    name: 'Create Grouped Material',
+    name: 'Create Prepared Material',
     link: '/create-grouped-material',
   };
 
@@ -107,7 +108,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       if (Array.isArray(field)) {
         if (field.length < 2) {
           setError(
-            'Please select at least two component materials to create a grouped material'
+            'Please select at least two component materials to create a prepared material'
           );
           return;
         }
@@ -122,6 +123,9 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       unitOfMeasurement: formData.unit,
       components: formData.components,
       isGroup: true,
+      ...(formData.shelfLifeMinutes > 0
+        ? { shelfLifeMinutes: formData.shelfLifeMinutes }
+        : {}),
     };
 
     setLoading(true);
@@ -129,8 +133,8 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       const { data, error } = await createMaterial(body);
 
       if (error) {
-        setError('An error occurred while creating the grouped material');
-        console.error('Error creating grouped material: ', error);
+        setError('An error occurred while creating the prepared material');
+        console.error('Error creating prepared material: ', error);
       }
 
       if (data && data.success) {
@@ -142,12 +146,13 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
           category: '',
           unit: '',
           components: [],
+          shelfLifeMinutes: null,
         });
         setShowReview(false);
       }
     } catch (err) {
-      setError('An error occurred while creating the grouped material');
-      console.error('Error creating grouped material: ', err);
+      setError('An error occurred while creating the prepared material');
+      console.error('Error creating prepared material: ', err);
     } finally {
       setLoading(false);
     }
@@ -171,9 +176,9 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
         <Header />
       </div>
       <div>
-        <SubHeader title={'Grouped material'} />
+        <SubHeader title={'Prepared material'} />
       </div>
-      <div className="flex flex-row gap-5 w-full h-full">
+      <div className="flex flex-col md:flex-row gap-5 w-full h-full">
         <div className="min-w-fit">
           <MaterialSidebar
             selectedSubMenu={selectedSubMenu}
@@ -182,7 +187,7 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
           />
         </div>
         <div className="flex flex-col w-full h-full gap-5">
-          <div className="flex flex-row gap-5 w-full max-h-[80vh] overflow-y-auto scrollbar-thin">
+          <div className="flex flex-col lg:flex-row gap-5 w-full px-2 md:px-0 pb-6">
             <CreateGroupedMaterialForm
               formData={formData}
               setFormData={setFormData}
@@ -224,10 +229,10 @@ const CreateGroupedMaterial = ({ pageDescription }) => {
       {showSuccess && (
         <div className="inset-0 bg-black bg-opacity-70 z-50 fixed w-full h-full flex justify-center items-center">
           <SuccessModal
-            message={'Grouped material created successfully'}
+            message={'Prepared material created successfully'}
             title={'Success'}
             onClose={handleCloseSuccessModal}
-            subText={`you can now view the grouped material in the materials list`}
+            subText={`you can now view the prepared material in the materials list`}
             buttonStyle={'bg-brand-blue'}
             buttonText={'Close'}
           />

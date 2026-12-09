@@ -3,17 +3,18 @@ import Image from 'next/image';
 import * as XLSX from 'xlsx';
 import { useBulkMaterialUpload } from '@/contexts/bulkMaterialUploadContext';
 import { useRouter } from 'next/navigation';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '../../SubHeader';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '../../shell/SubHeader';
 import MaterialSidebar from './materialSidebar';
-import SuccessModal from '@/components/account/SuccessModal';
-import PageDescription from '@/components/account/PageDescription';
-import ErrorModal from '../../../ErrorModal';
+import SuccessModal from '@/components/account/common/SuccessModal';
+import PageDescription from '@/components/account/common/PageDescription';
+import ErrorModal from '../../../common/ErrorModal';
 import { verifyInputText } from '@/utilities/verifyInput';
+import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
 
 const BulkMaterialsUpload = ({ pageDescription }) => {
   const selectedSubMenu = {
-    name: 'Create Material',
+    name: 'Create Raw Material',
     link: '/',
   };
 
@@ -71,7 +72,25 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
         category: [],
         unitOfMeasurement: [],
         description: [],
+        barcode: [],
       };
+
+      // optional; well formed, and not given to two rows of the file
+      if (material.barcode) {
+        if (barcodeProblem(material.barcode)) {
+          error.barcode.push({
+            error: `${barcodeProblem(material.barcode)} (row ${index + 2})`,
+            row: index + 2,
+          });
+        }
+        const firstRow = data.findIndex((m) => m.barcode === material.barcode);
+        if (firstRow !== index) {
+          error.barcode.push({
+            error: `Barcode ${material.barcode} is also on row ${firstRow + 2}`,
+            row: index + 2,
+          });
+        }
+      }
 
       if (!material.name) {
         error.name.push({
@@ -205,6 +224,8 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
               category: material.Category,
               unitOfMeasurement: material.Unit_of_measurement,
               description: material.Description,
+              // optional column (older templates do not have it)
+              barcode: cleanBarcode(material.Barcode),
             };
           });
 
@@ -258,7 +279,7 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
       <div>
         <SubHeader title={'Bulk Upload Material'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full">
         <div className="min-w-fit">
           <MaterialSidebar
             selectedSubMenu={selectedSubMenu}
@@ -267,8 +288,8 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
           />
         </div>
         <div className="flex flex-col w-full h-full">
-          <div className="bg-background-1 p-5 my-2 mx-5 rounded-md h-full flex flex-col justify-center items-center">
-            <div className="bg-text-white p-5 rounded-md min-h-[50vh] w-[40vw] flex flex-col justify-center items-center gap-2">
+          <div className="bg-background-1 p-2 md:p-5 my-2 md:mx-5 rounded-md h-full flex flex-col justify-center items-center">
+            <div className="bg-text-white p-3 md:p-5 rounded-md min-h-[50vh] w-[calc(100%-1rem)] max-w-lg lg:w-[40vw] lg:max-w-none flex flex-col justify-center items-center gap-2">
               <h1 className="text-base font-bold">Bulk Upload Materials</h1>
               <span className="text-text-gray text-sm">
                 upload bulk materials to your stores
@@ -335,7 +356,7 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
                   Upload
                 </button>
               ) : (
-                <div className="w-full flex flex-row justify-center gap-5 text-sm">
+                <div className="w-full flex flex-row flex-wrap justify-center gap-3 md:gap-5 text-sm">
                   <a
                     onClick={() => {
                       setFile(null);
@@ -367,7 +388,7 @@ const BulkMaterialsUpload = ({ pageDescription }) => {
             </div>
 
             {uploading && (
-              <div className="mb-20 mt-5 flex flex-col justify-center items-center gap-2 w-[40vw]">
+              <div className="mb-8 md:mb-20 mt-5 flex flex-col justify-center items-center gap-2 w-[calc(100%-1rem)] max-w-lg lg:w-[40vw] lg:max-w-none">
                 <div className="text-text-black font-bold text-left text-base w-full">
                   Upload Progress
                 </div>

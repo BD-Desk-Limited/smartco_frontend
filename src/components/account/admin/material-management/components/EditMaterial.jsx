@@ -1,9 +1,9 @@
-import PageDescription from '@/components/account/PageDescription';
+import PageDescription from '@/components/account/common/PageDescription';
 import React from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '../../SubHeader';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '../../shell/SubHeader';
 import MaterialSidebar from './materialSidebar';
 import {
   createMaterialCategories,
@@ -12,16 +12,20 @@ import {
   getMaterialUnits,
   updateMaterial,
 } from '@/services/materialServices';
-import Button from '@/components/account/Button';
-import ErrorInterface from '@/components/account/errorInterface';
-import SuccessModal from '@/components/account/SuccessModal';
+import Button from '@/components/account/common/Button';
+import ErrorInterface from '@/components/account/common/errorInterface';
+import SuccessModal from '@/components/account/common/SuccessModal';
 import { verifyInputText } from '@/utilities/verifyInput';
+import BarcodeField from '@/components/account/common/BarcodeField';
+import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
+import MaterialPacks from './MaterialPacks';
+import MaterialTypeHint from './MaterialTypeHint';
 
 const EditMaterial = ({ materialData, pageDescription }) => {
   const [openSidebar, setOpenSidebar] = React.useState(false);
 
   const selectedSubMenu = {
-    name: 'View All Materials',
+    name: 'View Raw Materials',
     link: '/view-materials',
   };
 
@@ -171,6 +175,10 @@ const EditMaterial = ({ materialData, pageDescription }) => {
       updatedMaterialData.unitOfMeasurement.name,
       'Please select a valid unit of measurement'
     );
+    const barcodeIssue = barcodeProblem(
+      cleanBarcode(updatedMaterialData.barcode)
+    );
+    if (barcodeIssue) inputValidationErrors.push(barcodeIssue);
     if (inputValidationErrors.length > 0) {
       setError(inputValidationErrors[0]);
       return;
@@ -189,6 +197,8 @@ const EditMaterial = ({ materialData, pageDescription }) => {
       category: updatedMaterialData.category._id,
       unitOfMeasurement: updatedMaterialData.unitOfMeasurement._id,
       imageUrl: materialData?.imageURL || null,
+      // '' removes it
+      barcode: cleanBarcode(updatedMaterialData.barcode),
     };
 
     // Call API to update material
@@ -223,7 +233,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
       <div>
         <SubHeader title={'Edit Material'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full">
         <div className="min-w-fit">
           <MaterialSidebar
             selectedSubMenu={selectedSubMenu}
@@ -232,13 +242,13 @@ const EditMaterial = ({ materialData, pageDescription }) => {
           />
         </div>
         <div className="flex flex-col w-full h-full">
-          <div className="bg-white p-5 mx-5 my-2 rounded-md h-full text-text-gray">
+          <div className="bg-white p-3 md:p-5 mx-2 md:mx-5 mt-2 mb-6 rounded-md h-full text-text-gray">
             <h1 className="font-bold text-lg">{materialData.name}</h1>
             <span className="text-sm">
               Edit this material in your stores, Click on any field to update
             </span>
-            <div className="flex flex-row gap-5 mt-5">
-              <form className="flex flex-row justify-between gap-10 w-[70%]">
+            <div className="flex flex-col-reverse lg:flex-row gap-5 mt-5">
+              <form className="flex flex-col md:flex-row justify-between gap-5 md:gap-10 w-full lg:w-[70%]">
                 <div className="flex flex-col gap-5 w-full">
                   <div className="flex flex-col gap-0.5 w-full">
                     <label className="text-sm">Material Name</label>
@@ -272,6 +282,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                         </option>
                       ))}
                     </select>
+                    <MaterialTypeHint type={updatedMaterialData.materialType} />
                   </div>
                   {createdNewCategory ? (
                     <div className="w-full text-center px-5">
@@ -341,6 +352,18 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                   )}
                 </div>
                 <div className="flex flex-col gap-5 w-full">
+                  <BarcodeField
+                    value={updatedMaterialData.barcode || ''}
+                    onChange={(barcode) =>
+                      setUpdatedMaterialData({
+                        ...updatedMaterialData,
+                        barcode,
+                      })
+                    }
+                    bad={Boolean(
+                      barcodeProblem(cleanBarcode(updatedMaterialData.barcode))
+                    )}
+                  />
                   <div className="flex flex-col gap-0.5 w-full">
                     <label className="text-sm">Material Description</label>
                     <textarea
@@ -423,7 +446,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                   )}
                 </div>
               </form>
-              <div className="flex flex-col justify-center items-center gap-5 w-[30%]">
+              <div className="flex flex-col justify-center items-center gap-5 w-full lg:w-[30%]">
                 {uploadNewImage ? (
                   <div className="flex flex-col gap-1 w-full justify-center items-center">
                     <div className="flex flex-col justify-center items-center w-full gap-1">
@@ -433,7 +456,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                           alt="Material Image"
                           height={150}
                           width={150}
-                          className="rounded-[100%] h-[150px] w-[150px]"
+                          className="rounded-[100%] h-[150px] w-[150px] max-w-full"
                         />
                       )}
                     </div>
@@ -459,7 +482,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
                       alt={materialData.name || 'Material Image'}
                       width={200}
                       height={200}
-                      className="rounded-[100%] h-[200px] w-[200px]"
+                      className="rounded-[100%] h-[200px] w-[200px] max-w-full"
                     />
                     <span
                       onClick={() => setUploadNewImage(true)}
@@ -474,7 +497,16 @@ const EditMaterial = ({ materialData, pageDescription }) => {
             <div className="w-full mt-10">
               {error && <ErrorInterface error={error} />}
             </div>
-            <div className="flex flex-row justify-center w-full gap-20 my-10 items-center">
+            {/* pack sizes save on their own (not with Update Material) */}
+            {materialData?._id && (
+              <div className="mt-6">
+                <MaterialPacks
+                  key={materialData._id}
+                  materialId={materialData._id}
+                />
+              </div>
+            )}
+            <div className="flex flex-row flex-wrap justify-center w-full gap-4 md:gap-20 my-6 md:my-10 items-center">
               <Button
                 text={'Cancel'}
                 buttonStyle={
@@ -501,7 +533,7 @@ const EditMaterial = ({ materialData, pageDescription }) => {
         </div>
       </div>
       {showSuccessModal && (
-        <div className="inset-0 fixed z-70 flex justify-center items-center bg-black bg-opacity-50">
+        <div className="inset-0 fixed z-[70] flex justify-center items-center bg-black bg-opacity-50">
           <SuccessModal
             title={'Material Updated'}
             message={'success!!!'}

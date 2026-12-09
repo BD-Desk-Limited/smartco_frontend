@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaTimes, FaPrint } from 'react-icons/fa';
 import { formatDate, ISOStringToLocalTime } from '@/utilities/formatTime';
 import { capitalizeFirst } from '@/utilities/stringUtils';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
+import { fetchTransferService } from '@/services/transferServices';
+import { MentionField } from '@/components/account/common/messages/MentionInput';
+import { withTags } from '@/components/account/common/messages/MessageThread';
 
 const HISTORY_LABELS = {
   note: 'Note',
@@ -57,9 +60,29 @@ const TransferDetailSideView = ({
 }) => {
   const [mode, setMode] = useState(null);
   const [text, setText] = useState('');
+  const [tags, setTags] = useState([]); // people @-tagged in the text
   const [qty, setQty] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // who can be @-tagged (both branches' managers, the admins): on the transfer once opened in
+  // full; a row from the list is fetched in full for it
+  const [fetched, setFetched] = useState({ id: null, people: [] });
+  const needPeople = !transfer.people;
+  useEffect(() => {
+    if (!needPeople) return undefined;
+    let live = true;
+    fetchTransferService(transfer._id).then((r) => {
+      if (live && r.data?.people) {
+        setFetched({ id: transfer._id, people: r.data.people });
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [needPeople, transfer._id]);
+  const people =
+    transfer.people || (fetched.id === transfer._id ? fetched.people : []);
 
   const p = transfer.permissions || {};
   const canAct = p.canAccept || p.canDispute || p.canResubmit || p.canCancel;
@@ -70,6 +93,7 @@ const TransferDetailSideView = ({
   const startMode = (next) => {
     setMode(next);
     setText('');
+    setTags([]);
     setError('');
     if (next === 'resubmit') {
       setQty(
@@ -84,12 +108,12 @@ const TransferDetailSideView = ({
     setError('');
     let payload = {};
 
-    if (mode === 'accept') payload = { note: text };
-    if (mode === 'cancel') payload = { reason: text };
+    if (mode === 'accept') payload = { note: text, mentions: tags };
+    if (mode === 'cancel') payload = { reason: text, mentions: tags };
     if (mode === 'dispute') {
       if (!text.trim())
         return setError('Explain what is wrong so the sender can fix it.');
-      payload = { reason: text };
+      payload = { reason: text, mentions: tags };
     }
     if (mode === 'resubmit') {
       if (!text.trim())
@@ -108,7 +132,7 @@ const TransferDetailSideView = ({
       const changed =
         items.length !== transfer.items.length ||
         items.some((i) => original.get(i.batchId) !== i.quantity);
-      payload = { message: text, ...(changed && { items }) };
+      payload = { message: text, mentions: tags, ...(changed && { items }) };
     }
 
     setBusy(true);
@@ -117,6 +141,7 @@ const TransferDetailSideView = ({
     if (result?.error) return setError(result.error);
     setMode(null);
     setText('');
+    setTags([]);
   };
 
   const handleExport = () => {
@@ -170,23 +195,29 @@ const TransferDetailSideView = ({
       initial={{ x: '50%', y: '0%' }}
       animate={{ x: 0, y: 0 }}
       transition={{ duration: 0.75 }}
-      className="relative w-1/3 h-full bg-text-white flex flex-col px-3 text-sm text-text-gray gap-3 overflow-y-auto scrollbar-thin"
+      // sized and scrolled by the SideView wrapper (full screen on phones)
+      className="relative w-full min-h-full bg-text-white flex flex-col px-3 md:px-4 text-sm text-text-gray gap-3"
     >
-      <div className="sticky top-0 z-40 py-1 bg-text-white">
-        <div className="flex items-center justify-between pr-8">
+      <div className="sticky top-0 z-40 py-2 md:py-1 bg-text-white">
+        <div className="flex items-center justify-between gap-2 pr-10 md:pr-8">
           <h3 className="font-semibold text-text-black">TRANSFER DETAILS</h3>
           {onExport && (
             <button
               onClick={handleExport}
-              className="flex items-center gap-1 px-2 py-1 border border-gray-border rounded-md hover:bg-gray-shadow10"
+              className="flex items-center gap-1 px-2 py-1 border border-gray-border rounded-md hover:bg-gray-shadow10 whitespace-nowrap"
             >
               <FaPrint aria-hidden="true" /> Print / Export
             </button>
           )}
 
-          <div className="absolute top-0 right-0 z-50 p-1 rounded-full text-brand-gray text-lg bg-brand-gray hover:bg-error cursor-pointer m-1">
-            <FaTimes className="text-text-white" onClick={close} />
-          </div>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close"
+            className="absolute top-1 right-0 z-50 p-2 md:p-1 rounded-full text-brand-gray text-lg bg-brand-gray hover:bg-error cursor-pointer m-1"
+          >
+            <FaTimes className="text-text-white" />
+          </button>
         </div>
         <hr></hr>
       </div>
@@ -313,7 +344,9 @@ const TransferDetailSideView = ({
                   {HISTORY_LABELS[h.kind] || h.kind}
                 </span>
                 {h.detail && (
-                  <p className="whitespace-pre-wrap break-words">{h.detail}</p>
+                  <p className="whitespace-pre-wrap break-words">
+                    {withTags(h.detail, h.mentions)}
+                  </p>
                 )}
                 <span className="font-thin italic text-right">
                   {h.by?.fullName || 'Unknown'} ·{' '}
@@ -343,7 +376,8 @@ const TransferDetailSideView = ({
       )}
 
       {canAct && !mode && (
-        <div className="flex flex-wrap gap-2">
+        // stays at the bottom of the panel so Accept/Dispute are always in reach
+        <div className="sticky bottom-0 z-30 -mx-3 md:-mx-4 px-3 md:px-4 py-3 bg-text-white border-t border-gray-border flex flex-wrap gap-2 [&>button]:flex-1 md:[&>button]:flex-none">
           {p.canAccept && (
             <button
               onClick={() => startMode('accept')}
@@ -385,12 +419,20 @@ const TransferDetailSideView = ({
           <span>{copy.help(transfer)}</span>
           <label className="flex flex-col gap-1">
             {copy.label}
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
+            <MentionField
+              multiline
               rows={4}
+              listBelow
+              value={text}
+              onChange={(next, ids) => {
+                setText(next);
+                setTags(ids);
+              }}
+              people={people}
               maxLength={1000}
-              className="w-full border border-gray-border rounded-md p-2 text-text-black focus:outline-none focus:ring focus:border-brand-blue"
+              placeholder="@ to tag someone"
+              ariaLabel={copy.label}
+              className="w-full border border-gray-border rounded-md p-2 text-base md:text-sm text-text-black focus:outline-none focus:ring focus:border-brand-blue"
             />
           </label>
           {error && <span className="text-error">{error}</span>}

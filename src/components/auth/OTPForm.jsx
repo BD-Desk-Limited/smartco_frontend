@@ -13,7 +13,7 @@ import {
 } from '@/utilities/mfaChallengeStorage';
 import { saveRememberToken } from '@/utilities/deviceInfo';
 import { useAuth } from '@/contexts/authContext';
-import Spinner from '../account/Spinner';
+import Spinner from '../account/common/Spinner';
 
 const RESEND_COOLDOWN = 30; // seconds before "Resend code" is allowed again
 const emptyCode = () => new Array(6).fill('');
@@ -125,7 +125,10 @@ const OTPForm = () => {
       }
 
       clearMfaChallenge();
-      saveRememberToken(response.data.rememberToken, response.data.rememberedUntil);
+      saveRememberToken(
+        response.data.rememberToken,
+        response.data.rememberedUntil
+      );
       sessionStorage.setItem('token', response.data.token);
       setUser(response.data.user);
       setMessage('Verified successfully! logging in...');
@@ -144,7 +147,7 @@ const OTPForm = () => {
         <div className="relative overflow-hidden flex flex-col items-center justify-center h-full w-full z-20">
           <form
             onSubmit={handleVerify}
-            className="bg-brand-blue min-h-[50%] w-[90%] md:w-[30%] rounded-lg flex flex-col"
+            className="bg-brand-blue min-h-[50%] w-[calc(100%-2rem)] max-w-md md:w-[50%] lg:w-[30%] md:max-w-none rounded-lg flex flex-col"
           >
             <h1 className="py-3 text-text-white text-center">
               Two step verification · {MFA_METHOD_LABELS[challenge.method]}
@@ -221,21 +224,28 @@ const OTPForm = () => {
                     className="h-4 w-4 accent-brand-blue"
                   />
                   Remember this device for 24 hours
-                  <span className="text-xs text-text-gray">(not on shared computers)</span>
+                  <span className="text-xs text-text-gray">
+                    (not on shared computers)
+                  </span>
                 </label>
               )}
 
               <div className="w-full text-center text-sm">
                 {error && (
                   <span className="text-error w-full items-center flex justify-center gap-2">
-                    <Image src="/assets/error.png" alt="" width={20} height={20} />
+                    <Image
+                      src="/assets/error.png"
+                      alt=""
+                      width={20}
+                      height={20}
+                    />
                     <span>{error}</span>
                   </span>
                 )}
                 {message && <span className="text-success">{message}</span>}
               </div>
 
-              <div className="flex items-center justify-center w-full gap-10">
+              <div className="flex flex-wrap items-center justify-center w-full gap-4 sm:gap-10">
                 <button
                   type="button"
                   onClick={backToLogin}
