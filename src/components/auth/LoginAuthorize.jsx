@@ -102,6 +102,7 @@ const LoginAuthorize = () => {
         //register device to local storage and in state before redirecting
         const companydata = {
           id: user.company,
+          name: user.companyName || null,
           authorizationToken: response?.data?.deviceId,
           allowedBranches: response?.data?.allowedBranches || [], //list of branches the device can access
         };
@@ -223,7 +224,7 @@ const LoginAuthorize = () => {
               width={70}
               height={76}
               alt="Top Image"
-              className="absolute top-8 right-8"
+              className="absolute top-3 right-3 md:top-8 md:right-8"
               loading="lazy"
             />
           </div>

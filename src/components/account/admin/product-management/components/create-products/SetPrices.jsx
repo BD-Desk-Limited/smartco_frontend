@@ -1,6 +1,43 @@
-import ErrorInterface from '@/components/account/errorInterface';
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React from 'react';
+import { FaTimes } from 'react-icons/fa';
+import ErrorInterface from '@/components/account/common/errorInterface';
+import Modal from '@/components/account/admin/ui/Modal';
+
+/*
+  Price and tax of one product, on one screen (full screen on phones, a panel from sm up):
+    Prices  one price per price band, each from a date (today by default);
+    Tax     the product's own tax in each tax band (a % and/or a fixed amount, from a date),
+            or exempt from tax in a band or in all of them.
+  Done checks that every band has a price above 0 and every tax band is set (0 is fine).
+  Data shape (unchanged): product.pricing = [{ band, price, effectiveDate }],
+    product.productTax = [{ taxBand, taxPercentage, additionalTaxAmount, isTaxExcluded, effectiveDate }]
+*/
+
+const todayKey = () => new Date().toISOString().split('T')[0];
+
+// a stored date as 'YYYY-MM-DD', never before today
+const dateValue = (stored, today) => {
+  if (!stored) return today;
+  const d = new Date(stored);
+  if (Number.isNaN(d.getTime())) return today;
+  const key = d.toISOString().split('T')[0];
+  return key < today ? today : key;
+};
+
+const numberOrBlank = (value) =>
+  value === ''
+    ? ''
+    : Number.isNaN(parseFloat(value))
+      ? 0
+      : Math.max(0, parseFloat(value));
+
+const blankTax = (taxBand, today) => ({
+  taxBand,
+  taxPercentage: 0,
+  additionalTaxAmount: 0,
+  isTaxExcluded: false,
+  effectiveDate: today,
+});
 
 const SetPrices = ({
   products,
@@ -13,614 +50,367 @@ const SetPrices = ({
   closePriceDropdown,
   companyDetails,
 }) => {
-  const [activeTab, setActiveTab] = useState('prices');
+  const today = todayKey();
+  const pricesRef = React.useRef(null);
+  const taxRef = React.useRef(null);
+  const product = products[productIndex] || {};
+  const symbol = companyDetails?.currency?.symbol || '';
+  const validBands = (bands || []).filter((b) => b !== null);
+  const validTaxBands = (taxBands || []).filter((t) => t !== null);
+  const error = bandsError?.[productIndex];
 
-  const tabs = ['prices', 'tax'];
-  const today = new Date().toISOString().split('T')[0];
-
+  // every tax band gets an entry, so nothing is left unset by accident
   React.useEffect(() => {
-    if (!taxBands || taxBands.length === 0) return;
-
-    const validTaxBands = taxBands.filter((tb) => tb !== null);
-
-    setProducts((prevProducts) => {
-      const productToCheck = prevProducts[productIndex];
-      if (!productToCheck) return prevProducts;
-
-      const missingTaxBands = validTaxBands.filter(
-        (taxBand) =>
-          !productToCheck.productTax?.some(
-            (taxObj) => taxObj.taxBand === taxBand._id
-          )
+    if (!validTaxBands.length) return;
+    setProducts((prev) => {
+      const p = prev[productIndex];
+      if (!p) return prev;
+      const missing = validTaxBands.filter(
+        (tb) => !p.productTax?.some((t) => t.taxBand === tb._id)
       );
-
-      if (missingTaxBands.length === 0) return prevProducts;
-
-      const updatedProducts = JSON.parse(JSON.stringify(prevProducts));
-      const productToUpdate = updatedProducts[productIndex];
-
-      if (!productToUpdate.productTax) {
-        productToUpdate.productTax = [];
-      }
-
-      missingTaxBands.forEach((taxBand) => {
-        productToUpdate.productTax.push({
-          taxBand: taxBand._id,
-          taxPercentage: 0,
-          additionalTaxAmount: 0,
-          isTaxExcluded: false,
-          effectiveDate: today,
-        });
-      });
-
-      return updatedProducts;
+      if (!missing.length) return prev;
+      const updated = JSON.parse(JSON.stringify(prev));
+      const target = updated[productIndex];
+      target.productTax = [
+        ...(target.productTax || []),
+        ...missing.map((tb) => blankTax(tb._id, today)),
+      ];
+      return updated;
     });
-  }, [taxBands, productIndex, setProducts, today]);
+    // the bands come from the page; re-run when they change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taxBands, productIndex]);
 
-  const handleNext = (e) => {
-    e.preventDefault();
+  const update = (change) =>
+    setProducts((prev) => {
+      const updated = JSON.parse(JSON.stringify(prev));
+      change(updated[productIndex]);
+      return updated;
+    });
+
+  const clearError = () =>
     setBandsError((prev) => ({ ...prev, [productIndex]: '' }));
-    const currentTabIndex = tabs.findIndex((tab) => tab === activeTab);
-    if (currentTabIndex !== -1 && currentTabIndex !== tabs.length - 1) {
-      setActiveTab(tabs[currentTabIndex + 1]);
-    }
-  };
 
-  const handlePrev = (e) => {
-    e.preventDefault();
-    setBandsError((prev) => ({ ...prev, [productIndex]: '' }));
-    const currentTabIndex = tabs.findIndex((tab) => tab === activeTab);
-    if (currentTabIndex !== -1 && currentTabIndex !== 0) {
-      setActiveTab(tabs[currentTabIndex - 1]);
-    }
-  };
+  const priceOf = (band) => product.pricing?.find((p) => p.band === band);
+  const taxOf = (taxBandId) =>
+    product.productTax?.find((t) => t.taxBand === taxBandId);
 
-  const handleTaxExclusionToggle = (taxBandId) => {
-    setProducts((prevProducts) => {
-      const updatedProducts = JSON.parse(JSON.stringify(prevProducts));
-      const productToUpdate = updatedProducts[productIndex];
+  const setPrice = (band, field, value) =>
+    update((p) => {
+      p.pricing = p.pricing || [];
+      let entry = p.pricing.find((x) => x.band === band);
+      if (!entry) {
+        entry = { band, price: 0, effectiveDate: today };
+        p.pricing.push(entry);
+      }
+      entry[field] =
+        field === 'price'
+          ? numberOrBlank(value)
+          : value < today
+            ? today
+            : value;
+    });
 
-      if (!productToUpdate.productTax) productToUpdate.productTax = [];
-
-      const taxBandIndex = productToUpdate.productTax.findIndex(
-        (taxObj) => taxObj.taxBand === taxBandId
-      );
-
-      if (taxBandIndex !== -1) {
-        const currentExcludedState =
-          productToUpdate.productTax[taxBandIndex].isTaxExcluded;
-        productToUpdate.productTax[taxBandIndex].isTaxExcluded =
-          !currentExcludedState;
-        if (!currentExcludedState) {
-          productToUpdate.productTax[taxBandIndex].taxPercentage = 0;
-          productToUpdate.productTax[taxBandIndex].additionalTaxAmount = 0;
+  const setTax = (taxBandId, field, value) =>
+    update((p) => {
+      p.productTax = p.productTax || [];
+      let entry = p.productTax.find((t) => t.taxBand === taxBandId);
+      if (!entry) {
+        entry = blankTax(taxBandId, today);
+        p.productTax.push(entry);
+      }
+      if (field === 'isTaxExcluded') {
+        entry.isTaxExcluded = value;
+        if (value) {
+          entry.taxPercentage = 0;
+          entry.additionalTaxAmount = 0;
         }
+      } else if (field === 'effectiveDate') {
+        entry.effectiveDate = value < today ? today : value;
       } else {
-        productToUpdate.productTax.push({
-          taxBand: taxBandId,
-          taxPercentage: 0,
-          additionalTaxAmount: 0,
-          isTaxExcluded: true,
-          effectiveDate: today,
-        });
+        const n = numberOrBlank(value);
+        entry[field] =
+          field === 'taxPercentage' && n !== '' ? Math.min(n, 100) : n;
       }
-
-      return updatedProducts;
+      if (entry.isTaxExcluded === undefined) entry.isTaxExcluded = false;
     });
-  };
 
-  const handleToggleAllTaxExclusion = () => {
-    setProducts((prevProducts) => {
-      const updatedProducts = JSON.parse(JSON.stringify(prevProducts));
-      const productToUpdate = updatedProducts[productIndex];
-
-      if (!productToUpdate.productTax) productToUpdate.productTax = [];
-
-      const validTaxBands = taxBands.filter((taxBand) => taxBand !== null);
-      const allExcluded = validTaxBands.every((taxBand) => {
-        const taxObj = productToUpdate.productTax.find(
-          (tax) => tax.taxBand === taxBand._id
-        );
-        return taxObj?.isTaxExcluded === true;
-      });
-
-      const newExcludedState = !allExcluded;
-
-      validTaxBands.forEach((taxBand) => {
-        const taxBandIndex = productToUpdate.productTax.findIndex(
-          (taxObj) => taxObj.taxBand === taxBand._id
-        );
-
-        if (taxBandIndex !== -1) {
-          productToUpdate.productTax[taxBandIndex].isTaxExcluded =
-            newExcludedState;
-          if (newExcludedState) {
-            productToUpdate.productTax[taxBandIndex].taxPercentage = 0;
-            productToUpdate.productTax[taxBandIndex].additionalTaxAmount = 0;
-          }
-        } else {
-          productToUpdate.productTax.push({
-            taxBand: taxBand._id,
-            taxPercentage: 0,
-            additionalTaxAmount: 0,
-            isTaxExcluded: newExcludedState,
-            effectiveDate: today,
-          });
+  const allExempt =
+    validTaxBands.length > 0 &&
+    validTaxBands.every((tb) => taxOf(tb._id)?.isTaxExcluded);
+  const setAllExempt = (value) =>
+    update((p) => {
+      p.productTax = p.productTax || [];
+      validTaxBands.forEach((tb) => {
+        let entry = p.productTax.find((t) => t.taxBand === tb._id);
+        if (!entry) {
+          entry = blankTax(tb._id, today);
+          p.productTax.push(entry);
+        }
+        entry.isTaxExcluded = value;
+        if (value) {
+          entry.taxPercentage = 0;
+          entry.additionalTaxAmount = 0;
         }
       });
-
-      return updatedProducts;
     });
+
+  const fail = (message, ref) => {
+    setBandsError((prev) => ({ ...prev, [productIndex]: message }));
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleOnEnterPriceOrTax = (e, band, type) => {
-    const inputValue = e.target.value;
-    const safeValue =
-      inputValue === ''
-        ? ''
-        : isNaN(parseFloat(inputValue))
-          ? 0
-          : parseFloat(inputValue);
-
-    setProducts((prevProducts) => {
-      const updatedProducts = JSON.parse(JSON.stringify(prevProducts));
-      const productToUpdate = updatedProducts[productIndex];
-
-      if (type === 'price') {
-        if (!productToUpdate.pricing) productToUpdate.pricing = [];
-        const bandIndex = productToUpdate.pricing.findIndex(
-          (p) => p.band === band
-        );
-        if (bandIndex !== -1) {
-          productToUpdate.pricing[bandIndex].price = safeValue;
-        } else {
-          productToUpdate.pricing.push({
-            band,
-            price: safeValue,
-            effectiveDate: today,
-          });
-        }
-      } else if (type === 'priceEffectiveDate') {
-        if (!productToUpdate.pricing) productToUpdate.pricing = [];
-        const selectedDate = inputValue < today ? today : inputValue;
-        const bandIndex = productToUpdate.pricing.findIndex(
-          (p) => p.band === band
-        );
-        if (bandIndex !== -1) {
-          productToUpdate.pricing[bandIndex].effectiveDate = selectedDate;
-        } else {
-          productToUpdate.pricing.push({
-            band,
-            price: 0,
-            effectiveDate: selectedDate,
-          });
-        }
-      } else if (type === 'tax') {
-        if (!productToUpdate.productTax) productToUpdate.productTax = [];
-        const idx = productToUpdate.productTax.findIndex(
-          (t) => t.taxBand === band._id
-        );
-        if (idx !== -1) {
-          productToUpdate.productTax[idx].taxPercentage = safeValue;
-          // ✅ ensure isTaxExcluded is always set
-          if (productToUpdate.productTax[idx].isTaxExcluded === undefined) {
-            productToUpdate.productTax[idx].isTaxExcluded = false;
-          }
-        } else {
-          productToUpdate.productTax.push({
-            taxBand: band._id,
-            taxPercentage: safeValue,
-            additionalTaxAmount: 0,
-            isTaxExcluded: false,
-            effectiveDate: today,
-          });
-        }
-      } else if (type === 'additional') {
-        if (!productToUpdate.productTax) productToUpdate.productTax = [];
-        const idx = productToUpdate.productTax.findIndex(
-          (t) => t.taxBand === band._id
-        );
-        if (idx !== -1) {
-          productToUpdate.productTax[idx].additionalTaxAmount = safeValue;
-          // ✅ ensure isTaxExcluded is always set
-          if (productToUpdate.productTax[idx].isTaxExcluded === undefined) {
-            productToUpdate.productTax[idx].isTaxExcluded = false;
-          }
-        } else {
-          productToUpdate.productTax.push({
-            taxBand: band._id,
-            additionalTaxAmount: safeValue,
-            taxPercentage: 0,
-            isTaxExcluded: false,
-            effectiveDate: today,
-          });
-        }
-      } else if (type === 'taxEffectiveDate') {
-        if (!productToUpdate.productTax) productToUpdate.productTax = [];
-        const selectedDate = inputValue < today ? today : inputValue;
-        const taxBandIndex = productToUpdate.productTax.findIndex(
-          (t) => t.taxBand === band._id
-        );
-        if (taxBandIndex !== -1) {
-          productToUpdate.productTax[taxBandIndex].effectiveDate = selectedDate;
-          // ✅ ensure isTaxExcluded is always set
-          if (
-            productToUpdate.productTax[taxBandIndex].isTaxExcluded === undefined
-          ) {
-            productToUpdate.productTax[taxBandIndex].isTaxExcluded = false;
-          }
-        } else {
-          productToUpdate.productTax.push({
-            taxBand: band._id,
-            taxPercentage: 0,
-            additionalTaxAmount: 0,
-            isTaxExcluded: false,
-            effectiveDate: selectedDate,
-          });
-        }
-      }
-
-      return updatedProducts;
-    });
-  };
-
-  const handleDone = (e) => {
-    e.preventDefault();
-    setBandsError((prev) => ({ ...prev, [productIndex]: '' }));
-
-    const productToCheck = products[productIndex];
-
-    //normalize missing isTaxExcluded before validating
-    const normalizedTax = (productToCheck.productTax || []).map((t) => ({
-      ...t,
-      isTaxExcluded: t.isTaxExcluded ?? false,
-    }));
-    const normalizedProduct = { ...productToCheck, productTax: normalizedTax };
-
-    const validBands = bands.filter((band) => band !== null);
-    const allBandsHavePrices = validBands.every((band) => {
-      const priceObj = normalizedProduct.pricing?.find(
-        (price) => price.band === band
+  const handleDone = () => {
+    clearError();
+    const missingPrice = validBands.filter(
+      (band) => !(Number(priceOf(band)?.price) > 0)
+    );
+    if (missingPrice.length) {
+      return fail(
+        `Set a price above 0 for: ${missingPrice.join(', ')}.`,
+        pricesRef
       );
-      return priceObj && Number(priceObj.price) > 0;
-    });
-
-    if (!allBandsHavePrices) {
-      setBandsError((prev) => ({
-        ...prev,
-        [productIndex]: 'Please set a price for all price-bands.',
-      }));
-      setActiveTab('prices');
-      return;
     }
-
-    const validTaxBands = taxBands.filter((taxBand) => taxBand !== null);
-    const allTaxBandsSet = validTaxBands.every((taxBand) => {
-      const taxObj = normalizedProduct.productTax?.find(
-        (tax) => tax.taxBand === taxBand._id
-      );
-
-      if (!taxObj) return false;
-      if (taxObj.isTaxExcluded) return true;
-
-      //allow 0 as valid, just reject undefined/null/empty string
-      return (
-        taxObj.taxPercentage !== undefined &&
-        taxObj.taxPercentage !== null &&
-        taxObj.taxPercentage !== '' &&
-        taxObj.additionalTaxAmount !== undefined &&
-        taxObj.additionalTaxAmount !== null &&
-        taxObj.additionalTaxAmount !== ''
-      );
+    const set = (v) => v !== undefined && v !== null && v !== '';
+    const unsetTax = validTaxBands.filter((tb) => {
+      const t = taxOf(tb._id);
+      if (!t) return true;
+      if (t.isTaxExcluded) return false;
+      return !set(t.taxPercentage) || !set(t.additionalTaxAmount);
     });
-
-    if (!allTaxBandsSet) {
-      setBandsError((prev) => ({
-        ...prev,
-        [productIndex]:
-          'Please configure all tax bands. For non-excluded bands, set tax percentage and additional amount. If no tax, set to 0 or check the tax excluded box.',
-      }));
-      setActiveTab('tax');
-      return;
+    if (unsetTax.length) {
+      return fail(
+        `Fill in the tax for: ${unsetTax.map((t) => t.name).join(', ')} (0 is fine), or mark it exempt.`,
+        taxRef
+      );
     }
-
     closePriceDropdown();
-    setBandsError('');
   };
+
+  const inputClass =
+    'h-10 w-full rounded-md border border-gray-border px-3 text-text-black bg-white';
 
   return (
-    <>
-      {/* set Prices */}
-      {activeTab === 'prices' && (
-        <div className="min-h-[30vh] flex flex-col py-3 px-1 w-full items-center gap-1">
-          <div className="flex flex-col text-center gap-1">
-            <span className="text-sm w-full text-white">
-              Set price for this product in all your store price bands
-            </span>
+    <Modal
+      size="lg"
+      label="Price and tax"
+      onClose={closePriceDropdown}
+      panelClass="sm:w-[40rem] text-text-black"
+    >
+      <div className="sticky top-0 z-10 bg-white border-b border-gray-border px-4 py-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold leading-tight">Price and tax</h2>
+          <p className="text-sm text-text-gray leading-snug truncate">
+            {product.name ? `For "${product.name}"` : 'For this product'}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={closePriceDropdown}
+          className="p-2 -mr-2 text-text-gray hover:text-text-black"
+        >
+          <FaTimes />
+        </button>
+      </div>
+
+      <div className="px-4 py-4 flex flex-col gap-6">
+        {error && <ErrorInterface error={error} />}
+
+        {/* prices */}
+        <section ref={pricesRef} className="flex flex-col gap-3 scroll-mt-20">
+          <div>
+            <h3 className="font-semibold">Prices</h3>
+            <p className="text-sm text-text-gray leading-snug">
+              What customers pay in each price band.
+            </p>
           </div>
-
-          {bandsError[productIndex] && (
-            <span className="bg-white p-1 w-full font-semibold">
-              <ErrorInterface error={bandsError[productIndex]} />
-            </span>
+          {validBands.length === 0 && (
+            <p className="text-sm text-text-gray">No price bands yet.</p>
           )}
-
-          <div className="flex flex-col gap-2 p-2 max-h-[30vh] overflow-y-auto scrollbar-thin w-full">
-            <li className="list-none w-full flex flex-row gap-1">
-              <span className="w-1/3 text-white">Band</span>
-              <span className="w-1/3 font-serif font-semibold text-white">
-                Price
-              </span>
-              <span className="w-1/3 text-white">Effective Date</span>
-            </li>
-            {bands.length > 0 &&
-              bands.map(
-                (band, index) =>
-                  band !== null && (
-                    <li
-                      key={index}
-                      className="list-none w-full flex flex-row gap-1"
-                    >
-                      <span className="bg-blue-shadow4 p-2 rounded-md w-1/3 text-white">
-                        {band}
-                      </span>
-                      <span className="flex font-serif font-semibold items-center text-white">
-                        {companyDetails?.currency?.symbol || ' '}
-                      </span>
+          <ul className="flex flex-col gap-2">
+            {validBands.map((band) => {
+              const entry = priceOf(band);
+              const missing = error && !(Number(entry?.price) > 0);
+              return (
+                <li
+                  key={band}
+                  className={`grid grid-cols-1 sm:grid-cols-[1fr_9rem_10rem] gap-2 sm:items-center rounded-lg border p-3 sm:p-2 ${
+                    missing ? 'border-error' : 'border-gray-border'
+                  }`}
+                >
+                  <span className="font-medium break-words">{band}</span>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs text-text-gray sm:sr-only">
+                      Price
+                    </span>
+                    <span className="relative">
+                      {symbol && (
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-gray">
+                          {symbol}
+                        </span>
+                      )}
                       <input
                         type="number"
+                        inputMode="decimal"
                         min={0}
-                        placeholder={`${companyDetails?.currency?.symbol || ' '}0.00`}
-                        value={
-                          products[productIndex].pricing?.find(
-                            (priceObj) => priceObj.band === band
-                          )?.price ?? ''
-                        }
+                        value={entry?.price ?? ''}
+                        placeholder="0.00"
                         onChange={(e) =>
-                          handleOnEnterPriceOrTax(e, band, 'price')
+                          setPrice(band, 'price', e.target.value)
                         }
-                        className="w-1/3 rounded-md px-1 text-text-black"
+                        className={`${inputClass} ${symbol ? 'pl-8' : ''}`}
                       />
-                      <input
-                        type="date"
-                        min={today}
-                        value={(() => {
-                          const dateVal = products[productIndex].pricing?.find(
-                            (priceObj) => priceObj.band === band
-                          )?.effectiveDate;
-                          if (!dateVal) return today;
-                          const formatted = new Date(dateVal)
-                            .toISOString()
-                            .split('T')[0];
-                          return formatted < today ? today : formatted;
-                        })()}
-                        onChange={(e) =>
-                          handleOnEnterPriceOrTax(e, band, 'priceEffectiveDate')
-                        }
-                        className="flex-1 w-1/3 rounded-md p-1 text-text-black"
-                      />
-                    </li>
-                  )
-              )}
+                    </span>
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs text-text-gray sm:sr-only">
+                      From
+                    </span>
+                    <input
+                      type="date"
+                      min={today}
+                      value={dateValue(entry?.effectiveDate, today)}
+                      onChange={(e) =>
+                        setPrice(band, 'effectiveDate', e.target.value)
+                      }
+                      className={inputClass}
+                    />
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* tax */}
+        <section ref={taxRef} className="flex flex-col gap-3 scroll-mt-20">
+          <div>
+            <h3 className="font-semibold">Tax</h3>
+            <p className="text-sm text-text-gray leading-snug">
+              Extra tax for this product, on top of each tax band&apos;s own
+              rate. Leave it at 0 for none, or mark it exempt to charge no tax
+              at all.
+            </p>
           </div>
-        </div>
-      )}
-
-      {/* set tax rates */}
-      {activeTab === 'tax' && (
-        <div className="min-h-[30vh] flex flex-col py-3 px-1 w-full items-center gap-1">
-          <div className="flex flex-col text-center gap-1 text-white">
-            <span className="font-semibold text-base">
-              Product Tax Configuration
-            </span>
-            <span className="text-sm text-yellow-500 w-full">
-              Note: this is a product specific additional tax, on top of the tax
-              charged in each tax band for this product. Check Tax Excluded to
-              exempt this product from all taxes in individual taxband or in all
-              tax bands.
-            </span>
-          </div>
-
-          {/* Master toggle */}
-          <div className="w-full bg-blue-shadow5 border-2 border-brand-blue rounded-lg p-3 mb-2">
-            <div className="flex items-center justify-center gap-3">
-              <span className="text-sm font-semibold text-white">
-                Product excluded from all taxes in all tax bands?
-              </span>
-              <input
-                type="checkbox"
-                checked={
-                  taxBands.filter((tb) => tb !== null).length > 0 &&
-                  taxBands
-                    .filter((tb) => tb !== null)
-                    .every((taxBand) => {
-                      const taxObj = products[productIndex].productTax?.find(
-                        (tax) => tax.taxBand === taxBand._id
-                      );
-                      return taxObj?.isTaxExcluded === true;
-                    })
-                }
-                onChange={handleToggleAllTaxExclusion}
-                className="w-6 h-6 cursor-pointer"
-              />
-            </div>
-          </div>
-
-          {bandsError[productIndex] && (
-            <span className="bg-white p-1 w-full font-semibold">
-              <ErrorInterface error={bandsError[productIndex]} />
-            </span>
-          )}
-
-          <div className="flex flex-col gap-2 p-2 max-h-[30vh] overflow-y-auto scrollbar-thin w-full">
-            {taxBands.length > 0 &&
-              taxBands.map(
-                (taxBand) =>
-                  taxBand !== null && (
-                    <div
-                      key={taxBand._id}
-                      className="flex flex-col border border-gray-border rounded-lg p-2 bg-blue-shadow4"
+          {validTaxBands.length === 0 ? (
+            <p className="text-sm text-text-gray">No tax bands yet.</p>
+          ) : (
+            <>
+              <label className="flex items-center justify-between gap-3 rounded-lg bg-blue-shadow10 px-3 py-3 cursor-pointer">
+                <span className="text-sm font-medium">
+                  Exempt from tax in every tax band
+                </span>
+                <input
+                  type="checkbox"
+                  checked={allExempt}
+                  onChange={(e) => setAllExempt(e.target.checked)}
+                  className="h-5 w-5 accent-brand-blue shrink-0"
+                />
+              </label>
+              <ul className="flex flex-col gap-2">
+                {validTaxBands.map((tb) => {
+                  const t = taxOf(tb._id) || {};
+                  return (
+                    <li
+                      key={tb._id}
+                      className="rounded-lg border border-gray-border p-3 flex flex-col gap-3"
                     >
-                      <div className="flex flex-row items-center justify-between mb-2">
-                        <span className="font-semibold text-base text-white">
-                          {taxBand.name}
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-medium break-words">
+                          {tb.name}
                         </span>
-
-                        {products[productIndex].productTax?.find(
-                          (taxObj) => taxObj.taxBand === taxBand._id
-                        )?.isTaxExcluded && (
-                          <span className="text-yellow-500 italic text-sm">
-                            product is excluded from all taxes in this band...
-                          </span>
-                        )}
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-white">
-                            Tax Excluded?
-                          </span>
+                        <label className="flex items-center gap-2 text-sm cursor-pointer shrink-0">
                           <input
                             type="checkbox"
-                            checked={
-                              products[productIndex].productTax?.find(
-                                (taxObj) => taxObj.taxBand === taxBand._id
-                              )?.isTaxExcluded ?? false
+                            checked={t.isTaxExcluded ?? false}
+                            onChange={(e) =>
+                              setTax(tb._id, 'isTaxExcluded', e.target.checked)
                             }
-                            onChange={() =>
-                              handleTaxExclusionToggle(taxBand._id)
-                            }
-                            className="w-5 h-5 cursor-pointer rounded-md"
+                            className="h-5 w-5 accent-brand-blue"
                           />
-                        </div>
+                          Exempt
+                        </label>
                       </div>
-
-                      {!products[productIndex].productTax?.find(
-                        (taxObj) => taxObj.taxBand === taxBand._id
-                      )?.isTaxExcluded && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.3 }}
-                          className="flex flex-col gap-2"
-                        >
-                          <div className="flex flex-row gap-2 items-center">
-                            <span className="text-white text-sm w-32">
-                              Tax Percentage:
-                            </span>
-                            <span className="flex font-bold items-center text-white">
-                              %
-                            </span>
+                      {t.isTaxExcluded ? (
+                        <p className="text-sm text-text-gray">
+                          No tax is charged on this product in {tb.name}.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          <label className="flex flex-col gap-1 text-xs text-text-gray">
+                            Extra tax (%)
                             <input
                               type="number"
+                              inputMode="decimal"
                               min={0}
                               max={100}
-                              value={
-                                products[productIndex].productTax?.find(
-                                  (taxObj) => taxObj.taxBand === taxBand._id
-                                )?.taxPercentage ?? ''
-                              }
+                              value={t.taxPercentage ?? ''}
+                              placeholder="0"
                               onChange={(e) =>
-                                handleOnEnterPriceOrTax(e, taxBand, 'tax')
+                                setTax(tb._id, 'taxPercentage', e.target.value)
                               }
-                              placeholder="0.00"
-                              className="flex-1 rounded-md p-1 text-text-black"
+                              className={inputClass}
                             />
-                          </div>
-                          <div className="flex flex-row gap-2 items-center">
-                            <span className="text-white text-sm w-32">
-                              Additional Amount:
-                            </span>
-                            <span className="flex font-bold items-center text-white">
-                              {companyDetails?.currency?.symbol || '$'}
-                            </span>
+                          </label>
+                          <label className="flex flex-col gap-1 text-xs text-text-gray">
+                            Fixed amount{symbol ? ` (${symbol})` : ''}
                             <input
                               type="number"
+                              inputMode="decimal"
                               min={0}
-                              value={
-                                products[productIndex].productTax?.find(
-                                  (taxObj) => taxObj.taxBand === taxBand._id
-                                )?.additionalTaxAmount ?? ''
-                              }
+                              value={t.additionalTaxAmount ?? ''}
+                              placeholder="0"
                               onChange={(e) =>
-                                handleOnEnterPriceOrTax(
-                                  e,
-                                  taxBand,
-                                  'additional'
+                                setTax(
+                                  tb._id,
+                                  'additionalTaxAmount',
+                                  e.target.value
                                 )
                               }
-                              placeholder="0.00"
-                              className="flex-1 rounded-md p-1 text-text-black"
+                              className={inputClass}
                             />
-                          </div>
-                          <div className="flex flex-row gap-2 items-center">
-                            <span className="text-white text-sm w-32">
-                              Effective date:
-                            </span>
+                          </label>
+                          <label className="col-span-2 sm:col-span-1 flex flex-col gap-1 text-xs text-text-gray">
+                            From
                             <input
                               type="date"
                               min={today}
-                              value={(() => {
-                                const dateVal = products[
-                                  productIndex
-                                ].productTax?.find(
-                                  (taxObj) => taxObj.taxBand === taxBand._id
-                                )?.effectiveDate;
-                                if (!dateVal) return today;
-                                const formatted = new Date(dateVal)
-                                  .toISOString()
-                                  .split('T')[0];
-                                return formatted < today ? today : formatted;
-                              })()}
+                              value={dateValue(t.effectiveDate, today)}
                               onChange={(e) =>
-                                handleOnEnterPriceOrTax(
-                                  e,
-                                  taxBand,
-                                  'taxEffectiveDate'
-                                )
+                                setTax(tb._id, 'effectiveDate', e.target.value)
                               }
-                              className="flex-1 rounded-md p-1 text-text-black"
+                              className={inputClass}
                             />
-                          </div>
-                        </motion.div>
+                          </label>
+                        </div>
                       )}
-                    </div>
-                  )
-              )}
-          </div>
-        </div>
-      )}
-
-      {/* Buttons */}
-      <div className="w-full my-2 flex flex-col gap-1 px-2">
-        <hr className="border border-blue-shadow4 w-full" />
-        <div className="w-full flex flex-row justify-between">
-          <button
-            onClick={handlePrev}
-            disabled={activeTab === tabs[0]}
-            className={`${activeTab === tabs[0] && 'opacity-50 cursor-not-allowed'} p-2 text-brand-blue bg-text-white w-fit rounded-l-md hover:bg-blue-shadow9`}
-          >
-            {`< Prev`}
-          </button>
-
-          {activeTab === tabs[tabs.length - 1] ? (
-            <button
-              onClick={handleDone}
-              className="py-2 px-4 text-brand-blue bg-text-white w-fit rounded-md hover:bg-blue-shadow9"
-            >
-              Done
-            </button>
-          ) : (
-            <button
-              onClick={handleNext}
-              disabled={activeTab === tabs[tabs.length - 1]}
-              className={`${activeTab === tabs[tabs.length - 1] && 'opacity-50 cursor-not-allowed'} p-2 text-brand-blue bg-text-white w-fit rounded-r-md hover:bg-blue-shadow9`}
-            >
-              {`Next >`}
-            </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
-        </div>
+        </section>
       </div>
-    </>
+
+      <div className="sticky bottom-0 bg-white border-t border-gray-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-end gap-3">
+        <button
+          type="button"
+          onClick={closePriceDropdown}
+          className="h-11 px-5 rounded-lg border border-gray-border text-text-gray hover:bg-gray-shadow10"
+        >
+          Close
+        </button>
+        <button
+          type="button"
+          onClick={handleDone}
+          className="h-11 px-6 rounded-lg bg-brand-blue text-white hover:bg-blue-shadow1"
+        >
+          Done
+        </button>
+      </div>
+    </Modal>
   );
 };
 

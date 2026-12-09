@@ -19,6 +19,7 @@ const MY_CUSTOMER_SUBMENUS = [
   {
     name: 'customer-rewards',
     label: 'Customer Rewards',
+    adminOnly: true, // promos are set up by admins (Customer_Management)
     link: `${TOP_MENU_URL}/customer-rewards`,
   },
 ];

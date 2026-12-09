@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import PageDescription from '@/components/account/PageDescription';
+import PageDescription from '@/components/account/common/PageDescription';
 import { useRouter } from 'next/navigation';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '../../../SubHeader';
-import SideBar from '../../../SideBar';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '../../../shell/SubHeader';
+import SideBar from '../../../shell/SideBar';
 import { PURCHASES_AND_SUPPLY_SUBMENUS } from '../PurchasesAndSupplySubMenus';
 import {
   FaAdjust,
@@ -16,13 +16,16 @@ import {
 import { fetchSuppliersByCompanyIdService } from '@/services/purchaseAndSupplyServices';
 import SelectSupplierPannel from './SelectSupplierPannel';
 import { getAllMaterials } from '@/services/materialServices';
-import Spinner from '@/components/account/Spinner';
+import Spinner from '@/components/account/common/Spinner';
 import PurchaseDetails from './PurchaseDetails';
 import SelectItemPannel from './SelectItemPannel';
 import { savePurchaseRecordService } from '@/services/purchaseAndSupplyServices';
-import WarningWithFeedbackModal from '@/components/account/WarningWithFeedbackModal';
+import WarningWithFeedbackModal from '@/components/account/common/WarningWithFeedbackModal';
+import { useAccountArea } from '@/utilities/accountArea';
+import IssueAfterArrival from '@/components/account/common/shift-issues/IssueAfterArrival';
 
 const NewPurchaseRecord = ({ pageDescription }) => {
+  const { menus, to } = useAccountArea();
   const [openSidebar, setOpenSidebar] = React.useState(false);
   const [suppliers, setSuppliers] = React.useState([]);
   const [materials, setMaterials] = useState([]);
@@ -52,6 +55,8 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     'Enter at least 3 characters and click search, or select open market...'
   );
   const [successMessage, setSuccessMessage] = useState(null);
+  // a shift open at the receiving branch: offer to issue some of it to the work station
+  const [arrival, setArrival] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [pagination, setPagination] = useState({
     currentPage: 1,
@@ -197,7 +202,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    router.push('/pages/account/admin/purchases');
+    router.push(to('/pages/account/admin/purchases'));
   };
 
   const handleSavePurchaseRecord = async () => {
@@ -211,6 +216,16 @@ const NewPurchaseRecord = ({ pageDescription }) => {
       if (data) {
         setErrorMessage(null);
         setSuccessMessage(data.message || 'Purchase record saved successfully');
+        setArrival({
+          branch: purchaseRecord.destination,
+          items: (purchaseRecord.items || []).map((i) => ({
+            material: i.materialId,
+            quantity: i.quantity,
+          })),
+          source: data.data?._id
+            ? { kind: 'purchase', id: data.data._id }
+            : undefined,
+        });
         setPurchaseRecord(emptyForm); // Reset the form after successful save
         return;
       }
@@ -237,21 +252,21 @@ const NewPurchaseRecord = ({ pageDescription }) => {
       <div className="w-full">
         <SubHeader title={'Enter New Purchase Record'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full relative">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full relative">
         <div className="min-w-fit">
           <SideBar
             selectedSubMenu="new-purchase"
-            sideBarSubmenus={PURCHASES_AND_SUPPLY_SUBMENUS}
+            sideBarSubmenus={menus(PURCHASES_AND_SUPPLY_SUBMENUS)}
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
           />
         </div>
 
         <div className="flex flex-col h-full w-full relative p-1 text-text-gray">
-          <div className="bg-white p-5 mx-5 my-2 rounded-md h-[80%] flex flex-col gap-3">
+          <div className="bg-white p-3 md:p-5 mx-1 md:mx-5 my-2 rounded-md md:h-[80%] flex flex-col gap-3">
             {/* Select supplier */}
             {!selectedSupplier ? (
-              <div className="flex flex-row items-center w-full h-full gap-10">
+              <div className="flex flex-row items-center w-full h-full gap-10 py-10 md:py-0">
                 <div
                   onClick={(e) => openSelectSupplierPannel(e)}
                   className="flex flex-col justify-center items-center w-full gap-1"
@@ -260,7 +275,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                     Select purchase supplier
                   </label>
 
-                  <div className="h-8 px-2 border border-gray-border rounded-md flex flex-row items-center w-full">
+                  <div className="h-11 md:h-8 px-2 border border-gray-border rounded-md flex flex-row items-center w-full">
                     <span className="flex flex-row justify-between items-center gap-5 w-full cursor-pointer">
                       <span>Select supplier</span>
                       <FaChevronDown />
@@ -282,7 +297,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                 <span
                   onClick={() => setOpenSupplierSelectPannel(true)}
                   title="change supplier"
-                  className="font-thin text-xs w-fit bg-error text-text-white py-0.5 px-1 rounded-full shadow-black shadow-md cursor-pointer hover:bg-red-400 hover:text-text-black flex flex-row gap-2"
+                  className="font-thin text-xs w-fit bg-error text-text-white py-1.5 px-3 md:py-0.5 md:px-1 rounded-full shadow-black shadow-md cursor-pointer hover:bg-red-400 hover:text-text-black flex flex-row gap-2"
                 >
                   <span>change supplier</span>
                   <FaExchangeAlt />
@@ -292,7 +307,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                 {selectedSupplier &&
                   selectedSupplier._id &&
                   selectedSupplier._id === OPEN_MARKET_ID && (
-                    <div className="flex flex-col justify-start w-auto gap-1 my-1 mx-5">
+                    <div className="flex flex-col justify-start w-auto gap-1 my-1 md:mx-5">
                       <label className="text-text-black text-sm font-semibold">
                         Vendor name <span className="italic">(optional)</span>
                       </label>
@@ -375,9 +390,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
             )}
           </div>
 
-          <div className="sticky bottom-0">
-            <PageDescription pageDescription={pageDescription} />
-          </div>
+          <PageDescription pageDescription={pageDescription} />
         </div>
       </div>
 
@@ -403,6 +416,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
           />
         </div>
       )}
+      <IssueAfterArrival arrival={arrival} onClose={() => setArrival(null)} />
     </div>
   );
 };

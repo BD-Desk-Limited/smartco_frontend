@@ -1,10 +1,10 @@
-import Header from '@/components/account/admin/AdminHeader';
+import Header from '@/components/account/admin/shell/AdminHeader';
 import React, { useEffect, useState } from 'react';
-import SubHeader from '../../SubHeader';
-import SideBar from '../../SideBar';
+import SubHeader from '../../shell/SubHeader';
+import SideBar from '../../shell/SideBar';
 import MY_CUSTOMER_SUBMENUS from './MY_CUSTOMER_SUBMENUS';
-import PageDescription from '@/components/account/PageDescription';
-import Spinner from '@/components/account/Spinner';
+import PageDescription from '@/components/account/common/PageDescription';
+import Spinner from '@/components/account/common/Spinner';
 import {
   fetchFlaggedRedemptionsService,
   fetchPromoByIdService,
@@ -16,6 +16,7 @@ import PromoFormModal from './PromoFormModal';
 import PromosList from './PromosList';
 import FlaggedRedemptions from './FlaggedRedemptions';
 import RewardsGivenReport from './RewardsGivenReport';
+import { useAccountArea } from '@/utilities/accountArea';
 
 const formatInputDate = (date) => {
   const year = date.getFullYear();
@@ -44,6 +45,7 @@ const TABS = [
 const PROMO_STATUSES = ['draft', 'active', 'paused', 'ended'];
 
 const CustomerRewards = ({ pageDescription }) => {
+  const { menus } = useAccountArea();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [promos, setPromos] = useState(null);
   const [branchNames, setBranchNames] = useState([]);
@@ -200,19 +202,19 @@ const CustomerRewards = ({ pageDescription }) => {
       <div className="w-full">
         <SubHeader title={'Customer Rewards'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full relative">
-        <div className="min-w-fit absolute left-0 top-0 z-50">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full relative">
+        <div className="min-w-fit md:absolute md:left-0 md:top-0 md:z-50">
           <SideBar
             selectedSubMenu="customer-rewards"
             isOpen={openSidebar}
             setIsOpen={setOpenSidebar}
-            sideBarSubmenus={MY_CUSTOMER_SUBMENUS}
+            sideBarSubmenus={menus(MY_CUSTOMER_SUBMENUS)}
           />
         </div>
         <div className="flex flex-col h-full w-full relative">
-          <div className="bg-white p-5 mx-5 my-2 rounded-md h-full flex flex-col gap-4">
+          <div className="bg-white p-3 md:p-5 mx-2 md:mx-5 mt-2 mb-6 rounded-md h-full flex flex-col gap-4">
             <div
-              className="flex gap-1 border-b border-gray-border"
+              className="flex gap-1 border-b border-gray-border overflow-x-auto no-scrollbar"
               role="tablist"
             >
               {TABS.map((t) => (
@@ -223,7 +225,7 @@ const CustomerRewards = ({ pageDescription }) => {
                   onClick={() => {
                     setTab(t.value);
                   }}
-                  className={`px-4 py-2 text-sm flex items-center gap-2 ${
+                  className={`px-4 py-2 text-sm flex items-center gap-2 whitespace-nowrap shrink-0 ${
                     tab === t.value
                       ? 'border-b-2 border-brand-blue text-brand-blue font-semibold'
                       : 'text-text-gray'
@@ -280,9 +282,7 @@ const CustomerRewards = ({ pageDescription }) => {
               )
             )}
           </div>
-          <div className="sticky bottom-0">
-            <PageDescription pageDescription={pageDescription} />
-          </div>
+          <PageDescription pageDescription={pageDescription} />
         </div>
       </div>
 

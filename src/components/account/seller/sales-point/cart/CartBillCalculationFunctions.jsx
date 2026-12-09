@@ -74,7 +74,23 @@ const taxfreeProduct = (item) => {
   return item?.product?.productTax?.isTaxExcluded || false;
 };
 
+// `total` shared by `weights` in 2-decimal amounts that add up exactly to it (e.g. a sale's VAT across
+// its lines); the rounding difference goes to the last line with a weight
+const shareAmount = (total, weights) => {
+  const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const sum = weights.reduce((s, w) => s + w, 0);
+  if (!(total > 0) || !(sum > 0)) return weights.map(() => 0);
+  const parts = weights.map((w) => r2((total * w) / sum));
+  const drift = r2(total - parts.reduce((s, p) => s + p, 0));
+  if (drift !== 0) {
+    const last = weights.reduce((best, w, i) => (w > 0 ? i : best), -1);
+    parts[last] = r2(parts[last] + drift);
+  }
+  return parts;
+};
+
 export {
+  shareAmount,
   getVATAmount,
   getTotalCashOfferDiscount,
   getTotal,

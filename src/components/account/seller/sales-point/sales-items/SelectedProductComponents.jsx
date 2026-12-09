@@ -1,4 +1,4 @@
-import Button from '@/components/account/Button';
+import Button from '@/components/account/common/Button';
 import Image from 'next/image';
 import React from 'react';
 import {
@@ -56,6 +56,47 @@ const SelectedProductComponents = ({
     <div
       className={`w-full h-full flex flex-col ${mode === 'light' ? lightThemeStyle : darkThemeStyle} rounded-lg p-5`}
     >
+      {/* nothing to choose (e.g. its only components are packaging, which the till never shows) */}
+      {product && !product.components?.length && (
+        <div className="w-full h-full p-2 flex flex-col items-center justify-center gap-4">
+          <p className="text-sm opacity-80">Nothing to choose for this item.</p>
+          <p className="flex flex-row items-center text-sm">
+            <span className="font-semibold mr-5">Quantity</span>
+            <Button
+              text={`-`}
+              buttonStyle={`font-bold text-lg bg-brand-green hover:bg-green-shadow1`}
+              onClick={() => setQuantity(Math.max(1, quantity - 1) || '')}
+            />
+            <input
+              type="text"
+              value={quantity}
+              aria-label="Quantity"
+              onChange={(e) =>
+                setQuantity(Math.max(1, parseInt(e.target.value)) || '0')
+              }
+              className="w-16 text-center text-base font-bold text-brand-green bg-transparent rounded-md outline-none"
+            />
+            <Button
+              text={`+`}
+              buttonStyle={`font-bold text-lg bg-brand-green hover:bg-green-shadow1`}
+              onClick={() => setQuantity(parseInt(quantity) + 1)}
+            />
+          </p>
+          <Button
+            onClick={() => handleAddToCart(product, {}, quantity)}
+            buttonStyle={`bg-brand-green hover:bg-green-shadow1 p-3 rounded-lg w-fit font-semibold text-sm flex items-center justify-center ${product.availabilityStatus !== 'in stock' ? 'cursor-not-allowed opacity-20' : ''}`}
+          >
+            <FaShoppingCart
+              className={`${mode !== 'light' ? 'text-text-white' : 'text-text-black'} mr-1`}
+            />
+            <span
+              className={`${mode !== 'light' ? 'text-text-white' : 'text-text-black'} font-normal`}
+            >
+              Add to Cart
+            </span>
+          </Button>
+        </div>
+      )}
       {currentComponent && (
         <div className="w-full h-full p-2">
           <span className="font-semibold">

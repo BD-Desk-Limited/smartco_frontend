@@ -37,3 +37,72 @@ export const getCompanyDetails = async () => {
     return { error: 'error fetching branches, please try again' };
   }
 };
+
+// super admin: update the company's details (name, email, phoneNumber, address, businessType,
+// numberOfEmployees; only the fields sent). -> { data: the saved details, message } | { error }
+export const updateCompanyDetailsService = async (changes) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/companies`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(changes),
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return {
+      error: payload.message || 'Could not update the company details.',
+    };
+  } catch (error) {
+    console.error('Error updating company details:', error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+const postCompany = async (path, body, fallback) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/companies${path}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(body),
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return { error: payload.message || fallback };
+  } catch (error) {
+    console.error(fallback, error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// super admin: changing the company email / phone. Codes go to the current company email (always),
+// and the new email / phone. -> { data: { sentTo: { current, email, phone }, expiresAt } }
+export const startCompanyContactChangeService = ({ email, phoneNumber }) =>
+  postCompany(
+    '/contact-change',
+    { email, phoneNumber },
+    'Could not send the verification codes.'
+  );
+
+// { currentCode, emailCode?, phoneCode? } -> { data: the saved company details }
+export const confirmCompanyContactChangeService = (codes) =>
+  postCompany(
+    '/contact-change/confirm',
+    codes,
+    'Could not change the contact details.'
+  );

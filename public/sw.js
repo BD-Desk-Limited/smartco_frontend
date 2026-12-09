@@ -1,8 +1,12 @@
 // Custom Service Worker for offline app-shell behavior.
 // This keeps previously visited pages/assets usable when network is down.
-const STATIC_CACHE_NAME = 'smartco-static-v1.1';
-const PAGES_CACHE_NAME = 'smartco-pages-v1.1';
-const RUNTIME_CACHE_NAME = 'smartco-runtime-v1.1';
+// The app's version: bump it on each release so the tills drop the old caches. next.config.mjs
+// reads it from here (NEXT_PUBLIC_APP_VERSION, shown on the welcome screen). This file is a plain
+// service worker script: it cannot export anything.
+const APP_CACHE_VERSION = 'v0.0.1';
+const STATIC_CACHE_NAME = `smartco-static-${APP_CACHE_VERSION}`;
+const PAGES_CACHE_NAME = `smartco-pages-${APP_CACHE_VERSION}`;
+const RUNTIME_CACHE_NAME = `smartco-runtime-${APP_CACHE_VERSION}`;
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_URLS = [

@@ -10,12 +10,19 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from './authContext';
 import { useInternetStatus } from './internetStatusContext';
 import { checkCompanySetupCompletionService } from '@/services/setupServices';
-import Spinner from '@/components/account/Spinner';
+import Spinner from '@/components/account/common/Spinner';
 
 const SetupContext = createContext();
 
 //pages that can be accessed whether setup is complete or not by anyone
-const publicPaths = ['/pages/auth/', '/pages/splash/'];
+// (the subscription too, a tab of My Profile: a company whose trial ended before setup was
+// finished must still be able to pay; the admin shell decides who may open it)
+const publicPaths = [
+  '/pages/auth/',
+  '/pages/splash/',
+  '/pages/account/admin/subscription',
+  '/pages/account/admin/my-profile',
+];
 
 // Roles that are exempt from setup restrictions
 const rolesExemptFromSetup = ['supplier', 'support'];
@@ -48,7 +55,9 @@ export const SetupProvider = ({ children }) => {
     pathname?.startsWith('/pages/account/sales-point') ||
     pathname?.startsWith('/pages/auth/login/sales-point');
   const shouldBypassSetupChecks =
-    isSalesPointRoute || user?.role === 'seller' || internetStatus === 'offline';
+    isSalesPointRoute ||
+    user?.role === 'seller' ||
+    internetStatus === 'offline';
 
   //Helper Function to get allowed pages from sessionStorage
   const getAllowedPages = useCallback(() => {

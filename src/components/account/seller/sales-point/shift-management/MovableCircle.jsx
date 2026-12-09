@@ -1,69 +1,69 @@
+'use client';
 import { useRef, useState } from 'react';
 
-const MovableCircle = ({ setMinimized }) => {
+/*
+  The floating "My Shift" button: drag it anywhere (it starts bottom right); a tap opens the shift
+  panel (a drag does not). muted: faded (not on a shift, or sales closed). badge: a count to show.
+*/
+const SIZE = 80;
+
+const MovableCircle = ({ setMinimized, muted = false, badge = 0 }) => {
   const boxRef = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 500 });
+  const [position, setPosition] = useState(null); // null: bottom right
   const [dragging, setDragging] = useState(false);
   const offset = useRef({ x: 0, y: 0 });
+  const moved = useRef(false);
 
   const handlePointerDown = (e) => {
     setDragging(true);
+    moved.current = false;
     const rect = boxRef.current.getBoundingClientRect();
-    offset.current = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    };
+    offset.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     boxRef.current.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e) => {
     if (!dragging) return;
-    let newX = e.clientX - offset.current.x;
-    let newY = e.clientY - offset.current.y;
-    // Clamp to viewport
-    const boxWidth = boxRef.current.offsetWidth;
-    const boxHeight = boxRef.current.offsetHeight;
-    const maxX = window.innerWidth - boxWidth;
-    const maxY = window.innerHeight - boxHeight;
-    newX = Math.max(0, Math.min(newX, maxX));
-    newY = Math.max(0, Math.min(newY, maxY));
-    setPosition({ x: newX, y: newY });
-  };
-
-  const handlePointerUp = () => {
-    setDragging(false);
+    moved.current = true;
+    const maxX = window.innerWidth - SIZE;
+    const maxY = window.innerHeight - SIZE;
+    setPosition({
+      x: Math.max(0, Math.min(e.clientX - offset.current.x, maxX)),
+      y: Math.max(0, Math.min(e.clientY - offset.current.y, maxY)),
+    });
   };
 
   return (
-    <div
+    <button
+      type="button"
       ref={boxRef}
+      aria-label="My shift"
       style={{
-        width: '80px',
-        height: '80px',
-        display: 'flex',
-        justifyItems: 'center',
-        alignItems: 'center',
-        justifyContent: 'center',
-        cursor: dragging ? 'grabbing' : 'grab',
-        boxShadow: dragging
-          ? '0 4px 8px rgba(0,0,0,0.3)'
-          : '0 2px 4px rgba(0,0,0,0.2)',
+        width: SIZE,
+        height: SIZE,
         position: 'fixed',
-        left: position.x,
-        top: position.y,
-        userSelect: 'none',
-        zIndex: 9999,
-        transition: dragging ? 'none' : 'box-shadow 0.2s',
+        ...(position
+          ? { left: position.x, top: position.y }
+          : { right: 24, bottom: 96 }),
+        cursor: dragging ? 'grabbing' : 'grab',
         touchAction: 'none',
+        zIndex: 60,
       }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      className="bg-brand-blue drop-shadow-lg rounded-full text-white font-semibold"
-      onClick={() => setMinimized(false)}
+      onPointerUp={() => setDragging(false)}
+      onClick={() => {
+        if (!moved.current) setMinimized(false);
+      }}
+      className={`rounded-full bg-brand-blue text-white text-sm font-semibold shadow-lg select-none flex items-center justify-center ${muted ? 'opacity-50' : ''}`}
     >
       My Shift
-    </div>
+      {badge > 0 && (
+        <span className="absolute -top-1 -right-1 min-w-6 h-6 px-1 rounded-full bg-red-600 text-white text-xs flex items-center justify-center">
+          {badge > 99 ? '99+' : badge}
+        </span>
+      )}
+    </button>
   );
 };
 

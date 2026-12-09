@@ -4,12 +4,12 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import * as XLSX from 'xlsx';
 import { verifyEmail, verifyInputText } from '@/utilities/verifyInput';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '@/components/account/admin/SubHeader';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '@/components/account/admin/shell/SubHeader';
 import BranchSidebar from './BranchSideBar';
-import PageDescription from '@/components/account/PageDescription';
-import SuccessModal from '@/components/account/SuccessModal';
-import ErrorModal from '@/components/account/ErrorModal';
+import PageDescription from '@/components/account/common/PageDescription';
+import SuccessModal from '@/components/account/common/SuccessModal';
+import ErrorModal from '@/components/account/common/ErrorModal';
 
 const BulkBranchUpload = ({ pageDescription }) => {
   const selectedSubMenu = {
@@ -327,7 +327,7 @@ const BulkBranchUpload = ({ pageDescription }) => {
       <div>
         <SubHeader title={'Bulk Upload Branches'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full">
         <div className="min-w-fit">
           <BranchSidebar
             selectedSubMenu={selectedSubMenu}
@@ -336,8 +336,8 @@ const BulkBranchUpload = ({ pageDescription }) => {
           />
         </div>
         <div className="flex flex-col w-full h-full">
-          <div className="bg-background-1 p-5 my-2 mx-5 rounded-md h-full flex flex-col justify-center items-center">
-            <div className="bg-text-white p-5 rounded-md min-h-[50vh] w-[40vw] flex flex-col justify-center items-center gap-2">
+          <div className="bg-background-1 p-2 md:p-5 my-2 md:mx-5 rounded-md h-full flex flex-col justify-center items-center">
+            <div className="bg-text-white p-3 md:p-5 rounded-md min-h-[50vh] w-[calc(100%-1rem)] max-w-lg lg:w-[40vw] lg:max-w-none flex flex-col justify-center items-center gap-2">
               <h1 className="text-base font-bold">Bulk Upload Branches</h1>
               <span className="text-text-gray text-sm">
                 upload bulk branches data
@@ -404,7 +404,7 @@ const BulkBranchUpload = ({ pageDescription }) => {
                   Upload
                 </button>
               ) : (
-                <div className="w-full flex flex-row justify-center gap-5 text-sm">
+                <div className="w-full flex flex-row flex-wrap justify-center gap-3 md:gap-5 text-sm">
                   <a
                     onClick={() => {
                       setFile(null);
@@ -436,7 +436,7 @@ const BulkBranchUpload = ({ pageDescription }) => {
             </div>
 
             {uploading && (
-              <div className="mb-20 mt-5 flex flex-col justify-center items-center gap-2 w-[40vw]">
+              <div className="mb-8 md:mb-20 mt-5 flex flex-col justify-center items-center gap-2 w-[calc(100%-1rem)] max-w-lg lg:w-[40vw] lg:max-w-none">
                 <div className="text-text-black font-bold text-left text-base w-full">
                   Upload Progress
                 </div>

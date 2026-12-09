@@ -1,0 +1,451 @@
+'use client';
+
+// Reports page: admins (Reports access) and branch managers (only their branches). One function
+// per report tab. A manager's requests go to the manager routes (/reports/manager/...): the
+// server checks the manager role there, and Reports access on the admin ones.
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+// the signed-in user's role, from the login token (no request needed)
+const roleFromToken = () => {
+  try {
+    const token = sessionStorage.getItem('token') || '';
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(json).role || null;
+  } catch {
+    return null;
+  }
+};
+
+// '/reports/sales/total' -> '/reports/manager/sales/total' for managers (the dashboard's stock
+// alerts and expiring batches are shared, not under /manager)
+const SHARED = [
+  '/reports/inventory/stock-alerts',
+  '/reports/inventory/expiring',
+];
+const reportPath = (path) =>
+  roleFromToken() === 'manager' &&
+  path.startsWith('/reports/') &&
+  !SHARED.some((shared) => path.startsWith(shared))
+    ? path.replace(/^\/reports\//, '/reports/manager/')
+    : path;
+
+const post = async (path, body) => {
+  try {
+    const response = await fetch(`${API}${reportPath(path)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionStorage.getItem('token')}`,
+      },
+      body: JSON.stringify(body),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data };
+    return {
+      error: payload?.message || 'Could not load the report, please try again',
+    };
+  } catch (error) {
+    console.error('Report request failed:', error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// filters: { from, to, branchIds: [] (empty = all), compare: null | { from, to },
+//            exclude: null | { aboveAmount, scheduledOrders, shifts },
+//            taxBasis: 'gross' | 'net', discounts: 'include' | 'exclude' }, dates 'YYYY-MM-DD'
+// (taxBasis / discounts: which figure each sale counts for, see the reports' Gross/Net and discount
+// switches; the server defaults to gross, discounts included). exclude.shifts: the Shift filter
+// (shift ids, a Pro feature), sent on its own as `shifts`: it rides in `exclude` so every tab
+// already reloads when it changes.
+const toBody = ({
+  from,
+  to,
+  branchIds = [],
+  compare,
+  exclude,
+  taxBasis,
+  discounts,
+}) => ({
+  from,
+  to,
+  ...(branchIds.length ? { branchIds } : {}),
+  ...(compare ? { compare: { from: compare.from, to: compare.to } } : {}),
+  ...(exclude?.aboveAmount || exclude?.scheduledOrders
+    ? {
+        exclude: {
+          aboveAmount: exclude.aboveAmount || null,
+          scheduledOrders: Boolean(exclude.scheduledOrders),
+        },
+      }
+    : {}),
+  ...(exclude?.shifts?.length ? { shifts: exclude.shifts } : {}),
+  ...(taxBasis || discounts
+    ? { basis: { tax: taxBasis || 'gross', discounts: discounts || 'include' } }
+    : {}),
+});
+
+// -> { totals: { totalSales, transactionCount, averagePerTransaction, branchesWithSales, branchCount },
+//      compareTotals (null without compare), change (% per figure, null without compare),
+//      cash: { totalSales, depositsReceived, depositsApplied, refundsPaid, expectedCollections,
+//              actualCollections, difference, heldForScheduledOrders: { count, paid, ... } },
+//      currency, filters: { branches } }
+export const fetchTotalSalesReportService = (filters) =>
+  post('/reports/sales/total', toBody(filters));
+
+// Daily Sales: one row per day (each period at most 92 days), compare day 1 with day 1.
+// -> { days: [{ date, sales, transactions, average }], compareDays, totals, compareTotals, change,
+//      maxDays, currency, filters }
+export const fetchDailySalesReportService = (filters) =>
+  post('/reports/sales/daily', toBody(filters));
+
+// Customer Sales: linked customers against walk-ins, new against returning, top customers by spend.
+// -> { totals: { sales, transactions, linked, walkIn, customers, newCustomers, returningCustomers,
+//      newSales, returningSales, perCustomer, visitsPerCustomer, repeatCustomers }, compareTotals,
+//      change, customers: [{ _id, name, customerNumber, sales, transactions, visits, lastVisit,
+//      isNew, share, compare }], customerCount, customerLimit, basis, ..., currency, filters }
+export const fetchCustomerSalesReportService = (filters) =>
+  post('/reports/sales/customers', toBody(filters));
+
+// Basket analysis: items per sale, basket sizes and products bought together.
+// -> { totals: { sales, value, averageValue, unitsPerSale, productsPerSale, multiProductSales,
+//      multiProductShare }, compareTotals, change, buckets: [{ key, label, sales, share, value,
+//      averageValue, compare }], pairs: [{ a, b, sales, ofA, ofB, ofAll }], basis, ..., currency }
+export const fetchBasketReportService = (filters) =>
+  post('/reports/sales/baskets', toBody(filters));
+
+// Sales by Branch: every branch the viewer can see, with its sales, transactions, average, sellers
+// and trading days. -> { branches: [{ _id, name, sales, transactions, average, discount, sellers,
+//      tradingDays, perTradingDay, share, compare, change }], totals, compareTotals, change, basis,
+//      exclude, excluded, compareExcluded, currency, filters }
+export const fetchBranchSalesReportService = (filters) =>
+  post('/reports/sales/branches', toBody(filters));
+
+// Sales by Month: Daily Sales by calendar month (at most 24 months a period).
+// -> { months: [{ date: 'YYYY-MM', sales, transactions, average, discount, tradingDays,
+//      perTradingDay, days, partial }], compareMonths, totals: { sales, transactions, average,
+//      discount, months, monthsWithSales, perMonth, tradingDays, perTradingDay, best }, compareTotals,
+//      change, basis, exclude, excluded, compareExcluded, maxMonths, currency, filters }
+export const fetchMonthlySalesReportService = (filters) =>
+  post('/reports/sales/monthly', toBody(filters));
+
+// Sales by Product Category: Sales by Product added up by category ('none' = Uncategorised).
+// -> { categories: [{ _id, name, revenue, quantity, promoQuantity, products, linesWithoutTax, top,
+//      share, compare }], totals, compareTotals, change, basis, includePromoItems, exclude, excluded,
+//      compareExcluded, currency, filters }
+export const fetchCategorySalesReportService = ({
+  includePromoItems = false,
+  ...filters
+}) =>
+  post('/reports/sales/categories', {
+    ...toBody(filters),
+    ...(includePromoItems ? { includePromoItems: true } : {}),
+  });
+
+// Sales by Seller: each seller's sales, transactions and average (the Gross/Net and discount switches
+// apply). -> { sellers: [{ _id, name, staffId, role, sales, transactions, average, share, compare,
+//      change }], totals: { sellers, sales, transactions, average }, compareTotals, change, basis,
+//      exclude, excluded, compareExcluded, currency, filters }
+export const fetchSellerSalesReportService = (filters) =>
+  post('/reports/sales/sellers', toBody(filters));
+
+// One seller's sales by month or day (day only up to 92 days).
+// -> { seller, granularity, rows: [{ date, sales, transactions, average }], compareRows, totals,
+//      compareTotals, bestMonth: { date, sales, transactions, aboveAverage }, change, basis, currency }
+export const fetchSellerTrendService = ({
+  sellerId,
+  granularity = 'month',
+  ...filters
+}) =>
+  post('/reports/sales/sellers/trend', {
+    ...toBody(filters),
+    sellerId,
+    granularity,
+  });
+
+// Sales by Hour: the period's sales by hour of the day (0-23, every day added up).
+// days: 'all' | 'weekdays' | 'weekends'
+// -> { hours: [{ hour, sales, transactions, average, discount }], compareHours, totals: { sales,
+//      transactions, average, activeHours, discount }, compareTotals, change, basis, days, exclude,
+//      excluded, compareExcluded, timezone, currency, filters }
+export const fetchHourlySalesReportService = ({ days = 'all', ...filters }) =>
+  post('/reports/sales/hourly', {
+    ...toBody(filters),
+    ...(days !== 'all' ? { days } : {}),
+  });
+
+// Sales by Product: each product's units and revenue (line value before sale discounts and tax).
+// categoryIds: [] = every category.
+// -> { products: [{ _id, name, imageURL, category, quantity, revenue, orders, share, compare }],
+//      totals, compareTotals, change, categories, exclude, excluded, compareExcluded, currency, filters }
+// includePromoItems: units given free as promo rewards count in the quantity (never in revenue)
+export const fetchProductSalesReportService = ({
+  categoryIds = [],
+  includePromoItems = false,
+  ...filters
+}) =>
+  post('/reports/sales/products', {
+    ...toBody(filters),
+    ...(categoryIds.length ? { categoryIds } : {}),
+    ...(includePromoItems ? { includePromoItems: true } : {}),
+  });
+
+// The period's sales split by the payment methods that paid for them (a sale paid partly by
+// transfer and partly in cash counts under both, by amount; what was not paid is `unpaid`):
+// -> { methods: [{ value, label, offered }], days: [{ date, sales, transactions, unpaid,
+//      methods: { [method]: { amount, sales } } }], compareDays, totals, compareTotals, change,
+//      exclude, excluded, compareExcluded, currency, filters }
+// No Gross/Net or discount basis: these are the amounts customers actually paid.
+export const fetchPaymentTypeSalesReportService = ({
+  from,
+  to,
+  branchIds,
+  compare,
+  exclude,
+}) =>
+  post(
+    '/reports/sales/payment-types',
+    toBody({ from, to, branchIds, compare, exclude })
+  );
+
+// Scheduled orders for the period (no comparison):
+// -> { reconciliation, collectionsByMethod, openAtEnd, cancelledInPeriod, currency, filters }
+export const fetchScheduledOrdersReportService = (filters) =>
+  post(
+    '/reports/sales/scheduled-orders',
+    toBody({ ...filters, compare: null })
+  );
+
+// The scheduled orders list: open and needing a refund whatever their date, plus orders cancelled or
+// refunded in the period. List options (all optional):
+//   listBranchIds: [] narrows the list to some of the report's branches ([] = all of them)
+//   status: 'all' | 'scheduled' | 're-scheduled' | 'cancelled' | 'refunded' | 'needs-refund'
+//   page (from 1), pageSize (max 100), all: true for every row (export)
+// -> { orders (one page), pagination: { page, pageSize, total, totalPages }, statusCounts,
+//      summary: { open, overdue, held } (the report's branches), canManage, currency, truncated, filters }
+export const fetchOpenScheduledOrdersService = ({
+  listBranchIds = [],
+  status = 'all',
+  page = 1,
+  pageSize,
+  all = false,
+  ...filters
+}) =>
+  post('/reports/sales/scheduled-orders/open', {
+    ...toBody(filters),
+    ...(listBranchIds.length ? { listBranchIds } : {}),
+    status,
+    page,
+    ...(pageSize ? { pageSize } : {}),
+    ...(all ? { all: true } : {}),
+  });
+
+// ---------- Inventory reports
+
+const send = async (method, path, body) => {
+  try {
+    const response = await fetch(`${API}${reportPath(path)}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionStorage.getItem('token')}`,
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return {
+      error: payload?.message || 'Something went wrong, please try again',
+    };
+  } catch (error) {
+    console.error('Report request failed:', error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// Material Stock Levels. type: 'all' (raw + prepared materials) | 'raw' | 'prepared' | 'product';
+// the period is what average daily use is worked out over.
+// -> { rows: [{ kind, type, item: { _id, name, unit, category }, branch: { _id, name }, stock,
+//      used, perDay, daysLeft (null: not used), level: { name, colour, stockDays, alert },
+//      nearestExpiry, lastReconciledAt }], days, filters: { branches }, canEdit: { material, product } }
+export const fetchStockLevelsService = ({ from, to, branchIds = [], type }) =>
+  post('/reports/inventory/stock-levels', {
+    from,
+    to,
+    type,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// the status levels of all materials / products (item null) or of one item
+// -> { kind, item, own, all, defaults, canEdit }
+export const fetchStockLevelSettingsService = ({ kind, item = null }) =>
+  send(
+    'GET',
+    `/reports/inventory/stock-levels/settings?kind=${kind}${item ? `&item=${item}` : ''}`
+  );
+
+// levels: [{ name, colour, stockDays, alert, branches: [] (all) }] | null (back to the levels for
+// all / the standard ones)
+export const saveStockLevelSettingsService = ({ kind, item = null, levels }) =>
+  send('PUT', '/reports/inventory/stock-levels/settings', {
+    kind,
+    item,
+    levels,
+  });
+
+// the dashboard card: items in an alerting level now, at the branches this user can see
+export const fetchStockAlertsService = () =>
+  send('GET', '/reports/inventory/stock-alerts');
+
+// the dashboard card: batches with stock that are expired or expire within `days` (default 7)
+// -> [{ _id, batchNumber, material: { _id, name, unit }, branch: { _id, name }, balance,
+//      expiryDate, daysLeft }]
+export const fetchExpiringBatchesService = (days) =>
+  send('GET', `/reports/inventory/expiring${days ? `?days=${days}` : ''}`);
+
+// Material Conversions: what was made in the period, the ingredients used against the recipe, and
+// the waste. materialIds: [] = all prepared materials; status: null | 'approved' | 'pending' | 'rejected'
+export const fetchConversionsReportService = ({
+  from,
+  to,
+  branchIds = [],
+  materialIds = [],
+  status = null,
+}) =>
+  post('/reports/inventory/conversions', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(materialIds.length ? { materialIds } : {}),
+    ...(status ? { status } : {}),
+  });
+
+// one item at one branch (drill-in from Material Stock Levels): its batches, use per day,
+// conversions (materials) or what it is made of (products). kind: 'material' | 'product'
+export const fetchStockItemDetailService = ({ kind, item, branch, from, to }) =>
+  post('/reports/inventory/stock-levels/item', {
+    kind,
+    item,
+    branch,
+    from,
+    to,
+  });
+
+// one conversion in full (drill-in from Material Conversions), with canReview
+export const fetchConversionDetailService = (id) =>
+  send('GET', `/reports/inventory/conversions/${id}`);
+
+// Waste and Losses: waste entries and production waste in the period. reasons: [] = all
+// ('production', 'expired', 'spoiled', 'damaged', 'theft', 'other'); status: null | 'approved' |
+// 'pending' | 'rejected'
+export const fetchWasteReportService = ({
+  from,
+  to,
+  branchIds = [],
+  reasons = [],
+  status = null,
+}) =>
+  post('/reports/inventory/waste', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(reasons.length ? { reasons } : {}),
+    ...(status ? { status } : {}),
+  });
+
+// one waste entry in full (drill-in), with canReview
+export const fetchWasteDetailService = (id) =>
+  send('GET', `/reports/inventory/waste/${id}`);
+
+// Stock Reconciliation: what the stock takes posted in the period found, and the count schedule
+export const fetchStockReconciliationReportService = ({
+  from,
+  to,
+  branchIds = [],
+}) =>
+  post('/reports/inventory/stock-reconciliation', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Stock Movements: per material and branch, opening, in, out, closing, usage and variance
+// type: 'raw' | 'prepared'
+export const fetchStockMovementsReportService = ({
+  from,
+  to,
+  branchIds = [],
+  type = 'raw',
+}) =>
+  post('/reports/inventory/stock-movements', {
+    from,
+    to,
+    type,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Packaging: packaging planned (recipes x sales) against used (the stock)
+// taxBasis 'net' | 'gross', discounts 'exclude' | 'include': the sales the gross profit is on
+export const fetchPackagingReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+}) =>
+  post('/reports/profit/packaging', {
+    from,
+    to,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Item Sales Breakdown: the items (materials) the period's sales took from the stock, added up
+// (prepared materials as one item). No comparison or tax basis: quantities and their cost.
+// -> { items: [{ material: { _id, name, unit, type, category }, sold, rewards, total, cost,
+//      sales }], totals: { items, cost, sales, withoutBreakdown }, exclude, currency, filters }
+export const fetchItemSalesReportService = ({ from, to, branchIds, exclude }) =>
+  post('/reports/sales/items', toBody({ from, to, branchIds, exclude }));
+
+// Sales Details: each product sold, with the choices made at the till added up by component
+// -> { products: [{ product: { _id, name, category }, units, revenue, sales, groups: [{ name,
+//      optional, choices: [{ material, units, share, extra }], none }] }], totals, currency, filters }
+export const fetchSalesDetailsReportService = ({
+  from,
+  to,
+  branchIds,
+  exclude,
+}) => post('/reports/sales/details', toBody({ from, to, branchIds, exclude }));
+
+/* ---------------- shifts (Pro: 'shifts') ---------------- */
+
+// the shifts the Shift filter offers: open at some time in the period at the branches
+// -> [{ _id, number, name, branch: { _id, name }, status, openedAt, closedAt }]
+export const fetchShiftOptionsService = ({ from, to, branchIds = [] }) =>
+  post('/reports/sales/shifts/options', toBody({ from, to, branchIds }));
+
+// Sales by Shift: the shifts opened in the period, with all their sales
+// -> { shifts: [{ _id, number, name, branch, status, openedAt, closedAt, hours, openedBy, closedBy,
+//      staff, sales, transactions, average, unpaid, methods, share, sellers }], totals, methods,
+//      basis, currency, filters, truncated }
+export const fetchSalesByShiftReportService = ({
+  from,
+  to,
+  branchIds,
+  taxBasis,
+  discounts,
+}) =>
+  post(
+    '/reports/sales/shifts',
+    toBody({ from, to, branchIds, taxBasis, discounts })
+  );
+
+// Shift Variances: what the counts of the shifts closed in the period found
+// -> { totals, shifts, byMaterial, byStaff, currency, filters, truncated }
+export const fetchShiftVariancesReportService = ({ from, to, branchIds }) =>
+  post('/reports/inventory/shift-variances', toBody({ from, to, branchIds }));

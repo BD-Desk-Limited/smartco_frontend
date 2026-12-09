@@ -52,4 +52,23 @@ export const allAccess = [
     accessGranted: true,
     allowedGrantOthers: true,
   },
+  {
+    // the company's plan: see it, pay for it, cancel it (the super admin always can)
+    accessName: 'Subscription_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
+    // cash reconciliation: check and approve what managers declare as banked
+    accessName: 'Finance_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
+    // shifts: My shifts (set-up, open / close, stock issues, counts) at any branch. Managers run
+    // shifts at their own branches without it (managers have no access levels).
+    accessName: 'Shift_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
 ];

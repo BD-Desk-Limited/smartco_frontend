@@ -1,14 +1,15 @@
 'use client';
 import React from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { PageAccessRequirement } from '../../PageAccessRequirement';
+import { useAccountArea, useAreaAccess } from '@/utilities/accountArea';
 import ViewProductDetails from './components/view-product-details/ViewProductDetails';
-import AdminSideBar from '../AdminSideBar';
 import { getProductByIdService } from '@/services/productsServices';
 import { getAllBranchesByCompanyId } from '@/services/branchServices';
-import Spinner from '../../Spinner';
+import Spinner from '../../common/Spinner';
 
 const ProductDetailsPage = () => {
+  const { to } = useAccountArea();
+  const productsPath = to('/pages/account/admin/product-management');
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
   const router = useRouter();
@@ -17,7 +18,6 @@ const ProductDetailsPage = () => {
   const [errorMessage, setErrorMessage] = React.useState('');
   const [loading, setLoading] = React.useState(false);
 
-  const [selectedMenu, setSelectedMenu] = React.useState('my-products');
   const pageDescription =
     "The Product Details page provides a comprehensive overview of a product, including its name, category, tax information, prices across branch bands, stock status, and other relevant details. It also displays the product's components and any available alternatives for components that have options. Use this page to review all attributes and settings associated with the product, ensuring accurate management and visibility throughout your organization.";
 
@@ -65,15 +65,12 @@ const ProductDetailsPage = () => {
 
   React.useEffect(() => {
     if (!id) {
-      router.push('/pages/account/admin/product-management');
+      router.push(productsPath);
     }
-  }, [id, router, loading]);
+  }, [id, router, loading, productsPath]);
 
   // Check if the user has access to this page
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Products_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Products_Management'); // admins: this access; managers: the manager role
   if (accessCheckFailed) {
     return accessCheckFailed;
   }
@@ -84,27 +81,21 @@ const ProductDetailsPage = () => {
 
   return (
     <>
-      <div className="flex flex-row gap-0 bg-background-1 h-[100vh] overflow-hidden no-scrollbar">
-        <div className="h-full">
-          <AdminSideBar
-            selectedMenu={selectedMenu}
-            setSelectedMenu={setSelectedMenu}
-          />
-        </div>
+      {/* grows with its content: the admin layout's main area does the scrolling, so the page
+          scrolls under the sticky header instead of being cut off */}
+      <div className="flex flex-row gap-0 bg-background-1 min-h-full">
         {errorMessage ? (
-          <div className="w-full h-full flex flex-col justify-center items-center">
+          <div className="w-full min-h-[60vh] flex flex-col justify-center items-center gap-3">
             <p className="text-error font-semibold">{errorMessage}</p>{' '}
             <button
-              onClick={() =>
-                router.push('/pages/account/admin/product-management')
-              }
+              onClick={() => router.push(productsPath)}
               className="p-2 rounded-md text-white bg-brand-blue"
             >
               Back
             </button>
           </div>
         ) : (
-          <div className="w-full h-full overflow-y-auto no-scrollbar">
+          <div className="w-full relative">
             <ViewProductDetails
               pageDescription={pageDescription}
               productData={productData}

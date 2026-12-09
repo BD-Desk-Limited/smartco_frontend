@@ -2,12 +2,64 @@
 import React from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/authContext';
-import Spinner from '@/components/account/Spinner';
+import Spinner from '@/components/account/common/Spinner';
 
-const NonSetupAdminDisplay = ({ loading }) => {
+/*
+  The screen for staff who cannot use the account yet, and what has to happen first:
+    reason 'setup':        the company is not set up (an admin must finish setup)
+    reason 'subscription': no plan is in force (someone who manages the subscription must renew)
+  Admins who can fix it themselves never get here: setup admins see the setup wizard, and
+  subscription managers are sent to the Subscription page.
+*/
+const MESSAGES = {
+  setup: ({ user }) => ({
+    title: 'System Setup Required',
+    intro: `Hi ${user?.fullName || 'there'}! Your business account needs to be configured before you can access your account dashboard.`,
+    action: (
+      <>
+        <button
+          onClick={() => window.location.reload()}
+          className="mb-4 px-4 py-2 bg-brand-green text-white rounded-md hover:bg-green-shadow1 transition-colors"
+        >
+          I am an Admin, Proceed to Setup
+        </button>
+        <p className="text-yellow-800">
+          <strong>Action Required:</strong> If you are not an admin, please
+          contact your system administrator to complete the initial setup
+          process.
+        </p>
+      </>
+    ),
+  }),
+  subscription: ({ user }) => ({
+    title: 'Subscription Needed',
+    intro: `Hi ${user?.fullName || 'there'}! Your company's SmartCo subscription has ended, so accounts are paused for now. Nothing has been deleted.`,
+    action: (
+      <>
+        <button
+          onClick={() => window.location.reload()}
+          className="mb-4 px-4 py-2 bg-brand-green text-white rounded-md hover:bg-green-shadow1 transition-colors"
+        >
+          It has been renewed, check again
+        </button>
+        <p className="text-yellow-800">
+          <strong>Action Required:</strong> Please ask your admin who manages
+          the subscription, to renew it. You can use your account again as soon
+          as they do.
+        </p>
+      </>
+    ),
+  }),
+};
+
+const NonSetupAdminDisplay = ({ loading, reason = 'setup' }) => {
   const { user, logOut } = useAuth();
 
   if (loading) return <Spinner />;
+
+  const { title, intro, action } = (MESSAGES[reason] || MESSAGES.setup)({
+    user,
+  });
 
   return (
     <div className="min-h-screen bg-background-1 flex items-center justify-center p-4">
@@ -17,7 +69,7 @@ const NonSetupAdminDisplay = ({ loading }) => {
           <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Image
               src="/assets/warning.png"
-              alt="Setup Pending"
+              alt={title}
               width={80}
               height={80}
               className="opacity-70"
@@ -27,25 +79,10 @@ const NonSetupAdminDisplay = ({ loading }) => {
 
         {/* Main Message */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            System Setup Required
-          </h1>
-          <p className="text-gray-600 text-lg mb-6">
-            Hi {user?.fullName || 'there'}! Your business account needs to be
-            configured before you can access your account dashboard.
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">{title}</h1>
+          <p className="text-gray-600 text-lg mb-6">{intro}</p>
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-            <button
-              onClick={() => window.location.reload()}
-              className="mb-4 px-4 py-2 bg-brand-green text-white rounded-md hover:bg-green-shadow1 transition-colors"
-            >
-              I am an Admin, Proceed to Setup
-            </button>
-            <p className="text-yellow-800">
-              <strong>Action Required:</strong> If you are not an admin, please
-              contact your system administrator to complete the initial setup
-              process.
-            </p>
+            {action}
           </div>
         </div>
 

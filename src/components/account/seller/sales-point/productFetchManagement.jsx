@@ -1,6 +1,7 @@
 import { getProductsByBranchIdService } from '@/services/productsServices';
 import {
   replaceDocuments,
+  upsertDocuments,
   getAllDocuments,
   getDocumentsByParameters,
   getErrorMessage,
@@ -23,6 +24,12 @@ const fetchProductsFromAPI = async (branchId) => {
 
       //update indexedDB with new products and return the stored result
       const updateResult = await updateProductsInIndexedDB(fetchedProducts);
+      // which branch this list is (Unsynced data compares it with the server's)
+      if (updateResult?.products) {
+        await upsertDocuments(INDEXED_DB_META_STORE_NAME, [
+          { key: `${INDEXED_DB_STORE_NAME}-branch`, value: String(branchId) },
+        ]).catch(() => {});
+      }
       if (!updateResult?.products) {
         console.error(
           'Failed to persist fetched products to IndexedDB. Returning fetched products without persistence:',
@@ -42,6 +49,7 @@ const fetchProductsFromAPI = async (branchId) => {
   }
 };
 
+// the till's product list: { updatedAt, branch (the branch it was loaded for), success, products }
 const fetchProductsDataFromIndexedDB = async () => {
   try {
     const responseData = await getAllDocuments(INDEXED_DB_STORE_NAME);
@@ -49,10 +57,15 @@ const fetchProductsDataFromIndexedDB = async () => {
       INDEXED_DB_META_STORE_NAME,
       [{ key: `${INDEXED_DB_STORE_NAME}-lastUpdated` }]
     );
+    const branchData = await getDocumentsByParameters(
+      INDEXED_DB_META_STORE_NAME,
+      [{ key: `${INDEXED_DB_STORE_NAME}-branch` }]
+    ).catch(() => null);
 
     if (responseData.success) {
       const result = {
         updatedAt: metaData?.data?.[0]?.value || null,
+        branch: branchData?.data?.[0]?.value || null,
         success: responseData.success,
         products: responseData.data || [],
       };
@@ -174,4 +187,9 @@ const fetchProductsFromIndexedDB = async () => {
   }
 };
 
-export { fetchProductsFromAPI, fetchProductsFromIndexedDB, loadProducts };
+export {
+  fetchProductsFromAPI,
+  fetchProductsFromIndexedDB,
+  fetchProductsDataFromIndexedDB,
+  loadProducts,
+};

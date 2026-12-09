@@ -1,68 +1,46 @@
-import Spinner from '@/components/account/Spinner';
-import Image from 'next/image';
 import React from 'react';
 
-const ProductDescriptionSection = ({ productData, loading }) => {
-  return (
-    <>
-      {!loading ? (
-        <>
-          <div className="bg-white shadow-lg p-2 rounded-lg flex flex-col gap-2">
-            <Image
-              src={
-                productData?.imageURL
-                  ? productData?.imageURL
-                  : `/assets/shopping.png`
-              }
-              alt={productData?.name || 'Product Image'}
-              className="w-40 h-40 object-cover rounded-lg "
-              width={100}
-              height={100}
-            />
-            <span className="flex flex-col">
-              <span className="text-text-gray text-sm">Category</span>
-              <span className="font-semibold text-brand-blue">
-                {productData?.category?.name || 'Uncategorized'}
-              </span>
-            </span>
-          </div>
+const when = (d) => (d ? new Date(d).toLocaleString() : '-');
 
-          {/* Description Section */}
-          <div className="bg-white shadow-lg p-2 rounded-lg flex flex-col gap-2">
-            <h4 className="font-semibold text-brand-blue mb-2">Description</h4>
-            <p className="text-text-gray text-sm h-24 overflow-y-auto no-scrollbar">
-              {productData?.description ||
-                'No description available for this product.'}
-            </p>
-          </div>
-
-          {/* Audit Section */}
-          <div className="bg-white shadow-lg p-2 rounded-lg flex flex-col gap-2 h-24 overflow-y-auto no-scrollbar">
-            <p className="text-text-gray text-sm">
-              Created at:{' '}
-              {productData?.createdAt
-                ? new Date(productData?.createdAt).toLocaleString()
-                : 'N/A'}
-            </p>
-            <p className="text-text-gray text-sm">
-              Created by: {productData?.createdBy?.fullName || 'N/A'}
-            </p>
-            <p className="text-text-gray text-sm">
-              Last updated:{' '}
-              {productData?.updatedAt
-                ? new Date(productData?.updatedAt).toLocaleString()
-                : 'N/A'}
-            </p>
-            <p className="text-text-gray text-sm">
-              Updated by: {productData?.updatedBy?.fullName || 'N/A'}
-            </p>
-          </div>
-        </>
-      ) : (
-        <Spinner />
+// "About": the full description, then who created and last changed the product, and when.
+const ProductDescriptionSection = ({ productData }) => (
+  <section
+    id="about"
+    className="scroll-mt-28 rounded-xl border border-gray-border bg-white p-4 flex flex-col gap-3"
+  >
+    <h2 className="font-semibold text-text-black">About</h2>
+    <p className="text-sm text-text-black leading-relaxed whitespace-pre-wrap break-words">
+      {productData?.description || (
+        <span className="text-text-gray">No description for this product.</span>
       )}
-    </>
-  );
-};
+    </p>
+    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm border-t border-gray-border pt-3">
+      <div>
+        <dt className="text-xs text-text-gray">Created</dt>
+        <dd>
+          {when(productData?.createdAt)}
+          {productData?.createdBy?.fullName && (
+            <span className="text-text-gray">
+              {' '}
+              by {productData.createdBy.fullName}
+            </span>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-text-gray">Last changed</dt>
+        <dd>
+          {when(productData?.updatedAt)}
+          {productData?.updatedBy?.fullName && (
+            <span className="text-text-gray">
+              {' '}
+              by {productData.updatedBy.fullName}
+            </span>
+          )}
+        </dd>
+      </div>
+    </dl>
+  </section>
+);
 
 export default ProductDescriptionSection;

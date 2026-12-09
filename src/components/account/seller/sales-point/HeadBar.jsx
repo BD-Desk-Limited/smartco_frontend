@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/authContext';
+import { firstName, initials } from '@/utilities/stringUtils';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import {
@@ -8,6 +9,7 @@ import {
   FaChevronCircleLeft,
   FaDoorOpen,
 } from 'react-icons/fa';
+import { consoleHome } from './consoleHome';
 
 const HeadBar = ({
   style,
@@ -56,6 +58,9 @@ const HeadBar = ({
       onClick: () => router.push('/pages/account/sales-point/change-pin'),
     },
   ];
+
+  // managers and admins can go back to their console and stay signed in
+  const home = consoleHome(user);
 
   const handleDropDownClick = (e) => {
     e.stopPropagation();
@@ -160,14 +165,11 @@ const HeadBar = ({
           />
         ) : (
           <span className="w-10 h-10 bg-gray-500 rounded-full flex items-center justify-center text-white font-bold border">
-            {user?.fullName
-              ? user.fullName?.split(' ')[0].charAt(0).toUpperCase() +
-                  user.fullName?.split(' ')[1]?.charAt(0).toUpperCase() || 'SU'
-              : 'SU'}
+            {initials(user?.fullName, 'SU')}
           </span>
         )}
         <span className="text-text-white text-sm font-semibold">
-          {user?.fullName?.split(' ')[0] || 'Seller'}
+          {firstName(user?.fullName, 'Seller')}
         </span>
         <span>
           {userMenuDropdown ? (

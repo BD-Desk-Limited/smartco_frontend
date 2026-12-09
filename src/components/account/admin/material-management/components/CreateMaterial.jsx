@@ -1,8 +1,8 @@
 import React from 'react';
 import MaterialSidebar from './materialSidebar';
-import Header from '@/components/account/admin/AdminHeader';
-import SubHeader from '../../SubHeader';
-import PageDescription from '@/components/account/PageDescription';
+import Header from '@/components/account/admin/shell/AdminHeader';
+import SubHeader from '../../shell/SubHeader';
+import PageDescription from '@/components/account/common/PageDescription';
 import {
   getMaterialCategories,
   getMaterialUnits,
@@ -10,11 +10,14 @@ import {
   createMaterialUnits,
   createMaterial,
 } from '@/services/materialServices';
-import Button from '@/components/account/Button';
-import ErrorInterface from '@/components/account/errorInterface';
+import Button from '@/components/account/common/Button';
+import ErrorInterface from '@/components/account/common/errorInterface';
 import BulkMaterialUploadModal from './BulkMaterialUploadModal';
 import { verifyInputText } from '@/utilities/verifyInput';
-import SuccessModal from '@/components/account/SuccessModal';
+import SuccessModal from '@/components/account/common/SuccessModal';
+import BarcodeField from '@/components/account/common/BarcodeField';
+import { barcodeProblem, cleanBarcode } from '@/utilities/barcode';
+import MaterialTypeHint from './MaterialTypeHint';
 
 const CreateMaterial = ({ pageDescription }) => {
   const [form, setForm] = React.useState({
@@ -23,6 +26,7 @@ const CreateMaterial = ({ pageDescription }) => {
     materialDescription: '',
     materialUnit: '',
     materialCategory: '',
+    barcode: '', // optional
   });
   const [openSidebar, setOpenSidebar] = React.useState(false);
   const [categories, setCategories] = React.useState([]);
@@ -39,7 +43,7 @@ const CreateMaterial = ({ pageDescription }) => {
   const [success, setSuccess] = React.useState(false);
 
   const selectedSubMenu = {
-    name: 'Create Material',
+    name: 'Create Raw Material',
     link: '/',
   };
 
@@ -177,6 +181,13 @@ const CreateMaterial = ({ pageDescription }) => {
     verifyInputs(form.materialName);
     verifyInputs(form.materialDescription);
 
+    const barcode = cleanBarcode(form.barcode);
+    const problem = barcodeProblem(barcode);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
     try {
       setLoading(true);
       const body = {
@@ -185,6 +196,7 @@ const CreateMaterial = ({ pageDescription }) => {
         category: form.materialCategory,
         unitOfMeasurement: form.materialUnit,
         description: form.materialDescription,
+        ...(barcode ? { barcode } : {}),
       };
 
       const { data, error } = await createMaterial(body);
@@ -196,6 +208,7 @@ const CreateMaterial = ({ pageDescription }) => {
           materialDescription: '',
           materialUnit: '',
           materialCategory: '',
+          barcode: '',
         });
         setCantFindCategory(false);
         setCantFindUnit(false);
@@ -220,7 +233,7 @@ const CreateMaterial = ({ pageDescription }) => {
       <div>
         <SubHeader title={'Material Onboarding'} />
       </div>
-      <div className="flex flex-row gap-0 w-full h-full">
+      <div className="flex flex-col md:flex-row gap-0 w-full h-full">
         <div className="min-w-fit">
           <MaterialSidebar
             selectedSubMenu={selectedSubMenu}
@@ -229,13 +242,13 @@ const CreateMaterial = ({ pageDescription }) => {
           />
         </div>
         <div className="flex flex-col w-full h-full relative">
-          <div className="bg-white p-5 mx-5 my-2 rounded-md h-full">
+          <div className="bg-white p-3 md:p-5 mx-2 md:mx-5 mt-2 mb-6 rounded-md h-full">
             <h1 className="font-bold">Material Onboarding</h1>
             <span className="text-sm text-text-gray font-thin">
               Let&apos;s add a material to your store...
             </span>
             <form className="flex flex-col gap-5 my-5">
-              <div className="flex flex-row gap-10 w-full">
+              <div className="flex flex-col md:flex-row gap-5 md:gap-10 w-full">
                 <div className=" flex flex-col gap-5 w-full">
                   <div className="flex gap-1 flex-col w-full">
                     <label className="text-sm font-thin">Material Name</label>
@@ -247,6 +260,13 @@ const CreateMaterial = ({ pageDescription }) => {
                       }
                       placeholder="Enter material Name"
                       className="border border-gray-border rounded-md p-2 focus:outline-none text-sm text-text-gray focus:ring-2 focus:ring-brand-blue"
+                    />
+                  </div>
+                  <div className="w-full md:max-w-md">
+                    <BarcodeField
+                      value={form.barcode}
+                      onChange={(barcode) => setForm({ ...form, barcode })}
+                      bad={Boolean(barcodeProblem(cleanBarcode(form.barcode)))}
                     />
                   </div>
                   <div className="flex gap-1 flex-col w-full">
@@ -264,6 +284,7 @@ const CreateMaterial = ({ pageDescription }) => {
                       <option value="raw-material">Raw Material</option>
                       <option value="packaging">Packaging material</option>
                     </select>
+                    <MaterialTypeHint type={form.materialType} />
                   </div>
                   <div>
                     {!categoryCreated ? (
@@ -463,9 +484,7 @@ const CreateMaterial = ({ pageDescription }) => {
               </button>
             </div>
           </div>
-          <div className="sticky bottom-0 w-full">
-            <PageDescription pageDescription={pageDescription} />
-          </div>
+          <PageDescription pageDescription={pageDescription} />
         </div>
       </div>
       {openModal && (

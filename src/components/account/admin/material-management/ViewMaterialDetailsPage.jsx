@@ -1,21 +1,18 @@
 'use client';
 import React from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import AdminSideBar from '../AdminSideBar';
 import ViewMaterialDetails from './components/ViewMaterialDetails';
 import { getMaterialDetailsAndStockById } from '@/services/materialServices';
-import { PageAccessRequirement } from '../../PageAccessRequirement';
-import Spinner from '../../Spinner';
+import { useAccountArea, useAreaAccess } from '@/utilities/accountArea';
+import Spinner from '../../common/Spinner';
 import { getUserBranchesService } from '@/services/branchServices';
 
 const ViewMaterialDetailsPage = () => {
-  const [selectedMenu, setSelectedMenu] = React.useState(
-    'materials-management'
-  );
-
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
   const router = useRouter();
+  const { to } = useAccountArea();
+  const listPath = to('/pages/account/admin/manage-materials/view-materials');
 
   const [loadingBranches, setLoadingBranches] = React.useState(true);
   const [loadingMaterial, setLoadingMaterial] = React.useState(true);
@@ -66,7 +63,7 @@ const ViewMaterialDetailsPage = () => {
         }
         if (response.error) {
           console.error('Error fetching material data:', response.error);
-          router.push('/pages/account/admin/manage-materials/view-materials');
+          router.push(listPath);
         }
       } catch (error) {
         console.error(
@@ -78,18 +75,15 @@ const ViewMaterialDetailsPage = () => {
       }
     };
     fetchMaterialData();
-  }, [id, router, requestedBranches]);
+  }, [id, router, requestedBranches, listPath]);
 
   React.useEffect(() => {
     if (!id) {
-      router.push('/pages/account/admin/manage-materials/view-materials');
+      router.push(listPath);
     }
-  }, [id, router]);
+  }, [id, router, listPath]);
 
-  const accessCheckFailed = PageAccessRequirement(
-    'admin',
-    'Materials_Management'
-  );
+  const accessCheckFailed = useAreaAccess('Materials_Management');
 
   if (accessCheckFailed) {
     return accessCheckFailed;
@@ -102,13 +96,7 @@ const ViewMaterialDetailsPage = () => {
   ) : (
     <div>
       {id ? (
-        <div className="flex flex-row gap-0 bg-background-1">
-          <div>
-            <AdminSideBar
-              selectedMenu={selectedMenu}
-              setSelectedMenu={setSelectedMenu}
-            />
-          </div>
+        <div className="flex flex-row gap-0 bg-background-1 h-full">
           <div className="w-full">
             <ViewMaterialDetails
               materialData={materialData}
