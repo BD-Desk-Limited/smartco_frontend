@@ -1,7 +1,15 @@
+import { readFileSync } from 'node:fs';
 import {
   generateSearchIndex,
   watchSearchIndex,
 } from './scripts/generateSearchIndex.mjs';
+
+// the app's version lives in the service worker (public/sw.js, APP_CACHE_VERSION), which names
+// its caches with it; read here so the app can show it
+const APP_VERSION =
+  readFileSync(new URL('./public/sw.js', import.meta.url), 'utf8').match(
+    /const APP_CACHE_VERSION = ['"`]([^'"`]+)['"`]/
+  )?.[1] || '';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -16,6 +24,7 @@ const nextConfig = {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_FRONTEND_URL: process.env.NEXT_PUBLIC_FRONTEND_URL,
     NEXT_PUBLIC_WEBSITE_URL: process.env.NEXT_PUBLIC_WEBSITE_URL,
+    NEXT_PUBLIC_APP_VERSION: APP_VERSION,
   },
 
   images: {

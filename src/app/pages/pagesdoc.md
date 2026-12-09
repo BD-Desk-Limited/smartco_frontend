@@ -463,6 +463,17 @@ The application uses multiple React contexts for state management:
 - Manifest file for app installation
 - Optimized for mobile and desktop usage
 
+### App Version
+- The app's version is set in one place only: `APP_CACHE_VERSION` at the top of `public/sw.js`
+  (e.g. `'v0.0.1'`). There is no version in `package.json`.
+- The service worker names its caches with it, so bumping it makes every device drop the old
+  cached pages and assets on its next visit.
+- `next.config.mjs` reads it from `sw.js` when the app starts or builds and makes it available as
+  `process.env.NEXT_PUBLIC_APP_VERSION`; the welcome screen shows it ("Version: ...").
+- `sw.js` is a plain service worker script, not a module: never add `export` or
+  `module.exports` to it (the worker would fail to install and offline use would stop).
+- To release: bump `APP_CACHE_VERSION`, then build. In `next dev`, restart to see the new number.
+
 ### Responsive Design
 - Tailwind CSS for styling
 - Mobile-first responsive design approach
@@ -496,5 +507,5 @@ The application uses multiple React contexts for state management:
 ---
 
 **Last Updated**: October 24, 2025  
-**Version**: 0.1.0  
+**Version**: see `APP_CACHE_VERSION` in `public/sw.js`  
 **Maintained by**: BD-Desk Limited Development Team

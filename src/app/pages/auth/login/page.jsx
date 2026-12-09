@@ -26,19 +26,32 @@ const page = () => {
         </Link>
       </button>
       {/*copy right footer subtexts */}
-      
-      <div className="absolute bottom-5 left-5 text-text-black text-sm">
-        <p className="text-text-black text-sm">
-          © 2024 All rights reserved.
-          <Link href={process.env.NEXT_PUBLIC_WEBSITE_URL} target='_blank' className="text-brand-blue hover:underline">
-            BD-Desk LTD.
-          </Link>
-          |{' '}
-          <Link href={process.env.NEXT_PUBLIC_WEBSITE_URL} target='_blank' className="text-brand-blue hover:underline">
-            Privacy Policy
+
+      <div className="absolute bottom-5 left-5 text-sm">
+        <p className="">
+          All rights reserved -
+          <Link
+            href={process.env.NEXT_PUBLIC_WEBSITE_URL}
+            target="_blank"
+            className="text-brand-blue hover:underline"
+          >
+            {' '}
+            BD-Desk Limited
+          </Link>{' '}
+          &copy; {new Date().getFullYear()}{' '}
+          <Link
+            href={process.env.NEXT_PUBLIC_WEBSITE_URL}
+            target="_blank"
+            className="text-brand-blue hover:underline"
+          >
+            | Privacy Policy
           </Link>{' '}
           |{' '}
-          <Link href={process.env.NEXT_PUBLIC_WEBSITE_URL} target='_blank' className="text-brand-blue hover:underline">
+          <Link
+            href={process.env.NEXT_PUBLIC_WEBSITE_URL}
+            target="_blank"
+            className="text-brand-blue hover:underline"
+          >
             Terms of Service
           </Link>
         </p>

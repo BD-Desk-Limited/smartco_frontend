@@ -8,6 +8,9 @@ import { useCompanyData } from '@/contexts/companyDataContext';
 import { useInternetStatus } from '@/contexts/internetStatusContext';
 import Spinner from '../account/common/Spinner';
 
+// from public/sw.js's APP_CACHE_VERSION (next.config.mjs)
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
+
 const Welcome = () => {
   const router = useRouter();
   const isMountedRef = React.useRef(false);
@@ -150,6 +153,9 @@ const Welcome = () => {
           </button>
         </Link>
       </div>
+      {APP_VERSION && (
+        <p className="text-xs text-center text-white">Version: {APP_VERSION}</p>
+      )}
       <ChatIcon />
     </div>
   );
