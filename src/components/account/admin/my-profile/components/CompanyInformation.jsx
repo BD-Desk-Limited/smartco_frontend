@@ -18,11 +18,15 @@ import Spinner from '@/components/account/common/Spinner';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import WarningModal from '@/components/account/common/WarningModal';
 import SuccessModal from '@/components/account/common/SuccessModal';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 
 /*
   The company's details (My Profile > Company Information). Every admin can see them; only the
   super admin can change them (PATCH /companies). The currency is shown but cannot be changed:
   every price and sale already recorded is in it.
+  Prices and tax: whether product prices include tax (company.pricesIncludeTax, on by default). On,
+  a price is what the customer pays and the tax comes out of it; off, the till adds the tax on top.
+  Switching changes what every product's price means, so it asks first.
   The email and phone number change only with codes: one sent to the CURRENT business email
   (someone who only got into the super admin's session cannot take the business over), and one
   to the new email / phone. See ContactCodes.
@@ -99,6 +103,8 @@ const CompanyInformation = () => {
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [success, setSuccess] = useState(null); // the message to show
+  const [pricingBusy, setPricingBusy] = useState(false);
+  const [confirm, confirmModal] = useConfirm();
   // the email / phone change waiting for its codes: { sentTo, contact }
   const [verification, setVerification] = useState(null);
 
@@ -226,6 +232,33 @@ const CompanyInformation = () => {
     setVerification(null);
     setIsEditing(false);
     setSuccess('The company details were updated.');
+  };
+
+  const includesTax = company?.pricesIncludeTax !== false;
+  const switchPricing = async () => {
+    const next = !includesTax;
+    const ok = await confirm({
+      title: next ? 'Prices include tax' : 'Prices before tax',
+      message: next
+        ? 'Every product price will be what the customer pays, tax included. The tax comes out of it at the till, so a tax change moves your margin, not the price.\n\nThe prices already set stay the same numbers, so customers will pay them as they are, without tax added on top.'
+        : 'Every product price will be the price before tax, and the till will add the tax on top.\n\nThe prices already set stay the same numbers, so customers will pay more than now: the price plus its tax.',
+      confirmText: 'Yes, switch',
+      danger: true,
+    });
+    if (!ok) return;
+    setPricingBusy(true);
+    setError(null);
+    const response = await updateCompanyDetailsService({
+      pricesIncludeTax: next,
+    });
+    setPricingBusy(false);
+    if (response.error) return setError(response.error);
+    setCompany((c) => ({ ...c, pricesIncludeTax: next }));
+    setSuccess(
+      next
+        ? 'Prices now include tax. Tills pick this up when they next load products.'
+        : 'Prices are now before tax. Tills pick this up when they next load products.'
+    );
   };
 
   if (loadError && !company) {
@@ -360,6 +393,33 @@ const CompanyInformation = () => {
         </div>
       )}
 
+      <section className="flex flex-col gap-2 border-t border-gray-border pt-5">
+        <h3 className="text-sm font-semibold text-text-black">
+          Prices and tax
+        </h3>
+        <div className="flex flex-row items-center justify-between gap-4 flex-wrap">
+          <p className="text-sm max-w-xl">
+            {includesTax
+              ? 'Product prices include tax: the customer pays the price set, and the tax comes out of it. A tax change moves your margin, not the price.'
+              : "Product prices are before tax: the till adds each branch's tax on top, so a tax change moves the price the customer pays."}
+          </p>
+          {canEdit && (
+            <Button
+              onClick={switchPricing}
+              text={
+                pricingBusy
+                  ? 'Switching...'
+                  : includesTax
+                    ? 'Switch to prices before tax'
+                    : 'Switch to prices with tax'
+              }
+              loading={pricingBusy}
+              buttonStyle="px-4 bg-gray-shadow5 text-text-black hover:bg-gray-shadow4"
+            />
+          )}
+        </div>
+      </section>
+
       {!canEdit && (
         <p className="text-xs italic text-text-gray">
           Only the super admin can change the company details.
@@ -432,6 +492,8 @@ const CompanyInformation = () => {
           onClose={() => setVerification(null)}
         />
       )}
+
+      {confirmModal}
 
       {success && (
         <div className="inset-0 z-50 flex justify-center items-center fixed bg-black bg-opacity-80">

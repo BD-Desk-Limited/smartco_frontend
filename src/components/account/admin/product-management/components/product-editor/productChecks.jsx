@@ -137,19 +137,39 @@ export const componentLines = (product, materials, money, firstBand) =>
 
 /*
   What the till charges for one unit, before discounts (CartBillCalculationFunctions):
-    price + the product's own tax % of it + its fixed tax amount + the tax band's VAT % of it
+    net + the product's own tax % of it + its fixed tax amount + the tax band's VAT % of it
   (an exempt product pays neither its own tax nor VAT).
-  -> { total, productTax, vat, exempt }
+  includesTax (company.pricesIncludeTax): `price` is the shelf price, what the customer pays, and the
+  net is worked out of it as the server does for the till (Backend utilities/shelfPrices.js):
+    net = (price - fixed tax) / (1 + (tax % + VAT %) / 100)
+  Otherwise `price` is the net and the tax goes on top.
+  -> { total, net, productTax, vat, exempt }
 */
-export const chargedPrice = (price, tax, taxBand) => {
-  const base = Number(price) || 0;
+export const chargedPrice = (price, tax, taxBand, includesTax = false) => {
+  const entered = Number(price) || 0;
   if (tax?.isTaxExcluded)
-    return { total: base, productTax: 0, vat: 0, exempt: true };
-  const own =
-    (base * (Number(tax?.taxPercentage) || 0)) / 100 +
-    (Number(tax?.additionalTaxAmount) || 0);
-  const vat = (base * (Number(taxBand?.rate) || 0)) / 100;
-  return { total: base + own + vat, productTax: own, vat, exempt: false };
+    return {
+      total: entered,
+      net: entered,
+      productTax: 0,
+      vat: 0,
+      exempt: true,
+    };
+  const percent = Number(tax?.taxPercentage) || 0;
+  const fixed = Number(tax?.additionalTaxAmount) || 0;
+  const vatRate = Number(taxBand?.rate) || 0;
+  const net = includesTax
+    ? (Math.max(0, entered - fixed) * 100) / (100 + percent + vatRate)
+    : entered;
+  const own = (net * percent) / 100 + fixed;
+  const vat = (net * vatRate) / 100;
+  return {
+    total: includesTax && entered >= fixed ? entered : net + own + vat,
+    net,
+    productTax: own,
+    vat,
+    exempt: false,
+  };
 };
 
 export const moneyFormatter = (companyDetails) => {

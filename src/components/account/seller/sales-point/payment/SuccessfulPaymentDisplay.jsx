@@ -12,12 +12,10 @@ import {
 } from 'react-icons/fa';
 import {
   getVATAmount,
+  itemGrossCost,
   itemTotalCost,
-  itemUnitCost,
-  productItemTax,
   productsTax,
   subtotal,
-  taxfreeProduct,
 } from '../cart/CartBillCalculationFunctions';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { SCHEDULED_PRICE_NOTICE } from './PaymentProgress';
@@ -38,6 +36,8 @@ const SuccessfulPaymentDisplay = ({
   orderDateString,
   orderTime,
   cashDiscounts,
+  promisedDiscounts,
+  showBeforeTax,
   cashOfferLines,
   vatAmount,
   currency,
@@ -223,23 +223,27 @@ const SuccessfulPaymentDisplay = ({
                   </p>
                 </div>
 
-                {/* Quantity and price details */}
-                <div className="flex flex-col items-center gap-1">
+                {/* the line with tax (what the customer pays for it), then net of tax */}
+                <div className="flex flex-col items-end gap-0.5">
                   <p className="font-bold text-sm">
                     {item?.product?.currency}
-                    {commaNumberFormat(itemTotalCost(item), 2)}
+                    {commaNumberFormat(
+                      itemGrossCost(item, workBranchVATRate),
+                      2
+                    )}
                   </p>
                   <p className="text-xs text-text-gray">
                     {item.quantity} x {item?.product?.currency}
-                    {commaNumberFormat(itemUnitCost(item), 2)}
+                    {commaNumberFormat(
+                      itemGrossCost(item, workBranchVATRate) /
+                        (item.quantity || 1),
+                      2
+                    )}
                   </p>
-                  {productItemTax(item) > 0 && !taxfreeProduct(item) && (
-                    <p className="text-xs text-text-gray">
-                      tax: {` `}
-                      {item.quantity} x {item?.product?.currency}
-                      {commaNumberFormat(productItemTax(item), 2)}
-                    </p>
-                  )}
+                  <p className="text-xs text-text-gray">
+                    net {item?.product?.currency}
+                    {commaNumberFormat(itemTotalCost(item), 2)}
+                  </p>
                 </div>
               </div>
             ))}
@@ -305,7 +309,7 @@ const SuccessfulPaymentDisplay = ({
         <div className="flex flex-col gap-1 w-full p-2">
           <hr className="border-brand-gray border-1" />
           <p className="flex items-center justify-between w-full">
-            <span className="text-sm">Sub Total</span>
+            <span className="text-sm">Sub Total (before tax)</span>
             <span className="text-sm text-text-gray ml-1 font-semibold">
               {commaNumberFormat(subtotal(paidOrderDetails?.items), 2)}
             </span>
@@ -342,9 +346,16 @@ const SuccessfulPaymentDisplay = ({
                   </span>
                 )}
               </span>
-              <span className="text-sm text-green-600 ml-1 font-semibold whitespace-nowrap">
+              {/* as promised; before tax too when prices include tax */}
+              <span className="text-sm text-green-600 ml-1 font-semibold whitespace-nowrap text-right">
                 -{currency}
                 {commaNumberFormat(line.amount, 2)}
+                {showBeforeTax() && (
+                  <span className="block text-[11px] font-normal text-text-gray">
+                    {currency}
+                    {commaNumberFormat(line.beforeTax, 2)} before tax
+                  </span>
+                )}
               </span>
             </p>
           ))}
@@ -354,7 +365,13 @@ const SuccessfulPaymentDisplay = ({
               <span className="text-sm text-text-gray ml-1 font-semibold">
                 {'-'}
                 {currency}
-                {commaNumberFormat(cashDiscounts(), 2)}
+                {commaNumberFormat(promisedDiscounts(), 2)}
+                {showBeforeTax() && (
+                  <span className="block text-[11px] font-normal">
+                    {currency}
+                    {commaNumberFormat(cashDiscounts(), 2)} before tax
+                  </span>
+                )}
               </span>
             </p>
           ) : null}

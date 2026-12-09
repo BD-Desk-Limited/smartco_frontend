@@ -157,10 +157,12 @@ const SelectedProductComponents = ({
                     }}
                     className="rounded-md border cursor-pointer flex flex-col text-center w-32 h-32 shadow-lg hover:border-brand-green transition-colors duration-200  relative"
                   >
-                    {/* If additional price applies to choice, show additional price */}
+                    {/* the extra the customer pays for this choice: the shelf price when prices
+                        include tax (additionalPrice is then before tax, for the cart's maths) */}
                     <span className="absolute top-0 right-0 text-sm font-semibold p-1 bg-error text-text-white rounded-bl-md rounded-tr-sm">
-                      {choice.additionalPrice > 0
-                        ? ` +${product.currency}${choice.additionalPrice.toFixed(2)}`
+                      {(choice.shelfAdditionalPrice ?? choice.additionalPrice) >
+                      0
+                        ? ` +${product.currency}${Number(choice.shelfAdditionalPrice ?? choice.additionalPrice).toFixed(2)}`
                         : ''}
                     </span>
 

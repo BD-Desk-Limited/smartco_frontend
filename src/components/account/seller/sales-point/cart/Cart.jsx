@@ -275,10 +275,9 @@ const Cart = ({
                 mode={mode}
                 lightThemeStyle={lightThemeStyle}
                 darkThemeStyle={darkThemeStyle}
-                productItemTax={productItemTax}
                 itemTotalCost={itemTotalCost}
-                itemUnitCost={itemUnitCost}
                 taxfreeProduct={taxfreeProduct}
+                workBranchVATRate={workBranchVATRate}
               />
             </div>
 

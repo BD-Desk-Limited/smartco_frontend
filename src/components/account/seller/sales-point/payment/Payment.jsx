@@ -9,6 +9,7 @@ import {
   taxfreeProduct,
   subtotal,
   getVATAmount,
+  pricesIncludeTax,
 } from '../cart/CartBillCalculationFunctions';
 import OrderFulfilmentTime from './OrderFulfilmentTime';
 import SelectPaymentMethod from './SelectPaymentMethod';
@@ -306,6 +307,8 @@ const Payment = ({
       ...(shift?._id ? { shift: shift._id } : {}),
       branch: workBranch?._id,
       totalAmount: cart?.payment?.total || 0,
+      // the prices included tax: the server records a cash discount before tax from it
+      pricesIncludeTax: pricesIncludeTax(cart?.items),
       transactionType: 'sale',
       offersApplied:
         cart?.linkedCustomer?.appliedOffers?.map((offer) => offer._id) || [],

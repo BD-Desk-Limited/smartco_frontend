@@ -390,6 +390,7 @@ const CreateProducts = ({ pageDescription }) => {
           bandsError={bandsError}
           setBandsError={setBandsError}
           companyDetails={companyDetails}
+          materials={materials}
           closePriceDropdown={() => setEditing(null)}
         />
       )}

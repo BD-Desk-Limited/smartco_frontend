@@ -342,3 +342,33 @@ export const getProductsByBranchIdService = async (branchId) => {
     return { error: 'error fetching products for branch, please try again' };
   }
 };
+
+/*
+  What the price window shows margins from: { materials: [materialId] } ->
+  { pricesIncludeTax, branches: [{ _id, name, band, status, taxBand: { _id, name, rate, next } | null }],
+    costs: { materialId: { branchId: unitCost } }, packaging: [materialId] }
+*/
+export const getPriceCheckService = async (materials) => {
+  const token = getToken();
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/products/price-check`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ materials }),
+      }
+    );
+    const responseData = await response.json().catch(() => ({}));
+    if (response.ok) return { data: responseData.data };
+    return {
+      error: responseData.message || 'Could not get the costs and taxes.',
+    };
+  } catch (error) {
+    console.error('Error:', error);
+    return { error: 'Could not get the costs and taxes, please try again.' };
+  }
+};

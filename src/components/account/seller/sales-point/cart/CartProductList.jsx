@@ -9,14 +9,14 @@ import {
   FaTrashAlt,
 } from 'react-icons/fa';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
+import { itemGrossCost } from './CartBillCalculationFunctions';
 
 const CartProductList = ({
   cart,
   setCart,
   itemTotalCost,
-  itemUnitCost,
-  productItemTax,
   taxfreeProduct,
+  workBranchVATRate,
   mode,
   lightThemeStyle,
   darkThemeStyle,
@@ -167,21 +167,23 @@ const CartProductList = ({
           </div>
 
           <div className="flex flex-col items-center gap-1">
+            {/* the line with tax (what the customer pays for it: the shelf price when prices
+                include tax), then net of tax, as on the receipt */}
             <p className="font-bold">
               {item?.product?.currency}
-              {commaNumberFormat(itemTotalCost(item), 2)}
+              {commaNumberFormat(itemGrossCost(item, workBranchVATRate), 2)}
             </p>
             <p className="text-sm">
               {item.quantity} x {item?.product?.currency}
-              {commaNumberFormat(itemUnitCost(item), 2)}
+              {commaNumberFormat(
+                itemGrossCost(item, workBranchVATRate) / (item.quantity || 1),
+                2
+              )}
             </p>
-            {productItemTax(item) > 0 && !taxfreeProduct(item) && (
-              <p className="text-sm">
-                product tax: {` `}
-                {item.quantity} x {item?.product?.currency}
-                {commaNumberFormat(productItemTax(item), 2)}
-              </p>
-            )}
+            <p className="text-xs text-text-gray">
+              net {item?.product?.currency}
+              {commaNumberFormat(itemTotalCost(item), 2)}
+            </p>
 
             {taxfreeProduct(item) && (
               <p className="text-sm text-brand-green font-semibold flex items-center gap-1">

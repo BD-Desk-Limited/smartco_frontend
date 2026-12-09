@@ -456,6 +456,7 @@ const EditableProductDetails = ({ pageDescription }) => {
           bandsError={bandsError}
           setBandsError={setBandsError}
           companyDetails={companyDetails}
+          materials={materials}
           closePriceDropdown={() => setOpenPriceOverlay(false)}
         />
       )}

@@ -1,9 +1,13 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  discountBase,
   getTotalCashOfferDiscount,
+  promisedCashDiscount,
   getVATAmount,
+  itemGrossCost,
   itemTotalCost,
+  optionGrossPrice,
   productsTax,
   subtotal,
 } from '../cart/CartBillCalculationFunctions';
@@ -88,8 +92,20 @@ const SuccessfullPaymentCard = ({
       (offer) => offer.type === 'cash'
     ) || [];
 
+  // the cash discount before tax (what the bill took off), and as promised to the customer (on
+  // prices with tax when prices include it; the same otherwise)
   const cashDiscounts = () =>
-    getTotalCashOfferDiscount(cashOffers(), paidOrderDetails?.items) || 0;
+    getTotalCashOfferDiscount(
+      cashOffers(),
+      paidOrderDetails?.items,
+      workBranchVATRate
+    ) || 0;
+  const promisedDiscounts = () =>
+    promisedCashDiscount(
+      cashOffers(),
+      paidOrderDetails?.items,
+      workBranchVATRate
+    ) || 0;
 
   // VAT on the subtotal after cash discounts, the same way the cart and the saved sale work it out
   const vatAmount = () =>
@@ -99,14 +115,30 @@ const SuccessfullPaymentCard = ({
   const productOffers = () =>
     flattenProductOffers(paidOrderDetails?.linkedCustomer?.appliedOffers || []);
 
-  // one line per applied cash offer with its own amount
-  const cashOfferLines = () =>
-    getCashOfferLines(
+  // one line per applied cash offer: its amount as promised, and its share of the discount before tax
+  const cashOfferLines = () => {
+    const promised = promisedDiscounts();
+    const ratio = promised > 0 ? cashDiscounts() / promised : 1;
+    return getCashOfferLines(
       paidOrderDetails?.linkedCustomer?.appliedOffers || [],
-      subtotal(paidOrderDetails?.items) || 0
-    );
+      discountBase(paidOrderDetails?.items, workBranchVATRate) || 0
+    ).map((line) => ({ ...line, beforeTax: line.amount * ratio }));
+  };
+  // the discount before tax differs from the one promised (prices include tax)
+  const showBeforeTax = () =>
+    Math.abs(promisedDiscounts() - cashDiscounts()) >= 0.005;
 
-  const currency = paidOrderDetails?.items?.[0]?.product?.currency || '';
+  // the company's currency symbol (the server sends it with every product), on every receipt amount
+  // (an order of free reward items only: from its offers)
+  const currency =
+    paidOrderDetails?.items?.find((i) => i?.product?.currency)?.product
+      ?.currency ||
+    (paidOrderDetails?.linkedCustomer?.appliedOffers || []).find(
+      (o) => o?.currency
+    )?.currency ||
+    '';
+  const money = (value) =>
+    `${currency}${commaNumberFormat(value, 2) || '0.00'}`;
 
   const freeItemsForReceipt = () =>
     productOffers().map((offer) => ({
@@ -125,11 +157,13 @@ const SuccessfullPaymentCard = ({
     cashOfferLines().map((line) => ({
       description: line.description,
       label: line.label,
-      amount: commaNumberFormat(line.amount, 2),
+      amount: money(line.amount),
+      beforeTax: money(line.beforeTax),
     }));
 
   const getReceiptData = () => ({
     transactionId: paidOrderDetails?.orderId,
+    currency,
     // structured copies for receipt templates that want to lay these out themselves
     freeItems: freeItemsForReceipt(),
     discounts: discountsForReceipt(),
@@ -148,10 +182,17 @@ const SuccessfullPaymentCard = ({
       ...(paidOrderDetails?.items?.map((item) => ({
         name: item?.product?.name || 'Item...',
         quantity: item?.quantity || 0,
-        price: commaNumberFormat(itemTotalCost(item), 2) || 0,
+        // with tax (what the customer pays for the line, before discounts), and net of tax
+        price: money(itemGrossCost(item, workBranchVATRate)),
+        netPrice: money(itemTotalCost(item)),
         options:
           item?.choices?.map((choiceObj) => ({
-            additionalPrice: choiceObj?.choice?.additionalPrice || 0,
+            // with tax, like the line (the till showed it so)
+            additionalPrice: optionGrossPrice(
+              choiceObj?.choice,
+              item,
+              workBranchVATRate
+            ),
             name: choiceObj?.choice?.material?.name || 'Option',
           })) || [],
       })) || []),
@@ -159,52 +200,53 @@ const SuccessfullPaymentCard = ({
     ],
     endNotes: [
       {
-        label: 'Subtotal:',
-        value: `${commaNumberFormat(subtotal(paidOrderDetails?.items), 2)}`,
+        // the lines' net prices (the lines show them with tax too)
+        label: 'Subtotal (before tax):',
+        value: money(subtotal(paidOrderDetails?.items)),
       },
       {
         label: `Tax (${commaNumberFormat(workBranchVATRate, 2)}%)`,
-        value: `${commaNumberFormat(vatAmount(), 2)}`,
+        value: money(vatAmount()),
       },
       productsTax(paidOrderDetails?.items) > 0
         ? {
             label: 'Products Tax:',
-            value: `${commaNumberFormat(productsTax(paidOrderDetails?.items), 2)}`,
+            value: money(productsTax(paidOrderDetails?.items)),
           }
         : false,
       // one line per cash offer, then the combined total when there is more than one
       ...discountsForReceipt().map((d) => ({
         label: `Discount - ${d.description}${d.label ? ` (${d.label})` : ''}:`,
-        value: `- ${d.amount}`,
+        value: `- ${d.amount}${showBeforeTax() ? ` (${d.beforeTax} before tax)` : ''}`,
       })),
       cashOfferLines().length > 1
         ? {
             label: 'Total Discounts:',
-            value: `- ${commaNumberFormat(cashDiscounts(), 2)}`,
+            value: `- ${money(promisedDiscounts())}${showBeforeTax() ? ` (${money(cashDiscounts())} before tax)` : ''}`,
           }
         : false,
       {
         // a scheduled order's price is only fixed when it is collected
         label: isScheduled ? 'Estimated Total:' : 'Total Amount:',
-        value: `${commaNumberFormat(paymentData?.total, 2) || '0.00'}`,
+        value: money(paymentData?.total),
       },
       // paid at earlier checkouts (a scheduled order's deposits), then at this one
       paidBefore > 0
         ? {
             label: 'Paid Earlier:',
-            value: `${commaNumberFormat(paidBefore, 2)}`,
+            value: money(paidBefore),
           }
         : false,
       isScheduled || paidBefore > 0
         ? {
             label: 'Paid Now:',
-            value: `${commaNumberFormat(amountPaidNow, 2) || '0.00'}`,
+            value: money(amountPaidNow),
           }
         : false,
       isScheduled
         ? unpaidBalance > 0 && {
             label: 'Unpaid Balance:',
-            value: `${commaNumberFormat(unpaidBalance, 2)}`,
+            value: money(unpaidBalance),
           }
         : false,
     ].filter(Boolean),
@@ -226,8 +268,8 @@ const SuccessfullPaymentCard = ({
           const promoText = item.promo ? ` [${item.promo}]` : '';
           return `${index + 1}. ${item.name}${optionsText} x${item.quantity} - FREE${promoText}`;
         }
-        // price is already a formatted string (e.g. "1,250.00")
-        return `${index + 1}. ${item.name}${optionsText} x${item.quantity} - ${item.price}`;
+        // prices are already formatted strings (e.g. "₦1,250.00")
+        return `${index + 1}. ${item.name}${optionsText} x${item.quantity} - ${item.price}${item.netPrice ? ` (net ${item.netPrice})` : ''}`;
       })
       .join('\n');
 
@@ -344,6 +386,8 @@ const SuccessfullPaymentCard = ({
         orderDateString={orderDateString}
         orderTime={orderTime}
         cashDiscounts={cashDiscounts}
+        promisedDiscounts={promisedDiscounts}
+        showBeforeTax={showBeforeTax}
         cashOfferLines={cashOfferLines}
         vatAmount={vatAmount}
         currency={currency}

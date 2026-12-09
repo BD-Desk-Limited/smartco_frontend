@@ -15,13 +15,17 @@ const formatPrice = (price) =>
  * @param {Array<Object>} listOfItems - Array of items purchased
  * @param {string} listOfItems[].name - Item name
  * @param {number} listOfItems[].quantity - Quantity purchased
- * @param {number} listOfItems[].price - Unit price of item
+ * @param {number|string} listOfItems[].price - The line with tax (what the customer pays for it)
+ * @param {string} [listOfItems[].netPrice] - The line net of tax, shown under it
  * @param {string} endNotes - Additional notes to display before footer
  * @param {string} footer - Footer text for receipt
  * @param {string} transactionId - Transaction ID for the receipt
+ * @param {string} currency - The company's currency symbol, for option prices (the other amounts
+ *   arrive formatted with it)
  * @returns {void}
  */
 const printReceipt = ({
+  currency = '',
   metaData,
   transactionId,
   listOfItems,
@@ -110,7 +114,7 @@ const printReceipt = ({
                                               .map(
                                                 (option) => `
                                                     <li style="font-size: 10px; color: #555;">
-                                                        ${option.name}${option.additionalPrice > 0 ? ` (+${commaNumberFormat(option.additionalPrice, 2)})` : ''}
+                                                        ${option.name}${option.additionalPrice > 0 ? ` (+${currency}${commaNumberFormat(option.additionalPrice, 2)})` : ''}
                                                     </li>
                                                 `
                                               )
@@ -120,7 +124,10 @@ const printReceipt = ({
                                     }
                                 </td>
                                 <td style="vertical-align: top; padding-top: 2px;">${item.quantity}</td>
-                                <td style="vertical-align: top; padding-top: 2px;${item.isFree ? ' font-weight: bold;' : ''}">${formatPrice(item.price)}</td>
+                                <td style="vertical-align: top; padding-top: 2px;${item.isFree ? ' font-weight: bold;' : ''}">
+                                    <div>${formatPrice(item.price)}</div>
+                                    ${item.netPrice ? `<div style="font-size: 10px; color: #555;">net ${formatPrice(item.netPrice)}</div>` : ''}
+                                </td>
                             </tr>
                         `
                       )
@@ -182,9 +189,9 @@ export default printReceipt;
 //   { name: 'Item 2', quantity: 1, price: 19.99, options: [] },
 // ];
 // const endNotes = [
-//   { label: 'Subtotal:', value: '$39.97' },
-//   { label: 'Tax:', value: '$3.20' },
-//   { label: 'Total:', value: '$43.17' },
+//   { label: 'Subtotal:', value: '₦39.97' },
+//   { label: 'Tax:', value: '₦3.20' },
+//   { label: 'Total:', value: '₦43.17' },
 // ];
 // const footer = 'Visit again!';
 // const transactionId = '123456789012';

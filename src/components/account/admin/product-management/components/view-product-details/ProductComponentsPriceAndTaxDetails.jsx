@@ -12,9 +12,11 @@ import ProductPriceHistory from './ProductPriceHistory';
 
 /*
   Two sections of the product details page:
-    Price & tax  each price band: its price, then what the customer pays in each tax band, worked
+    Price & tax  each price band: its price, then in each tax band what the customer pays, worked
                  out like the till (price + the product's own tax + the tax band's VAT; an exempt
-                 product pays the price only). A band opens its price history.
+                 product pays the price only). When prices include tax (company.pricesIncludeTax)
+                 the price is what the customer pays everywhere, and each tax band shows the net
+                 left after the tax. A band opens its price history.
     Components   what the product is made of, the choices and their extra charge per band.
 */
 const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
@@ -29,6 +31,7 @@ const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
     [productData]
   );
   const currency = productData?.company_id?.currency;
+  const includesTax = productData?.company_id?.pricesIncludeTax !== false;
   const money = React.useMemo(() => moneyFormatter({ currency }), [currency]);
   const lines = componentLines(product, materials, money, bands[0]);
 
@@ -55,8 +58,9 @@ const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
         <div>
           <h2 className="font-semibold text-text-black">Price &amp; tax</h2>
           <p className="text-sm text-text-gray leading-snug">
-            What customers pay at the till, before discounts. Each branch
-            charges the tax of its tax band.
+            {includesTax
+              ? 'Prices include tax: the customer pays the price, before discounts, and the tax comes out of it. Each branch takes the tax of its tax band, so the net differs.'
+              : 'What customers pay at the till, before discounts. Each branch adds the tax of its tax band.'}
           </p>
         </div>
 
@@ -74,13 +78,15 @@ const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
                     <th className="text-left font-medium px-3 py-2">
                       Price band
                     </th>
-                    <th className="text-right font-medium px-3 py-2">Price</th>
+                    <th className="text-right font-medium px-3 py-2">
+                      {includesTax ? 'Customer pays' : 'Price'}
+                    </th>
                     {taxBands.map((tb) => (
                       <th
                         key={tb._id}
                         className="text-right font-medium px-3 py-2 whitespace-nowrap"
                       >
-                        Customer pays · {tb.name}
+                        {includesTax ? 'Net' : 'Customer pays'} · {tb.name}
                       </th>
                     ))}
                     <th className="px-3 py-2" />
@@ -104,22 +110,27 @@ const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
                         {money(p.price)}
                       </td>
                       {taxBands.map((tb) => {
-                        const c = chargedPrice(p.price, taxOf(tb._id), tb);
+                        const c = chargedPrice(
+                          p.price,
+                          taxOf(tb._id),
+                          tb,
+                          includesTax
+                        );
                         return (
                           <td
                             key={tb._id}
                             className="px-3 py-2 text-right whitespace-nowrap"
                           >
                             <span className="font-semibold">
-                              {money(c.total)}
+                              {money(includesTax ? c.net : c.total)}
                             </span>
                             <span className="block text-xs text-text-gray">
                               {c.exempt
                                 ? 'exempt'
                                 : [
                                     c.productTax > 0 &&
-                                      `+${money(c.productTax)} product tax`,
-                                    `+${money(c.vat)} VAT`,
+                                      `${includesTax ? '' : '+'}${money(c.productTax)} product tax`,
+                                    `${includesTax ? '' : '+'}${money(c.vat)} VAT`,
                                   ]
                                     .filter(Boolean)
                                     .join(' ')}
@@ -153,7 +164,8 @@ const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
                     <div>
                       <p className="font-medium leading-tight">{p.band}</p>
                       <p className="text-xs text-text-gray">
-                        Price {money(p.price)}
+                        {includesTax ? 'Customer pays' : 'Price'}{' '}
+                        {money(p.price)}
                       </p>
                     </div>
                     <HistoryButton
@@ -165,17 +177,22 @@ const ProductComponentsPriceAndTaxDetails = ({ productData }) => {
                     />
                   </div>
                   {taxBands.map((tb) => {
-                    const c = chargedPrice(p.price, taxOf(tb._id), tb);
+                    const c = chargedPrice(
+                      p.price,
+                      taxOf(tb._id),
+                      tb,
+                      includesTax
+                    );
                     return (
                       <div
                         key={tb._id}
                         className="flex items-baseline justify-between gap-2 text-sm"
                       >
                         <span className="text-text-gray">
-                          Customer pays · {tb.name}
+                          {includesTax ? 'Net' : 'Customer pays'} · {tb.name}
                         </span>
                         <span className="font-semibold whitespace-nowrap">
-                          {money(c.total)}
+                          {money(includesTax ? c.net : c.total)}
                         </span>
                       </div>
                     );
