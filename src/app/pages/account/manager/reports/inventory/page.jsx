@@ -2,7 +2,7 @@
 // @search-title Inventory Reports
 // @search stock, stock levels, low stock, conversions, waste, expiry
 import React, { Suspense } from 'react';
-import InventoryReports from '@/components/account/admin/reports/components/inventory-reports/InventoryReports';
+import InventoryReports from '@/components/account/admin/reports/components/commons/Reports';
 import Spinner from '@/components/account/common/Spinner';
 import { PageAccessRequirement } from '@/components/account/common/PageAccessRequirement';
 

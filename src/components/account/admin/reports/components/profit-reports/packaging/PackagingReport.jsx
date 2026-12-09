@@ -19,9 +19,9 @@ import { formatCount, formatMoney, rangeLabel } from '../../../reportFormat';
              bag for two items) when positive, more used than planned when negative
   Not counted in the period: used = planned (nothing to compare with yet).
   Per order: planned and used for each sale at the branch. A row opens the packaging's stock page.
-  % of profit: what packaging saved (or over-used) against the gross profit, sales (Net / Gross,
-  after / before cash discounts: the toolbar switches) - the cost of sales. Running expenses are
-  not in it (not recorded).
+  % of sales: what packaging saved (or over-used) against sales (Net / Gross, after / before cash
+  discounts: the toolbar switches): the margin points it added or took off. Gross profit (sales -
+  cost of sales - waste - shrinkage) already has it in; "had it gone as planned" backs it out.
 */
 const qty = (n) => formatCount(n);
 const perOrder = (n) =>
@@ -106,8 +106,8 @@ const PackagingReport = ({
               }`
             : 'No packaging was counted in this period, so what was saved or over-used is not known yet.'
         }${
-          t.counted && t.profitPercent != null
-            ? ` That is ${pctText(t.profitPercent)} of the ${money(t.grossProfit)} gross profit.`
+          t.counted && t.salesPercent != null
+            ? ` That is ${pctText(t.salesPercent)} of sales: the margin points packaging ${t.net >= 0 ? 'added' : 'took off'}.`
             : ''
         }`
       : '';
@@ -142,7 +142,7 @@ const PackagingReport = ({
               'Planned cost': r.plannedCost,
               'Used cost': r.usedCost,
               'Saved (+) / over-used (−)': r.savedValue,
-              '% of profit': r.profitPercent ?? '',
+              '% of sales': r.salesPercent ?? '',
               Counted: r.counted ? new Date(r.counted).toLocaleString() : '',
             })),
             totals: {
@@ -158,7 +158,7 @@ const PackagingReport = ({
               'Planned cost': t.plannedCost,
               'Used cost': t.usedCost,
               'Saved (+) / over-used (−)': t.net,
-              '% of profit': t.profitPercent ?? '',
+              '% of sales': t.salesPercent ?? '',
               Counted: '',
             },
           }
@@ -236,12 +236,12 @@ const PackagingReport = ({
           color={t.net < 0 ? 'bg-error' : 'bg-brand-green'}
         />
         <KpiCard
-          title="Of gross profit"
-          value={t.counted ? pctText(t.profitPercent) : '—'}
+          title="Of sales"
+          value={t.counted ? pctText(t.salesPercent) : '—'}
           subText={
-            t.grossProfit
-              ? `${t.net >= 0 ? 'gained' : 'lost'} of ${money(t.grossProfit)} · after packaging ${money(t.profitAfter)}`
-              : 'no profit in this period'
+            t.sales
+              ? `margin points ${t.net >= 0 ? 'added' : 'lost'} · gross profit ${money(t.grossProfit)}, ${money(t.profitWithout)} had it gone as planned`
+              : 'no sales in this period'
           }
           color={t.net < 0 ? 'bg-error' : 'bg-brand-green'}
         />
@@ -257,11 +257,11 @@ const PackagingReport = ({
         basis={data.basis}
         money={money}
         showDiscounts={false}
-        taxNote={`gross profit = ${money(t.sales)} sales ${
+        taxNote={`profit = ${money(t.sales)} sales ${
           data.basis?.tax === 'gross' ? 'including' : 'excluding'
         } tax, ${data.basis?.discounts === 'include' ? 'before' : 'after'} cash discounts, − ${money(
           t.costOfSales
-        )} cost of sales = ${money(t.grossProfit)}. Running expenses are not included.`}
+        )} cost of sales − ${money(t.otherCosts)} waste and shrinkage = ${money(t.grossProfit)}, with what packaging saved or over-used already in it. Running expenses are not included.`}
       />
 
       <section className="bg-white rounded-xl p-3 md:p-5 flex flex-col gap-4">
@@ -383,11 +383,11 @@ const PackagingReport = ({
               },
               {
                 key: 'profit',
-                header: '% of profit',
+                header: '% of sales',
                 mobile: 'hidden',
                 cell: (r) => (
                   <span className={`whitespace-nowrap ${tone(r.savedValue)}`}>
-                    {r.counted || r.savedValue ? pctText(r.profitPercent) : '—'}
+                    {r.counted || r.savedValue ? pctText(r.salesPercent) : '—'}
                   </span>
                 ),
               },
@@ -398,8 +398,8 @@ const PackagingReport = ({
                   Total: planned <b>{money(t.plannedCost)}</b> · used{' '}
                   <b>{money(t.usedCost)}</b> ·{' '}
                   <b className={tone(t.net)}>{signedMoney(t.net)}</b>
-                  {t.counted && t.profitPercent != null
-                    ? ` (${pctText(t.profitPercent)} of gross profit)`
+                  {t.counted && t.salesPercent != null
+                    ? ` (${pctText(t.salesPercent)} of sales)`
                     : ''}
                 </p>
               )

@@ -9,14 +9,12 @@ import SubHeader from '../../../shell/SubHeader';
 import SideBar from '../../../shell/SideBar';
 import ExportContent from '@/components/account/common/ExportContent';
 import PageDescription from '@/components/account/common/PageDescription';
-import { reportsSubmenus } from '../commons/REPORTS_SUBMENUS';
-import DateRangeButton, {
-  pillClass,
-  presetRange,
-} from '../commons/DateRangeButton';
-import BranchMultiSelect from '../commons/BranchMultiSelect';
-import BasisToggles from '../commons/BasisToggles';
-import { INVENTORY_REPORT_NAVS_MAP } from './INVENTORY_REPORT_NAVS';
+import { reportsSubmenus } from './REPORTS_SUBMENUS';
+import DateRangeButton, { pillClass, presetRange } from './DateRangeButton';
+import BranchMultiSelect from './BranchMultiSelect';
+import BasisToggles from './BasisToggles';
+import ShiftFilter, { withShifts } from './ShiftFilter';
+import { INVENTORY_REPORT_NAVS_MAP } from '../inventory-reports/INVENTORY_REPORT_NAVS';
 
 /*
   Reports > Inventory Reports: one report per tab, sharing the period and branches.
@@ -29,9 +27,11 @@ const isId = (v) => /^[0-9a-fA-F]{24}$/.test(String(v || ''));
 // side: 'admin' (admin pages, with the admin header) | 'manager' (inside the manager's frame,
 // which has its own header; every report covers only the manager's branches, on the server)
 // navs / submenu / Icon / groupLabel: another group of reports on the same screen (Profit Reports);
+// a tab's `noPeriod`: it has no period of its own (Margin forecast: always next month).
 // a tab's `toggles` (e.g. ['tax', 'discounts']) show the Gross/Net and discount switches, starting
-// from initialFilters (e.g. { taxBasis: 'net' })
-const InventoryReports = ({
+// from initialFilters (e.g. { taxBasis: 'net' }); a tab's `shiftFilter: true` offers the Shift
+// filter (Pro: shifts; kept in filters.exclude.shifts, as the sales reports)
+const Reports = ({
   pageDescription,
   side = 'admin',
   navs: allNavs = INVENTORY_REPORT_NAVS_MAP,
@@ -104,6 +104,10 @@ const InventoryReports = ({
 
   const activeNav = navs.find((n) => n.name === selectedNav) || navs[0];
   const ActiveReport = activeNav.component;
+  // shifts belong to a period and branches: changing either starts again from all shifts
+  const canFilterShifts = Boolean(activeNav.shiftFilter) && plan.has('shifts');
+  const dropShifts = (prev) =>
+    prev.exclude?.shifts ? withShifts(prev.exclude, null) : prev.exclude;
 
   return (
     <div
@@ -137,19 +141,32 @@ const InventoryReports = ({
                 filters={filters}
                 setFilters={setFilters}
               />
-              <DateRangeButton
-                value={{ from: filters.from, to: filters.to }}
-                onChange={(range) =>
-                  setFilters((prev) => ({ ...prev, ...range }))
-                }
-              />
+              {!activeNav.noPeriod && (
+                <DateRangeButton
+                  value={{ from: filters.from, to: filters.to }}
+                  onChange={(range) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      ...range,
+                      exclude: dropShifts(prev),
+                    }))
+                  }
+                />
+              )}
               <BranchMultiSelect
                 branches={branches}
                 value={filters.branchIds}
                 onChange={(branchIds) =>
-                  setFilters((prev) => ({ ...prev, branchIds }))
+                  setFilters((prev) => ({
+                    ...prev,
+                    branchIds,
+                    exclude: dropShifts(prev),
+                  }))
                 }
               />
+              {canFilterShifts && (
+                <ShiftFilter filters={filters} setFilters={setFilters} />
+              )}
               <button
                 type="button"
                 onClick={() => setShowExport(true)}
@@ -237,4 +254,4 @@ const InventoryReports = ({
   );
 };
 
-export default InventoryReports;
+export default Reports;

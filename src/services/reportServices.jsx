@@ -389,6 +389,149 @@ export const fetchStockMovementsReportService = ({
     ...(branchIds.length ? { branchIds } : {}),
   });
 
+// Profit reports > Gross Profit (every plan): sales less the cost of what they took from the stock,
+// by product, category, branch and over time. taxBasis / discounts: the sales it is on
+// -> { totals, products, categories, branches, trend: { granularity, buckets }, basis, currency,
+//      filters } (controllers/profitReportController.js)
+export const fetchGrossProfitReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+  shifts = null, // the Shift filter (Pro): shift ids
+}) =>
+  post('/reports/profit/gross', {
+    from,
+    to,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(shifts?.length ? { shifts } : {}),
+  });
+
+// Profit reports > Profit Bridge (Plus): sales -> cost of sales by recipe -> waste -> shrinkage ->
+// production losses -> the gross profit left. taxBasis / discounts: the sales it is on
+// -> { totals, steps, branches, waste, shrinkage, production, basis, currency, filters }
+//    (controllers/profitReportController.js)
+export const fetchProfitBridgeReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+  shifts = null, // the Shift filter (Pro): shift ids
+}) =>
+  post('/reports/profit/bridge', {
+    from,
+    to,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(shifts?.length ? { shifts } : {}),
+  });
+
+// Profit reports > Menu Engineering (Premium: profit_insights): each product's margin against how
+// much it sells, as stars / workhorses / puzzles / dogs. group: 'category' | 'all'
+// -> { group, groups, products, unclassified, materials, totals, classes, basis, shiftFilter,
+//      currency, filters } (controllers/menuEngineeringController.js)
+export const fetchMenuEngineeringReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+  shifts = null,
+  group = 'category',
+}) =>
+  post('/reports/profit/menu-engineering', {
+    from,
+    to,
+    group,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(shifts?.length ? { shifts } : {}),
+  });
+
+// the Menu Engineering Playground: a product's recipe, price and tax at a branch, and its
+// materials' batches and costs -> { branch, product, price, materials, currency }
+export const fetchMenuEngineeringPlaygroundService = ({ product, branchId }) =>
+  post('/reports/profit/menu-engineering/playground', { product, branchId });
+
+// Profit reports > Price-change impact: supplier cost, tax and price changes in the period, each
+// worth so much a month at the last 28 days' sales -> { events, totals, kinds, rate, includesTax,
+// currency, filters } (controllers/priceChangeController.js)
+export const fetchPriceChangeReportService = ({ from, to, branchIds = [] }) =>
+  post('/reports/profit/price-changes', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// the real figures of `products` in the `days` before and after a change at `at`
+// -> { before, after, days, products: [{ _id, name, before, after }] }
+export const fetchPriceChangeCompareService = ({
+  at,
+  products,
+  branchIds = [],
+  days = 28,
+}) =>
+  post('/reports/profit/price-changes/compare', {
+    at,
+    products,
+    days,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Margin forecast: next month's sales and gross profit from the last 8 weeks'
+// sales and the latest batch costs -> { month, history, totals, recent, weeks, products, accuracy,
+// basis, currency, filters } (controllers/marginForecastController.js)
+export const fetchMarginForecastService = ({
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+}) =>
+  post('/reports/profit/forecast', {
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Product comparison: each product's profit and rank in the period and the one
+// compared, and what the ranking (mix) and each product's own margin (rate) did to the margin
+// -> { range, compare, products, totals, basis, currency, filters }
+// (controllers/productComparisonController.js)
+export const fetchProductComparisonService = ({
+  from,
+  to,
+  compare,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+}) =>
+  post('/reports/profit/product-comparison', {
+    from,
+    to,
+    compare,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Dashboard: sales and gross profit so far (today, this week, this month, this year) against the
+// same stretch of an earlier period (against 'previous' | 'lastYear'; Pro: report_compare)
+// -> { period, against, unit, compareLocked, now, before, change, currency, filters }
+// (controllers/profitSnapshotController.js)
+export const fetchProfitSnapshotService = ({ period, against }) =>
+  post('/reports/profit/gross/snapshot', { period, against });
+
+// Dashboard (Premium): supplier cost and tax rises of the last 14 days worth noticing, worst first
+// -> { days, events, more, total, monthlySales, currency } (controllers/priceChangeController.js)
+export const fetchCostAlertsService = () =>
+  post('/reports/profit/price-changes/alerts', {});
+
+// Dashboard (Premium): this month so far and the forecast for the rest
+// -> { month, soFar, rest, expected, lastMonth, change, spread, currency }
+// (controllers/marginForecastController.js)
+export const fetchMonthOutlookService = () =>
+  post('/reports/profit/forecast/month', {});
+
 // Profit reports > Packaging: packaging planned (recipes x sales) against used (the stock)
 // taxBasis 'net' | 'gross', discounts 'exclude' | 'include': the sales the gross profit is on
 export const fetchPackagingReportService = ({
