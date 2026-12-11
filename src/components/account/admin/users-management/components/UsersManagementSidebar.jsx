@@ -5,6 +5,7 @@ const BASE = '/pages/account/admin/users-management';
 const submenus = [
   { name: 'Create New User', link: '/create-user' },
   { name: 'View All Users', link: '/' },
+  { name: 'Permissions', link: '/permissions' },
 ];
 
 const UsersManagementSidebar = ({ selectedSubMenu, isOpen, setIsOpen }) => (

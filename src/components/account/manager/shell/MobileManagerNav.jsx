@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { FaEllipsisH, FaTimes } from 'react-icons/fa';
 import { useAuth } from '@/contexts/authContext';
 import {
-  MANAGER_MENU,
+  managerMenuFor,
   managerMenuHref,
   managerMenuNameForPath,
 } from './MANAGER_MENU';
@@ -19,8 +19,9 @@ const MobileManagerNav = () => {
 
   if (!user) return null;
 
-  const tabs = MANAGER_MENU.filter((m) => m.mobileTab);
-  const more = MANAGER_MENU.filter((m) => !m.mobileTab);
+  const menu = managerMenuFor(user);
+  const tabs = menu.filter((m) => m.mobileTab);
+  const more = menu.filter((m) => !m.mobileTab);
   const moreActive = more.some((m) => m.name === activeMenu);
   const go = (menu) => {
     setMoreOpen(false);

@@ -12,6 +12,7 @@ import {
   FaUserTag,
   FaUserCircle,
   FaUserClock,
+  FaReceipt,
 } from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
@@ -95,6 +96,18 @@ export const MANAGER_MENU = [
     description:
       'Choose where each of your staff works: the till, or a production station.',
   },
+  {
+    // only for managers an admin gave the Expenses permission (managerMenuFor)
+    name: 'expenses',
+    Icon: FaReceipt,
+    ActiveIcon: FaReceipt,
+    link: '/expenses',
+    label: 'Expenses',
+    shortLabel: 'Expenses',
+    requiredAccess: 'Expenses_Management',
+    description:
+      'Record the running costs of your branches: rent, salaries, light, fuel and more.',
+  },
   // the admin screens a manager shares (utilities/accountArea.jsx): their branches only
   {
     name: 'purchases-and-supply',
@@ -157,6 +170,16 @@ export const MANAGER_MENU = [
       'Your sales point PIN (to use the sales point), password, sign-in codes and sessions.',
   },
 ];
+
+// the items this manager may open: an item with requiredAccess needs that permission
+export const managerMenuFor = (user) =>
+  MANAGER_MENU.filter(
+    (menu) =>
+      !menu.requiredAccess ||
+      (user?.accessLevel || []).some(
+        (a) => a.accessGranted && a.accessName === menu.requiredAccess
+      )
+  );
 
 export const managerMenuHref = (menu) => `${MANAGER_BASE_PATH}${menu.link}`;
 

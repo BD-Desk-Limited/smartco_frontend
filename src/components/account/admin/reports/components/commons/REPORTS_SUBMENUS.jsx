@@ -28,12 +28,13 @@ export const REPORTS_SUBMENUS = [
     name: 'operational-reports',
     label: 'Operational Reports',
     link: BASE_URL,
-    /* ---speed of service under here, pending order effect, void, scheduled order fulfilment rate */
+    /* ---speed of service(how long it took to attend to customers. (filteres by can be filtered by sellers. and shift)), pending order effect, void, scheduled order fulfilment rate, product projection(what to make available and when) */
   },
   {
     name: 'staff-reports',
     label: 'Staff Reports',
     link: BASE_URL,
+    /* staff slaes and production performance. high sales, profit, customer registrations(retention. accuracy(yield efficiency with expected yield), waste minimisation, and availability for production staff) */
   },
 ];
 

@@ -532,6 +532,32 @@ export const fetchCostAlertsService = () =>
 export const fetchMonthOutlookService = () =>
   post('/reports/profit/forecast/month', {});
 
+// Profit reports > Rewards and discounts: what cash rewards and free items cost (free items at
+// their stock cost), the margin with and without them, and who came back
+// -> { totals, promos, branches, sellers, loyalty, trend, currency, filters }
+// (controllers/rewardsProfitController.js)
+export const fetchRewardsProfitService = ({ from, to, branchIds = [] }) =>
+  post('/reports/profit/rewards', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Pricing check: products below their target margin, the shelf price that would
+// make it, and what it is worth a month. targets: { margin, rounding, categories: [{ category,
+// margin }] } to try before saving (null: the saved ones)
+// -> { rows, totals, targets, roundings, categories, includesTax, rate, currency, filters, canSave }
+// (controllers/pricingCheckController.js)
+export const fetchPricingCheckService = ({ branchIds = [], targets = null }) =>
+  post('/reports/profit/pricing-check', {
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(targets ? { targets } : {}),
+  });
+
+// save the target margins (admins with Reports access) -> { targets }
+export const savePricingTargetsService = (targets) =>
+  send('PUT', '/reports/profit/pricing-check/targets', targets);
+
 // Profit reports > Packaging: packaging planned (recipes x sales) against used (the stock)
 // taxBasis 'net' | 'gross', discounts 'exclude' | 'include': the sales the gross profit is on
 export const fetchPackagingReportService = ({
@@ -592,3 +618,15 @@ export const fetchSalesByShiftReportService = ({
 // -> { totals, shifts, byMaterial, byStaff, currency, filters, truncated }
 export const fetchShiftVariancesReportService = ({ from, to, branchIds }) =>
   post('/reports/inventory/shift-variances', toBody({ from, to, branchIds }));
+
+// Profit reports > Net profit (Pro): gross profit less the expenses, step by step (EBITDA, EBIT),
+// break-even, by branch, by category, the trend; compare: { from, to } | null
+// -> { range, totals, branches, categories, trend, breakEven, expenseCount, compare, change,
+//      currency, filters } (controllers/netProfitController.js)
+export const fetchNetProfitService = ({ from, to, branchIds = [], compare }) =>
+  post('/reports/profit/net', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(compare ? { compare } : {}),
+  });

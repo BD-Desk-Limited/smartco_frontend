@@ -12,6 +12,7 @@ import {
   FaExchangeAlt,
   FaMoneyCheckAlt,
   FaUserClock,
+  FaReceipt,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -48,6 +49,15 @@ export const ADMIN_MENU = [
     shortLabel: 'Banking',
     feature: 'cash_reconciliation', // plan feature: shown with a lock without it
     requiredAccess: 'Finance_Management',
+  },
+  {
+    // running costs that are not stock (every plan); the Net profit report uses them
+    name: 'expenses',
+    Icon: FaReceipt,
+    ActiveIcon: FaReceipt,
+    link: '/expenses',
+    label: 'Expenses',
+    requiredAccess: 'Expenses_Management',
   },
   {
     name: 'purchases-and-supply',

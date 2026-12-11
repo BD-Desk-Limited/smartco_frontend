@@ -5,7 +5,7 @@ import { FaChevronRight, FaChevronLeft, FaLock } from 'react-icons/fa';
 import { usePlan } from '@/utilities/planFeatures';
 import { useAuth } from '@/contexts/authContext';
 import {
-  MANAGER_MENU,
+  managerMenuFor,
   managerMenuHref,
   managerMenuNameForPath,
   managerRoleLabel,
@@ -87,7 +87,7 @@ const ManagerSideBar = () => {
 
         <div className="h-full flex flex-col justify-between w-full text-text-white">
           <div className="flex flex-col gap-1">
-            {MANAGER_MENU.map((menu) => {
+            {managerMenuFor(user).map((menu) => {
               const active = activeMenu === menu.name;
               const Icon = active ? menu.ActiveIcon : menu.Icon;
               return (

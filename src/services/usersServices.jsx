@@ -345,3 +345,84 @@ export const confirmMyContactChangeService = (codes) =>
     codes,
     'Could not change your contact details.'
   );
+
+// Permissions page (User management): who has what, who gave it, who may give it.
+const permissions = async (method, path, body, fallback) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/users${path}`,
+      {
+        method,
+        headers: {
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          Authorization: `Bearer ${getToken()}`,
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return { error: payload.message || fallback };
+  } catch (error) {
+    console.error(fallback, error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// -> { data: { permissions, users: [{ ..., cells: { [name]: { granted, canGrant, grantedBy, grantedOn } } }], viewer } }
+export const fetchPermissionsService = () =>
+  permissions('GET', '/permissions', null, 'Could not load permissions.');
+
+// one change -> { data: { user (the row), changes, review (their grants to keep or take) } }
+export const changePermissionService = (
+  userId,
+  { accessName, granted, canGrant }
+) =>
+  permissions(
+    'PATCH',
+    `/${userId}/permissions`,
+    { accessName, granted, canGrant },
+    'Could not change the permission.'
+  );
+
+// the grants someone made that they can no longer give -> { data: { from, items } }
+export const fetchGrantReviewService = (userId) =>
+  permissions(
+    'GET',
+    `/permissions/review/${userId}`,
+    null,
+    'Could not load the grants to review.'
+  );
+
+// items: [{ user, accessName, keep }] -> { data: { done, skipped } }
+export const applyGrantReviewService = (from, items) =>
+  permissions(
+    'POST',
+    '/permissions/review',
+    { from, items },
+    'Could not save the review.'
+  );
+
+// apply false: the list only -> { data: { from, days, items } }; apply true -> { data: { done, skipped } }
+export const undoGrantsService = (userId, days, apply = false) =>
+  permissions(
+    'POST',
+    '/permissions/undo',
+    { userId, days, apply },
+    'Could not undo the grants.'
+  );
+
+// -> { data: { items, more, next } }
+export const fetchPermissionsLogService = ({ user, by, before } = {}) => {
+  const query = new URLSearchParams(
+    Object.entries({ user, by, before }).filter(([, v]) => v)
+  ).toString();
+  return permissions(
+    'GET',
+    `/permissions/log${query ? `?${query}` : ''}`,
+    null,
+    'Could not load the activity.'
+  );
+};
