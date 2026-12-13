@@ -553,7 +553,7 @@ const SalesBySeller = ({ filters, onLoaded }) => {
                       s.branches.map((b) => (
                         <tr
                           key={b._id}
-                          className="bg-gray-shadow10/60 text-xs text-text-black"
+                          className="bg-gray-shadow10 text-xs text-text-black"
                         >
                           <td className={td} />
                           <td

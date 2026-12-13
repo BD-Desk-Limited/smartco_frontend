@@ -4,6 +4,10 @@ import { useRouter, usePathname } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { getUserService } from '@/services/authServices';
 import { logoutService } from '@/services/sessionServices';
+import {
+  rememberReceiptNotes,
+  withSavedReceiptNotes,
+} from '@/utilities/receiptNotes';
 
 // Create a context for authentication
 const AuthContext = createContext(null);
@@ -51,7 +55,7 @@ export const AuthProvider = ({ children }) => {
 
           if (isOfflineMode && isSalesPointRoute) {
             localStorage.setItem('userMode', 'offline');
-            setUser(decodedToken);
+            setUser(withSavedReceiptNotes(decodedToken));
             setIsLoading(false);
             return;
           }
@@ -61,6 +65,7 @@ export const AuthProvider = ({ children }) => {
           if (!isCurrent) return;
 
           if (userData?.data) {
+            rememberReceiptNotes(userData.data);
             setUser(userData.data);
             setIsLoading(false);
             return;
@@ -72,7 +77,7 @@ export const AuthProvider = ({ children }) => {
 
           if (isSalesPointRoute && hasRecoverableFetchError) {
             localStorage.setItem('userMode', 'offline');
-            setUser(decodedToken);
+            setUser(withSavedReceiptNotes(decodedToken));
             setIsLoading(false);
             return;
           }

@@ -55,7 +55,10 @@ const COMPARE = [
 
 // the steps from sales to net profit: [key, label, sign, note, total?]
 const STEPS = [
-  ['sales', 'Sales', '', 'Before tax, after discounts'],
+  ['grossSales', 'Gross sales', '', 'What customers paid, with tax'],
+  ['vat', 'VAT', '−', 'Collected for the government: not yours'],
+  ['otherTaxes', 'Other taxes', '−', 'Products’ own tax and any other tax'],
+  ['sales', 'Sales', '=', 'Before tax, after discounts', true],
   [
     'costOfSales',
     'Cost of sales',
@@ -110,6 +113,10 @@ const NetProfit = ({ filters, onLoaded }) => {
   const expensesLink = pathname.includes('/manager/')
     ? '/pages/account/manager/expenses'
     : '/pages/account/admin/expenses';
+  // how the VAT was worked out: Tax Management (admins with Tax access)
+  const vatLink = pathname.includes('/manager/')
+    ? null
+    : '/pages/account/admin/tax-management/vat-report';
   const [mode, setMode] = useState('');
   const compare = useMemo(
     () =>
@@ -266,7 +273,7 @@ const NetProfit = ({ filters, onLoaded }) => {
         <Kpi
           label="Sales"
           value={money(t.sales)}
-          note="Before tax"
+          note={`Before tax · ${money(t.grossSales)} with tax`}
           change={data.change?.sales}
         />
         <Kpi
@@ -296,8 +303,16 @@ const NetProfit = ({ filters, onLoaded }) => {
       {/* from sales to net profit */}
       <section className="mx-3 sm:mx-5 rounded-xl border border-gray-border overflow-x-auto">
         <h3 className="px-3 pt-3 text-sm font-semibold">
-          From sales to net profit
+          From gross sales to net profit
         </h3>
+        {vatLink && t.vat > 0 && (
+          <p className="px-3 text-xs text-text-gray">
+            How the VAT was worked out, down to each item sold:{' '}
+            <Link href={vatLink} className="text-brand-blue hover:underline">
+              Tax Management › VAT report
+            </Link>
+          </p>
+        )}
         <table className="w-full text-sm mt-2">
           <thead className="bg-gray-shadow10 text-left">
             <tr>
@@ -311,7 +326,7 @@ const NetProfit = ({ filters, onLoaded }) => {
             {STEPS.map(([key, label, sign, note, total]) => (
               <tr
                 key={key}
-                className={`border-t border-gray-border ${total ? 'bg-gray-shadow10/40 font-semibold' : ''}`}
+                className={`border-t border-gray-border ${total ? 'bg-gray-shadow10 font-semibold' : ''}`}
               >
                 <td className={`${td} whitespace-normal`}>
                   <span className="inline-block w-4 text-text-gray">
@@ -333,7 +348,7 @@ const NetProfit = ({ filters, onLoaded }) => {
                   {money(t[key])}
                 </td>
                 <td className={`${td} text-right tabular-nums text-text-gray`}>
-                  {key === 'sales' ? '' : ofSales(t[key])}
+                  {['grossSales', 'sales'].includes(key) ? '' : ofSales(t[key])}
                 </td>
                 {ct && (
                   <td

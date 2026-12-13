@@ -13,9 +13,15 @@ import {
   raiseTransferService,
 } from '@/services/transferServices';
 import ErrorInterface from '@/components/account/common/errorInterface';
+import { useDraft } from '@/contexts/draftsContext';
 
+// keys stay unique next to rows restored from a saved draft
 let lineKey = 0;
-const newLine = () => ({ key: ++lineKey, batchId: '', quantity: '' });
+const newLine = () => ({
+  key: `${Date.now()}-${++lineKey}`,
+  batchId: '',
+  quantity: '',
+});
 
 const describe = (b) =>
   [
@@ -34,23 +40,51 @@ const RaiseTransferModal = ({
   onClose,
   onRaised,
 }) => {
-  const [fromBranch, setFromBranch] = useState(userBranches[0]?._id || '');
-  const [toBranch, setToBranch] = useState('');
+  // kept as a draft (drafts context): closing the form or leaving the page loses nothing
+  const [draft, setDraft, clearDraft] = useDraft('transfer', null);
+  const [restored, setRestored] = useState(() =>
+    Boolean(draft?.lines?.some((l) => l.batchId || l.quantity !== ''))
+  );
+  const ownBranch = (id) => userBranches.some((b) => b._id === id);
+  const fromBranch = ownBranch(draft?.fromBranch)
+    ? draft.fromBranch
+    : userBranches[0]?._id || '';
+  const toBranch = draft?.toBranch || '';
+  const lines = draft?.lines?.length ? draft.lines : [newLine()];
+  const note = draft?.note || '';
+  const patchDraft = (patch) =>
+    setDraft((prev) => ({
+      fromBranch,
+      toBranch,
+      lines,
+      note,
+      ...(prev || {}),
+      ...(typeof patch === 'function' ? patch(prev || { lines }) : patch),
+    }));
+  const setToBranch = (value) => patchDraft({ toBranch: value });
+  const setNote = (value) => patchDraft({ note: value });
+  const setLines = (update) =>
+    patchDraft((prev) => ({
+      lines:
+        typeof update === 'function'
+          ? update(prev.lines?.length ? prev.lines : lines)
+          : update,
+    }));
+  // batches differ per branch, so the rows start again
+  const setFromBranch = (value) =>
+    patchDraft({ fromBranch: value, lines: [newLine()] });
   const [batches, setBatches] = useState([]);
   const [loadingBatches, setLoadingBatches] = useState(false);
-  const [lines, setLines] = useState([newLine()]);
   const [filter, setFilter] = useState('');
-  const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // the batch list follows the source branch; rows reset because batches differ per branch
+  // the batch list follows the source branch (its rows are reset in setFromBranch)
   useEffect(() => {
     const fetchBadges = async () => {
       if (!fromBranch) return;
       let cancelled = false;
       setLoadingBatches(true);
-      setLines([newLine()]);
       setError('');
       await fetchTransferableBatchesService(fromBranch).then((res) => {
         if (cancelled) return;
@@ -125,6 +159,7 @@ const RaiseTransferModal = ({
     });
     setSubmitting(false);
     if (res.error) return setError(String(res.error));
+    clearDraft(); // raised: the draft is done
     onRaised?.(res.data);
   };
 
@@ -150,6 +185,22 @@ const RaiseTransferModal = ({
         branch with its original cost and expiry. Nothing changes at either
         branch until the receiver accepts.
       </p>
+      {restored && (
+        <p className="mb-4 rounded-md bg-blue-shadow10 px-3 py-2 text-text-black flex flex-wrap items-center justify-between gap-2">
+          <span>Your unfinished transfer is back, as you left it.</span>
+          <button
+            type="button"
+            onClick={() => {
+              clearDraft();
+              setRestored(false);
+              setError('');
+            }}
+            className="text-xs underline text-text-gray hover:text-error"
+          >
+            Clear the form
+          </button>
+        </p>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         <label className="flex flex-col gap-1 font-semibold">

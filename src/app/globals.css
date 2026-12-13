@@ -3,6 +3,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tables: the first column stays in view when a table scrolls sideways.
+   Each frozen cell takes its row's background (a row takes its table's: white, unless the table,
+   row or cell sets one), so what scrolls under it is hidden. :where() keeps these rules weaker than
+   any class, so a table's own bg-* / position classes still win. Opt out: class "no-freeze"
+   (ResponsiveTable freezes its own first column). Row backgrounds must be solid (no bg-x/40). */
+:where(table:not(.no-freeze)) {
+  background-color: #fff;
+}
+:where(table:not(.no-freeze) > thead, table:not(.no-freeze) > tbody, table:not(.no-freeze) > tfoot),
+:where(table:not(.no-freeze) > thead > tr, table:not(.no-freeze) > tbody > tr, table:not(.no-freeze) > tfoot > tr) {
+  background-color: inherit;
+}
+:where(table:not(.no-freeze) > thead > tr > :first-child, table:not(.no-freeze) > tbody > tr > :first-child, table:not(.no-freeze) > tfoot > tr > :first-child) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: inherit;
+}
+:where(table:not(.no-freeze) > thead > tr > :first-child) {
+  z-index: 2;
+}
+
 .phoneInput {
   width: 100%;
   outline: none;

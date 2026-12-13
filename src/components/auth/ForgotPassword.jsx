@@ -1,3 +1,4 @@
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -61,7 +62,7 @@ const ForgotPassword = () => {
             </label>
             <input
               type="email"
-              placeholder="email/phone number"
+              placeholder={`email or ${PHONE_PLACEHOLDER}`}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}

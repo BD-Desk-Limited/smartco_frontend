@@ -3,7 +3,13 @@ import { useBulkbranchUpload } from '@/contexts/bulkBranchUploadContext';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import * as XLSX from 'xlsx';
-import { verifyEmail, verifyInputText } from '@/utilities/verifyInput';
+import {
+  verifyEmail,
+  verifyInputText,
+  verifyPhoneNumber,
+  phoneFromExcel,
+  PHONE_HINT,
+} from '@/utilities/verifyInput';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import SubHeader from '@/components/account/admin/shell/SubHeader';
 import BranchSidebar from './BranchSideBar';
@@ -145,10 +151,9 @@ const BulkBranchUpload = ({ pageDescription }) => {
           error: `branch phone number is required for row ${index + 1}`,
           row: index + 1,
         });
-      }
-      if (!verifyInputText(branch.phoneNumber).passed) {
+      } else if (!verifyPhoneNumber(branch.phoneNumber).passed) {
         error.phoneNumber.push({
-          error: `${verifyInputText(branch.phoneNumber).message} for phone number on row ${index + 1}`,
+          error: `${verifyPhoneNumber(branch.phoneNumber).message} (row ${index + 1})`,
           row: index + 1,
         });
       }
@@ -261,7 +266,7 @@ const BulkBranchUpload = ({ pageDescription }) => {
               address: branch.Address,
               branchId: branch.Branch_Id,
               email: branch.Email,
-              phoneNumber: branch.Phone_Number,
+              phoneNumber: phoneFromExcel(branch.Phone_Number),
               band: branch.Band,
               taxBand: branch.Tax_Band,
               taxRate: branch.Tax_Rate,
@@ -344,6 +349,9 @@ const BulkBranchUpload = ({ pageDescription }) => {
               </span>
               <span className="text-success font-semibold my-2 text-xs">
                 Upload your filled excel template
+              </span>
+              <span className="text-text-gray text-xs text-center">
+                Phone numbers: {PHONE_HINT}
               </span>
 
               <div

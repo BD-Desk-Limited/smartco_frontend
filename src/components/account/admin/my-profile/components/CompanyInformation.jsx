@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaEdit } from 'react-icons/fa';
 import { useAuth } from '@/contexts/authContext';
@@ -76,6 +78,7 @@ const FormField = ({
   value,
   onChange,
   placeholder,
+  hint,
 }) => (
   <label htmlFor={id} className="text-sm font-semibold text-text-gray">
     {label}
@@ -87,6 +90,7 @@ const FormField = ({
       onChange={(e) => onChange(id, e.target.value)}
       className={inputClass}
     />
+    {hint}
   </label>
 );
 
@@ -153,7 +157,7 @@ const CompanyInformation = () => {
     if (!emailCheck.passed) return emailCheck.message;
     const phoneCheck = verifyPhoneNumber(form.phoneNumber.trim());
     if (!phoneCheck.passed) {
-      return `${phoneCheck.message} Use the international format, e.g. +2348012345678.`;
+      return `${phoneCheck.message}`;
     }
     return null;
   };
@@ -323,7 +327,8 @@ const CompanyInformation = () => {
             id="phoneNumber"
             label="Phone Number"
             value={form.phoneNumber}
-            placeholder="+2348012345678"
+            placeholder={PHONE_PLACEHOLDER}
+            hint={<PhoneHint />}
             onChange={handleFieldChange}
           />
           <FormField

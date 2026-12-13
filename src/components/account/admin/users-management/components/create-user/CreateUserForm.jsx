@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import React from 'react';
 
 const CreateUserForm = ({formData, setFormData}) => {
@@ -37,8 +39,10 @@ const CreateUserForm = ({formData, setFormData}) => {
           type="tel" 
           value={formData.phoneNumber} 
           onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} 
+          placeholder={PHONE_PLACEHOLDER}
           className='border border-brand-gray rounded-md px-3 py-2 focus:outline-none focus:border-brand-blue transition-all duration-300 ease-in-out'
         />
+        <PhoneHint className='mt-1' />
       </div>
     </div>
   )

@@ -437,7 +437,7 @@ const ReviewItem = ({
 
               <section className="flex flex-col gap-1">
                 <h4 className="font-semibold">How it moved</h4>
-                <table className="w-full max-w-md">
+                <table className="no-freeze w-full max-w-md">
                   <tbody>
                     <MoveRow
                       strong
@@ -507,7 +507,7 @@ const ReviewItem = ({
                     <h5 className="font-semibold text-amber-900">
                       With what is waiting for approval
                     </h5>
-                    <table className="w-full max-w-md">
+                    <table className="no-freeze w-full max-w-md">
                       <tbody>
                         <MoveRow
                           label="Expected at the count"
@@ -551,7 +551,7 @@ const ReviewItem = ({
 
               <section className="rounded-lg bg-blue-50 p-3 flex flex-col gap-2">
                 <h4 className="font-semibold">Variance outcome</h4>
-                <table className="w-full max-w-md">
+                <table className="no-freeze w-full max-w-md">
                   <tbody>
                     <tr>
                       <td className="py-0.5 pr-3">

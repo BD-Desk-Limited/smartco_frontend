@@ -470,7 +470,7 @@ const PriceChanges = ({ filters, onLoaded }) => {
                     </td>
                   </tr>
                   {isOpen && (
-                    <tr className="bg-gray-shadow10/50">
+                    <tr className="bg-gray-shadow10">
                       <td colSpan={8} className="px-3 sm:px-6 py-3">
                         {e.products.length === 0 ? (
                           <p className="text-xs text-text-gray">

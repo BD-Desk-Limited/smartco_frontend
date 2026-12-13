@@ -212,3 +212,69 @@ export const deleteTaxRateEntryService = async (taxBandId, rateEntryId) => {
     return { error: 'error deleting tax rate entry, please try again' };
   }
 };
+
+// VAT report (Tax Management): how the VAT on sales was arrived at (controllers/taxReportController.js)
+const postVat = async (path, body, fallback) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/tax-bands/report/vat${path}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(body),
+      }
+    );
+    if (body.format === 'csv') {
+      if (response.ok) return { data: await response.blob() };
+      const payload = await response.json().catch(() => ({}));
+      return { error: payload.message || fallback };
+    }
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data };
+    return { error: payload.message || fallback };
+  } catch (error) {
+    console.error(fallback, error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// { from, to, branchIds? } -> { totals, byRate, byBranch, byPeriod, byProduct, checks, currency, filters }
+export const fetchVatReportService = ({ from, to, branchIds = [] }) =>
+  postVat(
+    '',
+    { from, to, ...(branchIds.length ? { branchIds } : {}) },
+    'Could not load the VAT report.'
+  );
+
+// every sold line: filters { product, branch, day, rate ('exempt' | 'none' | number), orderId,
+// checksOnly }, page, pageSize -> { items, total, page, pages, sums }
+export const fetchVatLinesService = ({ from, to, branchIds = [], ...rest }) =>
+  postVat(
+    '/lines',
+    { from, to, ...(branchIds.length ? { branchIds } : {}), ...rest },
+    'Could not load the sold lines.'
+  );
+
+// the same lines as a CSV file -> { data: Blob }
+export const downloadVatLinesService = ({
+  from,
+  to,
+  branchIds = [],
+  ...rest
+}) =>
+  postVat(
+    '/lines',
+    {
+      from,
+      to,
+      ...(branchIds.length ? { branchIds } : {}),
+      ...rest,
+      format: 'csv',
+    },
+    'Could not download the lines.'
+  );

@@ -24,6 +24,15 @@ const formatPrice = (price) =>
  *   arrive formatted with it)
  * @returns {void}
  */
+// the footer is the company's own text (Receipt notes): shown as text, its line breaks kept
+const footerHtml = (text) =>
+  String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, '<br />');
+
 const printReceipt = ({
   currency = '',
   metaData,
@@ -148,7 +157,7 @@ const printReceipt = ({
                 </ul>
                 
                 <span style="font-style: italic; font-weight: bold;">You were served by: ${metaData?.cashierName || ' '}</span><br />
-                <span style="font-style: italic;">${footer || ''}</span><br />
+                <span style="font-style: italic;">${footerHtml(footer)}</span><br />
             </div>
             <div style="text-align: center; margin-top: 10px;">
                 <svg id="barcode"></svg>

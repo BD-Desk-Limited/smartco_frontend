@@ -18,7 +18,6 @@ import {
   subtotal,
 } from '../cart/CartBillCalculationFunctions';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
-import { SCHEDULED_PRICE_NOTICE } from './PaymentProgress';
 import { methodLabel } from '@/utilities/paymentMethods';
 
 const SuccessfulPaymentDisplay = ({
@@ -32,6 +31,7 @@ const SuccessfulPaymentDisplay = ({
   handlePrintReceipt,
   handleSendReceipt,
   isScheduled,
+  note = '', // the company's advance order note, shown under the estimated total
   unpaidBalance,
   orderDateString,
   orderTime,
@@ -125,9 +125,9 @@ const SuccessfulPaymentDisplay = ({
             </strong>
             {commaNumberFormat(paymentData?.total, 2)}
           </p>
-          {isScheduled && (
-            <p className="text-xs text-text-gray mt-1">
-              {SCHEDULED_PRICE_NOTICE}
+          {isScheduled && note && (
+            <p className="text-xs text-text-gray mt-1 whitespace-pre-line">
+              {note}
             </p>
           )}
         </div>

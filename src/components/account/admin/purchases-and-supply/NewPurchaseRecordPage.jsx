@@ -15,7 +15,7 @@ const NewPurchaseRecordPage = () => {
 
   return (
     <div className="flex flex-row gap-0 bg-background-1 relative">
-      <div className="w-full h-full overflow-y-auto ">
+      <div className="w-full">
         <NewPurchaseRecord pageDescription={pageDescription} />
       </div>
     </div>

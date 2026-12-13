@@ -96,8 +96,9 @@ const EnterQuantityPannel = ({
       packs: material.packs || [],
     };
 
+    // newest on top, so the item just added is in view
     const addItem = () => {
-      updatedItemsList = [...existingItems, newItem];
+      updatedItemsList = [newItem, ...existingItems];
     };
 
     const updateItem = () => {
@@ -128,7 +129,8 @@ const EnterQuantityPannel = ({
 
   const onClose = (e) => {
     setOpenEnterQuantityPannel(false);
-    material.isUpdate && onCloseSelectItemPannel(e); // Close the SelectItemPannel if editing an item
+    // editing or scanned: the list behind was never wanted, close it too
+    (material.isUpdate || material.fromScan) && onCloseSelectItemPannel(e);
   };
 
   return (

@@ -173,188 +173,191 @@ const PurchasesAndSupplyFilters = ({
           leading={searchBox('flex w-full')}
           onApply={applyFilters}
         >
-        <div className="flex flex-col md:flex-row gap-3 md:gap-2 md:items-center w-full justify-between">
-          {/* Search (md+; phones get it next to the Filters button) */}
-          {searchBox('hidden md:flex md:w-1/2')}
+          <div className="flex flex-col md:flex-row gap-3 md:gap-2 md:items-center w-full justify-between">
+            {/* Search (md+; phones get it next to the Filters button) */}
+            {searchBox('hidden md:flex md:w-1/2')}
 
-          {/* Branches multi-selects */}
-          {branches.length > 0 && (
-            <div className="w-full md:w-1/4 relative">
-              <div
-                onClick={toggleBranchesDropdown}
-                className="focus:outline-none cursor-pointer whitespace-nowrap h-10 md:h-8 px-2 border border-gray-border rounded-md flex flex-row justify-between items-center text-sm text-text-gray w-full relative"
-              >
-                <FaHome
-                  aria-hidden="true"
-                  className="mr-2 text-brand-blue text-base"
-                />
-                <button>
-                  {countLabel(
-                    draftFilters.branches?.length,
-                    'Branch',
-                    'Branches'
+            {/* Branches multi-selects */}
+            {branches.length > 0 && (
+              <div className="w-full md:w-1/4 relative">
+                <div
+                  onClick={toggleBranchesDropdown}
+                  className="focus:outline-none cursor-pointer whitespace-nowrap h-10 md:h-8 px-2 border border-gray-border rounded-md flex flex-row justify-between items-center text-sm text-text-gray w-full relative"
+                >
+                  <FaHome
+                    aria-hidden="true"
+                    className="mr-2 text-brand-blue text-base"
+                  />
+                  <button>
+                    {countLabel(
+                      draftFilters.branches?.length,
+                      'Branch',
+                      'Branches'
+                    )}
+                  </button>
+                  {branches.length > 1 && branchesOpen ? (
+                    <FaChevronLeft className="ml-1" />
+                  ) : (
+                    <FaChevronDown className="ml-1" />
                   )}
-                </button>
-                {branches.length > 1 && branchesOpen ? (
-                  <FaChevronLeft className="ml-1" />
-                ) : (
-                  <FaChevronDown className="ml-1" />
+                </div>
+
+                {branchesOpen && (
+                  <div className="md:absolute z-10 bg-white border border-gray-border rounded-md mt-1 p-2 shadow-md md:min-w-[200px] max-h-72 overflow-y-auto scrollbar-thin">
+                    <label className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1 bg-blue-shadow10">
+                      <input
+                        type="checkbox"
+                        checked={allBranchesSelected}
+                        ref={(el) => {
+                          if (el) el.indeterminate = someBranchesSelected;
+                        }}
+                        onChange={toggleAllBranches}
+                      />
+                      <span>All Branches</span>
+                    </label>
+                    {branches.length > 1 &&
+                      userBranches?.map((branch) => (
+                        <label
+                          key={branch._id}
+                          className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={
+                              draftFilters.branches.includes(branch._id) ||
+                              allBranchesSelected
+                            }
+                            onChange={() => toggleBranch(branch._id)}
+                          />
+                          <span>{branch.name}</span>
+                        </label>
+                      ))}
+                  </div>
                 )}
               </div>
+            )}
 
-              {branchesOpen && (
-                <div className="md:absolute z-10 bg-white border border-gray-border rounded-md mt-1 p-2 shadow-md md:min-w-[200px] max-h-72 overflow-y-auto scrollbar-thin">
-                  <label className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1 bg-blue-shadow10">
-                    <input
-                      type="checkbox"
-                      checked={allBranchesSelected}
-                      ref={(el) => {
-                        if (el) el.indeterminate = someBranchesSelected;
-                      }}
-                      onChange={toggleAllBranches}
-                    />
-                    <span>All Branches</span>
-                  </label>
-                  {branches.length > 1 &&
-                    userBranches?.map((branch) => (
-                      <label
-                        key={branch._id}
-                        className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={
-                            draftFilters.branches.includes(branch._id) ||
-                            allBranchesSelected
-                          }
-                          onChange={() => toggleBranch(branch._id)}
-                        />
-                        <span>{branch.name}</span>
-                      </label>
-                    ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Suppliers multi-selects */}
-          {suppliers.length > 0 && (
-            <div className="w-full md:w-1/4 relative">
-              <div
-                onClick={toggleSuppliersDropdown}
-                className="focus:outline-none cursor-pointer whitespace-nowrap h-10 md:h-8 px-2 border border-gray-border rounded-md flex flex-row justify-between items-center text-sm text-text-gray w-full relative"
-              >
-                <FaShippingFast
-                  aria-hidden="true"
-                  className="mr-2 text-brand-blue text-base"
-                />
-                <button>
-                  {countLabel(
-                    draftFilters.suppliers?.length,
-                    'Supplier',
-                    'Suppliers'
+            {/* Suppliers multi-selects */}
+            {suppliers.length > 0 && (
+              <div className="w-full md:w-1/4 relative">
+                <div
+                  onClick={toggleSuppliersDropdown}
+                  className="focus:outline-none cursor-pointer whitespace-nowrap h-10 md:h-8 px-2 border border-gray-border rounded-md flex flex-row justify-between items-center text-sm text-text-gray w-full relative"
+                >
+                  <FaShippingFast
+                    aria-hidden="true"
+                    className="mr-2 text-brand-blue text-base"
+                  />
+                  <button>
+                    {countLabel(
+                      draftFilters.suppliers?.length,
+                      'Supplier',
+                      'Suppliers'
+                    )}
+                  </button>
+                  {suppliers.length > 1 && suppliersOpen ? (
+                    <FaChevronLeft className="ml-1" />
+                  ) : (
+                    <FaChevronDown className="ml-1" />
                   )}
-                </button>
-                {suppliers.length > 1 && suppliersOpen ? (
-                  <FaChevronLeft className="ml-1" />
-                ) : (
-                  <FaChevronDown className="ml-1" />
+                </div>
+
+                {suppliersOpen && (
+                  <div className="md:absolute z-10 bg-white border border-gray-border rounded-md mt-1 p-2 shadow-md w-full max-h-72 overflow-y-auto scrollbar-thin">
+                    <label className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1 bg-blue-shadow10">
+                      <input
+                        type="checkbox"
+                        checked={allSuppliersSelected}
+                        ref={(el) => {
+                          if (el) el.indeterminate = someSuppliersSelected;
+                        }}
+                        onChange={toggleAllSuppliers}
+                      />
+                      <span>All Suppliers</span>
+                    </label>
+                    <label className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1 bg-blue-shadow10">
+                      <input
+                        type="checkbox"
+                        checked={includesOpenMarket || allSuppliersSelected}
+                        onChange={toggleIncludeOpenMarkets}
+                      />
+                      <span>Open market purchases</span>
+                    </label>
+                    {suppliers.length > 1 &&
+                      allSuppliers?.map((supplier) => (
+                        <label
+                          key={supplier._id}
+                          className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={
+                              draftFilters.suppliers.includes(supplier._id) ||
+                              allSuppliersSelected
+                            }
+                            onChange={() => toggleSupplier(supplier._id)}
+                          />
+                          <span>{supplier.name}</span>
+                        </label>
+                      ))}
+                  </div>
                 )}
               </div>
+            )}
 
-              {suppliersOpen && (
-                <div className="md:absolute z-10 bg-white border border-gray-border rounded-md mt-1 p-2 shadow-md w-full max-h-72 overflow-y-auto scrollbar-thin">
-                  <label className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1 bg-blue-shadow10">
-                    <input
-                      type="checkbox"
-                      checked={allSuppliersSelected}
-                      ref={(el) => {
-                        if (el) el.indeterminate = someSuppliersSelected;
-                      }}
-                      onChange={toggleAllSuppliers}
-                    />
-                    <span>All Suppliers</span>
-                  </label>
-                  <label className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1 bg-blue-shadow10">
-                    <input
-                      type="checkbox"
-                      checked={includesOpenMarket || allSuppliersSelected}
-                      onChange={toggleIncludeOpenMarkets}
-                    />
-                    <span>Open market purchases</span>
-                  </label>
-                  {suppliers.length > 1 &&
-                    allSuppliers?.map((supplier) => (
-                      <label
-                        key={supplier._id}
-                        className="flex flex-row items-center gap-2 p-1 text-sm cursor-pointer border-b border-gray-border mb-1 pb-1"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={
-                            draftFilters.suppliers.includes(supplier._id) ||
-                            allSuppliersSelected
-                          }
-                          onChange={() => toggleSupplier(supplier._id)}
-                        />
-                        <span>{supplier.name}</span>
-                      </label>
-                    ))}
-                </div>
-              )}
+            {/* Date range */}
+            <div className="h-10 md:h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-sm text-text-gray w-full md:w-1/4 bg-white">
+              <FaCalendar
+                aria-hidden="true"
+                className="mr-2 text-brand-blue shrink-0"
+              />
+              <DatePicker
+                selectsRange
+                startDate={parseDate(draftFilters.from)}
+                endDate={parseDate(draftFilters.to)}
+                onChange={([from, to]) => {
+                  onChangeFilter('from', from ? formatDate(from) : '');
+                  onChangeFilter('to', to ? formatDate(to) : '');
+                }}
+                dateFormat="yyyy-MM-dd"
+                className="w-fit focus:outline-none cursor-pointer"
+                // the calendar opens at the top of the page, above the table and its sticky header
+                portalId="purchases-date-picker"
+                popperClassName="!z-[80]"
+                aria-label="Filter by date range"
+              />
             </div>
-          )}
 
-          {/* Date range */}
-          <div className="h-10 md:h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-sm text-text-gray w-full md:w-1/4 bg-white">
-            <FaCalendar aria-hidden="true" className="mr-2 text-brand-blue shrink-0" />
-            <DatePicker
-              selectsRange
-              startDate={parseDate(draftFilters.from)}
-              endDate={parseDate(draftFilters.to)}
-              onChange={([from, to]) => {
-                onChangeFilter('from', from ? formatDate(from) : '');
-                onChangeFilter('to', to ? formatDate(to) : '');
-              }}
-              dateFormat="yyyy-MM-dd"
-              className="w-fit focus:outline-none cursor-pointer"
-              // the calendar opens at the top of the page, above the table and its sticky header
-              portalId="purchases-date-picker"
-              popperClassName="!z-[80]"
-              aria-label="Filter by date range"
-            />
-          </div>
-
-          {/* Status */}
-          <div className="flex flex-row gap-2 text-sm w-full md:w-1/4 text-text-gray">
-            <div className="h-10 md:h-8 px-1 border border-gray-border rounded-md flex flex-row items-center w-full md:w-auto bg-white">
-              <FaFilter aria-hidden="true" className="shrink-0" />
-              <select
-                value={draftFilters.status}
-                onChange={(e) => onChangeFilter('status', e.target.value)}
-                aria-label="Filter by status"
-                className="focus:outline-none cursor-pointer w-full md:w-auto bg-transparent"
-              >
-                <option value="">All Status</option>
-                {STATUS_OPTIONS.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
+            {/* Status */}
+            <div className="flex flex-row gap-2 text-sm w-full md:w-1/4 text-text-gray">
+              <div className="h-10 md:h-8 px-1 border border-gray-border rounded-md flex flex-row items-center w-full md:w-auto bg-white">
+                <FaFilter aria-hidden="true" className="shrink-0" />
+                <select
+                  value={draftFilters.status}
+                  onChange={(e) => onChangeFilter('status', e.target.value)}
+                  aria-label="Filter by status"
+                  className="focus:outline-none cursor-pointer w-full md:w-auto bg-transparent"
+                >
+                  <option value="">All Status</option>
+                  {STATUS_OPTIONS.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* md+ apply button; on phones the sheet's "Show results" applies */}
-        <div className="hidden md:flex flex-row justify-center w-full mt-2">
-          <button
-            onClick={applyFilters}
-            className="px-4 w-full md:w-1/3 py-1 bg-brand-blue text-white rounded-lg hover:bg-blue-shadow1"
-          >
-            Apply filter
-          </button>
-        </div>
+          {/* md+ apply button; on phones the sheet's "Show results" applies */}
+          <div className="hidden md:flex flex-row justify-center w-full mt-2">
+            <button
+              onClick={applyFilters}
+              className="px-4 w-full md:w-1/3 py-1 bg-brand-blue text-white rounded-lg hover:bg-blue-shadow1"
+            >
+              Apply filter
+            </button>
+          </div>
         </FilterSheet>
       </div>
 

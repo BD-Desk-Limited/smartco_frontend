@@ -20,7 +20,7 @@ import { sendReceiptService } from '@/services/transactionServices';
 import { useNewCustomerRegistration } from '@/contexts/newCustomerRegistrationContect';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { flattenProductOffers, getCashOfferLines } from '../cart/offerHelpers';
-import { SCHEDULED_PRICE_NOTICE } from './PaymentProgress';
+import { receiptNote } from './PaymentProgress';
 
 const SuccessfullPaymentCard = ({
   paymentData,
@@ -250,9 +250,7 @@ const SuccessfullPaymentCard = ({
           }
         : false,
     ].filter(Boolean),
-    footer: isScheduled
-      ? `${SCHEDULED_PRICE_NOTICE} Thank you for your order!`
-      : 'Thank you for your purchase! Visit again!',
+    footer: receiptNote(user, isScheduled),
   });
 
   const receiptText = (() => {
@@ -382,6 +380,7 @@ const SuccessfullPaymentCard = ({
         handlePrintReceipt={handlePrintReceipt}
         handleSendReceipt={handleSendReceipt}
         isScheduled={isScheduled}
+        note={isScheduled ? user?.receiptNotes?.scheduled?.trim() : ''}
         unpaidBalance={unpaidBalance}
         orderDateString={orderDateString}
         orderTime={orderTime}

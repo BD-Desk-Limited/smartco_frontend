@@ -1,3 +1,4 @@
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -199,7 +200,7 @@ const LoginForm = () => {
               </label>
               <input
                 type="text"
-                placeholder="email/phone number"
+                placeholder={`email or ${PHONE_PLACEHOLDER}`}
                 value={form.email}
                 onChange={(e) => {
                   setForm({ ...form, email: e.target.value });
