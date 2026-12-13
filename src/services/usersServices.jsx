@@ -9,17 +9,22 @@ const getToken = () => {
   return null;
 };
 
-//get all users by company id
-export const getAllUsersByCompanyId = async () => {
+//get all users by company id. status: 'deleted' (can be brought back) or 'archived' (their
+// details went to someone new); none: current users
+export const getAllUsersByCompanyId = async (status) => {
   const token = getToken();
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/users${query}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
     if (response.ok) {
       const responseData = await response.json();
@@ -86,9 +91,14 @@ export const createUserService = async (body) => {
       const responseData = await response.json();
       return { data: responseData };
     } else {
-      const errorData = await response.json();
-      const errorMessage = errorData.message;
-      return { error: errorMessage };
+      const errorData = await response.json().catch(() => ({}));
+      // code DELETED_USER: a deleted user once had these details (matches: their old accounts);
+      // send again with onDeleted 'restore' or 'new'
+      return {
+        error: errorData.message || 'error creating user, please try again',
+        code: errorData.code,
+        matches: errorData.matches,
+      };
     }
   } catch (error) {
     console.error('Error:', error);
@@ -426,3 +436,53 @@ export const fetchPermissionsLogService = ({ user, by, before } = {}) => {
     'Could not load the activity.'
   );
 };
+
+/*
+  Role changes (promotions, demotions): two admins with the Users permission sign, or the super
+  admin alone.
+*/
+// -> { data: { pending, past, canSign } }
+export const fetchRoleChangesService = (userId) =>
+  permissions(
+    'GET',
+    `/role-changes${userId ? `?user=${encodeURIComponent(userId)}` : ''}`,
+    null,
+    'Could not load the role changes.'
+  );
+
+// { userId, role, branches (ids, staff and managers), team (a name, admins), reason }
+export const requestRoleChangeService = (body) =>
+  permissions(
+    'POST',
+    '/role-changes',
+    body,
+    'Could not ask for the role change.'
+  );
+
+export const signRoleChangeService = (id) =>
+  permissions('POST', `/role-changes/${id}/sign`, {}, 'Could not sign it.');
+
+export const rejectRoleChangeService = (id, note) =>
+  permissions(
+    'POST',
+    `/role-changes/${id}/reject`,
+    { note },
+    'Could not turn it down.'
+  );
+
+export const cancelRoleChangeService = (id, note) =>
+  permissions(
+    'POST',
+    `/role-changes/${id}/cancel`,
+    { note },
+    'Could not cancel it.'
+  );
+
+// a cashier's forgotten till PIN: a new one, emailed to them only (never returned)
+export const resetSignInService = (userId, reason) =>
+  permissions(
+    'POST',
+    `/${userId}/reset-sign-in`,
+    { reason },
+    'Could not reset it.'
+  );

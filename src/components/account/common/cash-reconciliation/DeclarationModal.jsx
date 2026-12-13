@@ -522,7 +522,11 @@ const DeclarationModal = ({
                           )}
                         </td>
                         <td className="p-2">
-                          {x.kind === 'cashup' ? 'Drawer count' : 'Pickup'}
+                          {x.kind === 'cashup'
+                            ? 'Drawer count'
+                            : x.kind === 'spotcheck'
+                              ? 'Spot-check'
+                              : 'Pickup'}
                         </td>
                         <td className="p-2 text-right">{money(x.amount)}</td>
                         <td className="p-2 text-right">

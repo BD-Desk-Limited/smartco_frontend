@@ -56,7 +56,7 @@ export const ADMIN_MENU = [
     Icon: FaReceipt,
     ActiveIcon: FaReceipt,
     link: '/expenses',
-    label: 'Expenses',
+    label: 'Indirect costs',
     requiredAccess: 'Expenses_Management',
   },
   {

@@ -8,8 +8,12 @@ import Button from '@/components/account/common/Button';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/authContext';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import { getUserById } from '@/services/usersServices';
+import RoleChangeModal from './role-changes/RoleChangeModal';
+import RoleChanges from './role-changes/RoleChanges';
+import ResetSignInModal from './ResetSignInModal';
 
-const ViewUserDetails = ({ pageDescription, userData }) => {
+const ViewUserDetails = ({ pageDescription, userData, setUserData }) => {
   const selectedSubMenu = {
     name: 'View All Users',
     link: '/',
@@ -18,6 +22,22 @@ const ViewUserDetails = ({ pageDescription, userData }) => {
   const Router = useRouter();
   const { user } = useAuth();
   const isSuperAdmin = user?.superAdmin;
+  // a promotion or demotion: asked here, signed by a second admin (or the super admin alone)
+  const [changingRole, setChangingRole] = React.useState(false);
+  const [resetting, setResetting] = React.useState(false);
+  const [roleMessage, setRoleMessage] = React.useState('');
+  const [rolesKey, setRolesKey] = React.useState(0);
+  const gone = userData?.is_deleted || userData?.archivedAt;
+  const canChangeRole =
+    userData?._id &&
+    !gone &&
+    !userData?.superAdmin &&
+    String(userData._id) !== String(user?._id) &&
+    ['seller', 'manager', 'admin'].includes(userData?.role);
+  const reloadUser = async () => {
+    const r = await getUserById(userData._id);
+    if (r.data) setUserData?.(r.data);
+  };
 
   const accessLevels =
     (userData?.accessLevel &&
@@ -51,6 +71,13 @@ const ViewUserDetails = ({ pageDescription, userData }) => {
           />
         </div>
         <div className="flex flex-col h-full w-full">
+          {gone && (
+            <p className="mx-2 md:mx-10 mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {userData?.archivedAt
+                ? `Archived on ${new Date(userData.archivedAt).toLocaleDateString()}: their email (${userData?.archived?.email || '-'}) was given to a new user. This account is kept only so their past activity shows under their name.`
+                : 'This user was deleted. Create a user with the same email or staff ID to bring them back.'}
+            </p>
+          )}
           <div className="p-2 md:p-5 md:mx-5 rounded-md h-full w-full flex flex-col lg:flex-row gap-5 pb-6">
             <div className="flex flex-col gap-5 lg:min-h-[60vh] lg:min-w-[27%]">
               <div className="bg-white shadow-md rounded-lg p-2 relative">
@@ -249,6 +276,21 @@ const ViewUserDetails = ({ pageDescription, userData }) => {
                 );
               }}
             />
+            {/* cashiers only: managers and admins use Forgot password */}
+            {canChangeRole && userData?.role === 'seller' && (
+              <Button
+                text={'Reset PIN'}
+                onClick={() => setResetting(true)}
+                buttonStyle={`bg-brand-gray px-5 text-brand-blue hover:bg-gray-shadow7`}
+              />
+            )}
+            {canChangeRole && (
+              <Button
+                text={'Change role'}
+                onClick={() => setChangingRole(true)}
+                buttonStyle={`bg-brand-green hover:bg-green-shadow1 px-5`}
+              />
+            )}
             <Button
               text={'Exit'}
               onClick={() => {
@@ -257,9 +299,40 @@ const ViewUserDetails = ({ pageDescription, userData }) => {
               buttonStyle={`bg-brand-gray px-5 text-brand-blue hover:bg-gray-shadow7`}
             />
           </div>
+          {roleMessage && (
+            <p className="mx-5 my-2 text-center text-sm text-brand-green">
+              {roleMessage}
+            </p>
+          )}
+          {userData?._id && (
+            <section className="bg-white rounded-lg shadow-md mx-2 md:mx-5 my-3 p-3 md:p-5 flex flex-col gap-2">
+              <h3 className="font-semibold text-text-gray">Role changes</h3>
+              <RoleChanges
+                userId={userData._id}
+                reloadKey={rolesKey}
+                onChanged={reloadUser}
+              />
+            </section>
+          )}
           <PageDescription pageDescription={pageDescription} />
         </div>
       </div>
+      {resetting && (
+        <ResetSignInModal user={userData} onClose={() => setResetting(false)} />
+      )}
+      {changingRole && (
+        <RoleChangeModal
+          user={userData}
+          isSuperAdmin={isSuperAdmin}
+          onClose={() => setChangingRole(false)}
+          onDone={(message) => {
+            setChangingRole(false);
+            setRoleMessage(message || 'Done.');
+            setRolesKey((k) => k + 1);
+            reloadUser();
+          }}
+        />
+      )}
     </div>
   );
 };

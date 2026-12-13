@@ -126,7 +126,7 @@ const PackagingReport = ({
               Used: 'what went from the stock; differs only where a stock take counted it',
               Price:
                 'average cost of the stock held now (else the latest cost)',
-              Profit: `gross profit: sales (${data.basis?.tax === 'gross' ? 'gross, including tax' : 'net, excluding tax'}, ${data.basis?.discounts === 'include' ? 'before' : 'after'} cash discounts) - cost of sales; running expenses not included`,
+              Profit: `gross profit: sales (${data.basis?.tax === 'gross' ? 'gross, including tax' : 'net, excluding tax'}, ${data.basis?.discounts === 'include' ? 'before' : 'after'} cash discounts) - cost of sales; indirect costs not included`,
               Generated: new Date().toLocaleString(),
             },
             data: data.rows.map((r) => ({
@@ -261,7 +261,7 @@ const PackagingReport = ({
           data.basis?.tax === 'gross' ? 'including' : 'excluding'
         } tax, ${data.basis?.discounts === 'include' ? 'before' : 'after'} cash discounts, − ${money(
           t.costOfSales
-        )} cost of sales − ${money(t.otherCosts)} waste and shrinkage = ${money(t.grossProfit)}, with what packaging saved or over-used already in it. Running expenses are not included.`}
+        )} cost of sales − ${money(t.otherCosts)} waste and shrinkage = ${money(t.grossProfit)}, with what packaging saved or over-used already in it. Indirect costs are not included.`}
       />
 
       <section className="bg-white rounded-xl p-3 md:p-5 flex flex-col gap-4">

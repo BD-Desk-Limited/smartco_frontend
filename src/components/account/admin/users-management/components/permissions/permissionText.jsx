@@ -34,6 +34,17 @@ export const actionText = (item) => {
       return `stopped ${who} giving "${item.label}" to others`;
     case 'kept':
       return `kept ${who}'s "${item.label}"`;
+    case 'signInReset':
+      return `reset ${who}'s ${item.accessName === 'pin' ? 'till PIN' : 'password'}`;
+    case 'roleChanged': {
+      const role = { seller: 'staff', manager: 'manager', admin: 'admin' };
+      const signers = (item.signedBy || [])
+        .map((s) => s.fullName)
+        .join(' and ');
+      return `changed ${who}'s role from ${role[item.fromRole] || item.fromRole} to ${
+        role[item.toRole] || item.toRole
+      }${signers ? ` (signed by ${signers})` : ''}`;
+    }
     default:
       return `changed ${who}'s "${item.label}"`;
   }
@@ -45,4 +56,5 @@ export const VIA = {
   overview: 'on the Permissions page',
   review: 'in a review',
   undo: 'in an undo',
+  role_change: 'with a role change',
 };

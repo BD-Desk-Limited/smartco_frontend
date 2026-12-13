@@ -66,7 +66,12 @@ const STEPS = [
     'What you sold, free items, waste, stock count differences, production',
   ],
   ['grossProfit', 'Gross profit', '=', '', true],
-  ['running', 'Running costs', '−', 'Rent, salaries, utilities and the rest'],
+  [
+    'running',
+    'Indirect costs',
+    '−',
+    'Rent, salaries, utilities and the rest (loan interest, equipment and income tax come below)',
+  ],
   [
     'ebitda',
     'EBITDA',
@@ -172,7 +177,7 @@ const NetProfit = ({ filters, onLoaded }) => {
     if (!data) return;
     const t = data.totals;
     const be = data.breakEven;
-    let insight = `${periodName}: sales ${money(t.sales)}, gross profit ${money(t.grossProfit)} (${pct(t.margins.gross)}), expenses ${money(t.expenses)}, net profit ${money(t.netProfit)} (${pct(t.margins.net)}).`;
+    let insight = `${periodName}: sales ${money(t.sales)}, gross profit ${money(t.grossProfit)} (${pct(t.margins.gross)}), indirect costs ${money(t.expenses)}, net profit ${money(t.netProfit)} (${pct(t.margins.net)}).`;
     if (be.salesNeeded !== null) {
       insight += be.reached
         ? ` Sales were ${money(be.gap)} above break-even.`
@@ -196,8 +201,8 @@ const NetProfit = ({ filters, onLoaded }) => {
                 .map((b) => b.name)
             : ['All branches'],
           Sales: 'before tax, after discounts',
-          Expenses:
-            'from the Expenses page, spread over the days they cover; whole-business costs shared between branches as set on each',
+          'Indirect costs':
+            'from the Indirect costs page, spread over the days they cover; whole-business costs shared between branches as set on each',
           Generated: new Date().toLocaleString(),
         },
         data: STEPS.map(([key, label]) => ({
@@ -260,10 +265,10 @@ const NetProfit = ({ filters, onLoaded }) => {
 
       {data.expenseCount === 0 && (
         <p className="mx-3 sm:mx-5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
-          No expenses are recorded yet, so net profit is the same as gross
+          No indirect costs are recorded yet, so net profit is the same as gross
           profit.{' '}
           <Link href={expensesLink} className="text-brand-blue hover:underline">
-            Add your rent, salaries and other running costs
+            Add your rent, salaries and other indirect costs
           </Link>{' '}
           to see what the business really keeps.
         </p>
@@ -283,7 +288,7 @@ const NetProfit = ({ filters, onLoaded }) => {
           change={data.change?.grossProfit}
         />
         <Kpi
-          label="Expenses"
+          label="Indirect costs"
           value={money(t.expenses)}
           note={`${ofSales(t.expenses)} of sales`}
           change={data.change?.expenses}
@@ -375,7 +380,7 @@ const NetProfit = ({ filters, onLoaded }) => {
         ) : (
           <>
             <p>
-              To cover running costs and equipment ({money(be.fixedCosts)}) at
+              To cover indirect costs and equipment ({money(be.fixedCosts)}) at
               your gross margin of {pct(be.grossMargin)}, you needed sales of{' '}
               <span className="font-semibold">{money(be.salesNeeded)}</span>{' '}
               (about {money(be.perDay)} a day). You sold {money(t.sales)} (about{' '}
@@ -460,8 +465,8 @@ const NetProfit = ({ filters, onLoaded }) => {
             </ResponsiveContainer>
           </div>
           <p className="text-xs text-text-gray">
-            Expenses are spread over the days they cover, so a monthly rent
-            counts a little every day.
+            Indirect costs are spread over the days they cover, so a monthly
+            rent counts a little every day.
           </p>
         </section>
       )}
@@ -470,11 +475,11 @@ const NetProfit = ({ filters, onLoaded }) => {
         {/* by category */}
         <section className="rounded-xl border border-gray-border overflow-x-auto">
           <h3 className="px-3 pt-3 text-sm font-semibold">
-            Expenses by category
+            Indirect costs by category
           </h3>
           {data.categories.length === 0 ? (
             <p className="px-3 py-6 text-sm text-text-gray">
-              No expenses in this period.
+              No indirect costs in this period.
             </p>
           ) : (
             <table className="w-full text-sm mt-2">

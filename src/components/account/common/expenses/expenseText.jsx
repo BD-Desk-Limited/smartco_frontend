@@ -33,7 +33,7 @@ export const splitLabel = (split) =>
   ] || 'shared evenly';
 
 export const GROUP_LABELS = {
-  running: 'Running costs',
+  running: 'Indirect costs',
   interest: 'Loan interest',
   tax: 'Income tax',
   equipment: 'Equipment',

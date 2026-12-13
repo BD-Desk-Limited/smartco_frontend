@@ -1,6 +1,6 @@
 'use client';
-// @search-title Expenses
-// @search expenses, running costs, rent, salaries, utilities, bills, overheads, equipment, net profit
+// @search-title Indirect costs
+// @search indirect costs, expenses, running costs, rent, salaries, utilities, bills, overheads, equipment, net profit
 import React from 'react';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import Expenses from '@/components/account/common/expenses/Expenses';

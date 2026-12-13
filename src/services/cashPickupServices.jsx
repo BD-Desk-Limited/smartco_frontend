@@ -65,8 +65,28 @@ export const fetchCashiersService = (branch) =>
 // one, with (a cash-up waiting) `preview`: what the drawer should hold before the float
 export const fetchCashPickupService = (id) => request('GET', `/${id}`);
 
-export const requestCashPickupService = ({ branch, cashier, amount, note }) =>
-  request('POST', '/request', { branch, cashier, amount, note });
+// kind 'pickup' (cash handed over) or 'cashup' (the cashier counts their drawer blind)
+export const requestCashPickupService = ({
+  branch,
+  cashier,
+  kind = 'pickup',
+  amount,
+  note,
+}) => request('POST', '/request', { branch, cashier, kind, amount, note });
+
+// the manager counts a drawer now (no cash moves), with the float it started with
+export const spotCheckService = ({ branch, cashier, amount, float, note }) =>
+  request('POST', '/spot-check', { branch, cashier, amount, float, note });
+
+// what a cashier's drawer should hold right now (float not included)
+export const fetchDrawerNowService = (branch, cashier) =>
+  request(
+    'GET',
+    `/drawer/now?branch=${encodeURIComponent(branch)}&cashier=${encodeURIComponent(cashier)}`
+  );
+
+// { branchIds, day } -> { day, isToday, people, totals }: every drawer on a day
+export const fetchDrawersService = (body) => request('POST', '/drawer', body);
 
 // the manager's own count (a cash-up: with the float the drawer started with)
 export const confirmCashPickupService = (id, { amount, float, note }) =>

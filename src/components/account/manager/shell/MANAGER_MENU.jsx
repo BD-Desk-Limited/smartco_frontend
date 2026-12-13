@@ -102,11 +102,11 @@ export const MANAGER_MENU = [
     Icon: FaReceipt,
     ActiveIcon: FaReceipt,
     link: '/expenses',
-    label: 'Expenses',
-    shortLabel: 'Expenses',
+    label: 'Indirect costs',
+    shortLabel: 'Indirect costs',
     requiredAccess: 'Expenses_Management',
     description:
-      'Record the running costs of your branches: rent, salaries, light, fuel and more.',
+      'Record the indirect costs of your branches: rent, salaries, light, fuel and more.',
   },
   // the admin screens a manager shares (utilities/accountArea.jsx): their branches only
   {

@@ -1,5 +1,5 @@
 'use client';
-// @search expenses, running costs, rent, salaries, utilities, bills, overheads
+// @search indirect costs, expenses, running costs, rent, salaries, utilities, bills, overheads
 import React from 'react';
 import Expenses from '@/components/account/common/expenses/Expenses';
 import { PageAccessRequirement } from '@/components/account/common/PageAccessRequirement';

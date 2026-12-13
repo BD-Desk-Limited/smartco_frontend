@@ -16,8 +16,9 @@ import {
                      in their own app and confirms.
     Count my drawer  the cash-up at the end of the shift (or day): count everything in the drawer,
                      float included. You do not see what it should hold; the manager checks it.
-  A manager can ask for cash (it shows here to answer), and when their count is different it
-  shows here to agree to.
+  A manager can ask for cash or for a drawer count (they show here to answer), and when their
+  count is different it shows here to agree to. A manager's spot-check (they counted the drawer
+  during the day) shows here with how it came out.
 */
 const POLL_MS = 30000;
 const STATUS = {
@@ -30,7 +31,11 @@ const STATUS = {
   confirmed: { label: 'Confirmed', tone: 'bg-green-100 text-green-800' },
   cancelled: { label: 'Cancelled', tone: 'bg-gray-200 text-gray-700' },
 };
-const KIND = { pickup: 'Cash pickup', cashup: 'Drawer count' };
+const KIND = {
+  pickup: 'Cash pickup',
+  cashup: 'Drawer count',
+  spotcheck: 'Spot-check',
+};
 const show = (v) =>
   v === null || v === undefined ? '-' : commaNumberFormat(v);
 const time = (d) =>
@@ -122,7 +127,9 @@ const SalesPointCash = ({
       <div className="text-sm flex flex-wrap gap-x-4 gap-y-1 opacity-90">
         {p.requested && (
           <span>
-            {p.requested.by?.name} asked at {time(p.requested.at)}
+            {p.requested.by?.name}{' '}
+            {p.kind === 'cashup' ? 'asked you to count your drawer' : 'asked'}{' '}
+            at {time(p.requested.at)}
             {p.requested.amount ? ` for ${show(p.requested.amount)}` : ''}
             {p.requested.note ? `: ${p.requested.note}` : ''}
           </span>
@@ -139,14 +146,23 @@ const SalesPointCash = ({
             {p.received.note ? `: ${p.received.note}` : ''}
           </span>
         )}
-        {p.status === 'confirmed' && (
+        {p.kind === 'spotcheck' && p.received && (
+          <span>
+            {p.received.by?.name} counted your drawer at {time(p.received.at)}:{' '}
+            <b>{show(p.received.amount)}</b>
+          </span>
+        )}
+        {p.status === 'confirmed' && p.kind !== 'spotcheck' && (
           <span>
             Confirmed at <b>{show(p.amount)}</b>
           </span>
         )}
         {p.drawer && (
           <span>
-            Drawer should have held {show(p.drawer.expected)}:{' '}
+            {p.kind === 'spotcheck'
+              ? 'Result'
+              : `Drawer should have held ${show(p.drawer.expected)}`}
+            :{' '}
             <b
               className={
                 p.drawer.variance < 0
@@ -183,6 +199,12 @@ const SalesPointCash = ({
               );
             }}
           >
+            {p.kind === 'cashup' && (
+              <p className="w-full text-sm opacity-80">
+                Count all the cash in your drawer, the float too, and record the
+                total. A manager counts it again.
+              </p>
+            )}
             <input
               type="number"
               min="0"
@@ -190,8 +212,16 @@ const SalesPointCash = ({
               autoFocus
               value={answer.amount}
               onChange={(e) => setAnswer({ ...answer, amount: e.target.value })}
-              placeholder="Amount handed over"
-              aria-label="Amount handed over"
+              placeholder={
+                p.kind === 'cashup'
+                  ? 'Cash in the drawer'
+                  : 'Amount handed over'
+              }
+              aria-label={
+                p.kind === 'cashup'
+                  ? 'Cash in the drawer'
+                  : 'Amount handed over'
+              }
               className={`${input} w-44`}
             />
             <input
@@ -204,7 +234,11 @@ const SalesPointCash = ({
             />
             <button
               type="submit"
-              disabled={busy || !(Number(answer.amount) > 0)}
+              disabled={
+                busy ||
+                answer.amount === '' ||
+                !(Number(answer.amount) > (p.kind === 'cashup' ? -1 : 0))
+              }
               className={button}
             >
               Record
@@ -229,7 +263,9 @@ const SalesPointCash = ({
             }
             className={`${button} self-start`}
           >
-            Hand it over and record it
+            {p.kind === 'cashup'
+              ? 'Count my drawer and record it'
+              : 'Hand it over and record it'}
           </button>
         ))}
 

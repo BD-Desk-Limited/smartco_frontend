@@ -39,7 +39,7 @@ import {
     Margin       profit / sales
   Never counted as pure profit without saying so: lines whose materials had no cost yet ("no cost
   recorded") and stock sold before it came in, at its last known cost until a purchase settles it
-  ("provisional"). Running expenses (rent, wages) are not recorded, so this is gross profit only.
+  ("provisional"). Indirect costs (rent, wages) are not recorded, so this is gross profit only.
 */
 const VIEWS = [
   { key: 'products', label: 'Products' },
@@ -633,7 +633,7 @@ const GrossProfit = ({ filters, onLoaded }) => {
           {view === 'branches'
             ? 'Each branch carries its own production losses, waste, shrinkage and packaging.'
             : 'Products are on the cost by recipe, shared across a sale by what each used at the time of sale; their share is of the products’ profit. What the stock lost is on its own rows, because it belongs to materials, not products.'}
-          Products count under their category today. Running expenses (rent,
+          Products count under their category today. Indirect costs (rent,
           wages) are not recorded, so this is gross profit.
         </p>
       </section>

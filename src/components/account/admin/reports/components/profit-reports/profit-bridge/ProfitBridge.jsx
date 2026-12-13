@@ -512,7 +512,7 @@ const ProfitBridge = ({ filters, onLoaded }) => {
           The last step is the Gross Profit report&apos;s profit: sales less
           everything the stock cost (opening stock + what came in − what went
           out − closing stock). Production losses count when what was made is
-          sold; losses on what is still in stock show later. Running expenses
+          sold; losses on what is still in stock show later. Indirect costs
           (rent, wages) are not recorded.
         </p>
       </section>

@@ -82,7 +82,7 @@ const ExpenseForm = ({ meta, expense, money, onClose, onSaved }) => {
 
   const groups = [
     [
-      'Running costs',
+      'Indirect costs',
       meta.categories.filter((c) => c.group === 'running' && !c.custom),
     ],
     ['Special', meta.categories.filter((c) => c.group !== 'running')],
@@ -92,7 +92,7 @@ const ExpenseForm = ({ meta, expense, money, onClose, onSaved }) => {
   const save = async () => {
     setError(null);
     if (!categoryKey) return setError('Choose a category.');
-    if (!form.name.trim()) return setError('Give the expense a name.');
+    if (!form.name.trim()) return setError('Give the indirect cost a name.');
     if (!(Number(form.amount) > 0)) return setError('Enter an amount above 0.');
     if (
       whole &&
@@ -141,12 +141,12 @@ const ExpenseForm = ({ meta, expense, money, onClose, onSaved }) => {
   return (
     <Modal
       onClose={onClose}
-      label={expense ? 'Change expense' : 'Add an expense'}
+      label={expense ? 'Change indirect cost' : 'Add an indirect cost'}
       size="lg"
     >
       <div className="p-4 sm:p-5 flex flex-col gap-4 text-sm sm:w-[36rem]">
         <h2 className="text-lg font-semibold">
-          {expense ? 'Change expense' : 'Add an expense'}
+          {expense ? 'Change indirect cost' : 'Add an indirect cost'}
         </h2>
 
         {/* what */}

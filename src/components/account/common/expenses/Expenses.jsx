@@ -72,7 +72,7 @@ const Expenses = ({ purchasesLink, reportLink }) => {
 
   const remove = async (expense) => {
     const yes = await confirm({
-      title: 'Delete this expense?',
+      title: 'Delete this indirect cost?',
       message: `"${expense.name}" will be removed from every report, for every date.\n\nIf the cost has only stopped (for example, you moved out), change it and give it an end date instead. Then the months before stay counted.`,
       confirmText: 'Delete',
       danger: true,
@@ -107,10 +107,11 @@ const Expenses = ({ purchasesLink, reportLink }) => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <FaReceipt className="text-brand-blue" /> Expenses
+            <FaReceipt className="text-brand-blue" /> Indirect costs
           </h1>
           <p className="text-sm text-text-gray">
-            The money the business spends to keep running.{' '}
+            The money the business spends to keep running, beyond what goes into
+            the products: rent, salaries, light, fuel, repairs.{' '}
             {reportLink && (
               <>
                 See what is left after them in the{' '}
@@ -131,7 +132,7 @@ const Expenses = ({ purchasesLink, reportLink }) => {
           disabled={!data.branches.length}
           className="h-10 px-4 rounded-md bg-brand-blue text-white text-sm flex items-center gap-2 disabled:opacity-50"
         >
-          <FaPlus className="text-xs" /> Add an expense
+          <FaPlus className="text-xs" /> Add an indirect cost
         </button>
       </div>
 
@@ -144,7 +145,7 @@ const Expenses = ({ purchasesLink, reportLink }) => {
           />
           <p>
             <span className="font-semibold">
-              Raw materials and packaging are not expenses.
+              Raw materials and packaging are not indirect costs.
             </span>{' '}
             Record them in{' '}
             {purchasesLink ? (
@@ -200,7 +201,7 @@ const Expenses = ({ purchasesLink, reportLink }) => {
             {data.items.filter((e) => e.status === 'active').length}
           </span>
           <span className="text-xs text-text-gray">
-            of {data.items.length} expenses
+            of {data.items.length} indirect costs
           </span>
         </div>
       </section>
@@ -263,15 +264,15 @@ const Expenses = ({ purchasesLink, reportLink }) => {
         {rows.length === 0 ? (
           <p className="text-sm text-text-gray text-center py-8">
             {data.items.length
-              ? 'No expense matches.'
-              : 'No expenses yet. Start with the big ones: rent and salaries.'}
+              ? 'No indirect cost matches.'
+              : 'No indirect costs yet. Start with the big ones: rent and salaries.'}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-gray-shadow10">
                 <tr>
-                  <th className={th}>Expense</th>
+                  <th className={th}>Indirect cost</th>
                   <th className={th}>For</th>
                   <th className={th}>How often</th>
                   <th className={`${th} text-right`}>Amount</th>
