@@ -630,3 +630,71 @@ export const fetchNetProfitService = ({ from, to, branchIds = [], compare }) =>
     ...(branchIds.length ? { branchIds } : {}),
     ...(compare ? { compare } : {}),
   });
+
+// Operations reports > Speed of service (Plus): how long customers were served (first item to
+// paid, less time parked), against each branch's target; seller: a user id or null
+// -> { range, previousRange, totals, previous, change, notMeasured, salesInPeriod, targets,
+//      sellers, seller, bySeller, byHour, byWeekday, byBasket, slowest, timezone, filters }
+// (controllers/operationalReportController.js)
+export const fetchSpeedOfServiceService = ({ seller, ...filters }) =>
+  post('/reports/operations/speed', {
+    ...toBody(filters),
+    ...(seller ? { seller } : {}),
+  });
+
+// save each branch's target in minutes: [{ branch, minutes }] (managers: their branches only)
+export const saveSpeedTargetsService = (targets) =>
+  send('PUT', '/reports/operations/speed/targets', { targets });
+
+// Operations reports > Pending orders (Plus): orders parked at the till and what became of them
+// (from the till's log); seller: a user id or null
+// -> { range, totals, outcomes, parkedFor, bySeller, byHour, byBranch, speed, lost, sellers,
+//      seller, logSince, timezone, currency, filters } (controllers/operationalReportController.js)
+export const fetchPendingOrdersService = ({ seller, ...filters }) =>
+  post('/reports/operations/pending', {
+    ...toBody(filters),
+    ...(seller ? { seller } : {}),
+  });
+
+// Operations reports > Voids (Pro): what was taken off orders at the till before payment (from
+// the till's log); seller: a user id or null
+// -> { range, totals, byKind, bySeller, byProduct, byHour, byBranch, recent, sellers, seller,
+//      logSince, timezone, currency, filters } (controllers/operationalReportController.js)
+export const fetchVoidsService = ({ seller, ...filters }) =>
+  post('/reports/operations/voids', {
+    ...toBody(filters),
+    ...(seller ? { seller } : {}),
+  });
+
+// Operations reports > Staffing by hour (Plus): cashiers selling each hour against what the hour
+// needed; days: 'all' | 'weekdays' | 'weekends' (at most 92 days)
+// -> { range, days, dayCount, weekdays, totals, hours, cells, shortest, targets, busyShare,
+//      maxDays, timezone, filters } (controllers/operationalReportController.js)
+export const fetchStaffingService = ({ days, ...filters }) =>
+  post('/reports/operations/staffing', {
+    ...toBody(filters),
+    ...(days && days !== 'all' ? { days } : {}),
+  });
+
+// Operations reports > Product projection (Pro: 'production_planning'): a branch's coming days
+// from the same weekday of the last 8 weeks, with booked orders, what to make and what is short.
+// branch: one id (none: the viewer's first branch); start 'YYYY-MM-DD' (today to 14 days ahead);
+// days: 1 | 3 | 7
+// -> { branch, dates, days: [{ date, label, scale, products, totals, make, raw, plan }],
+//      periodTotals, accuracy, historyFrom, today, maxAhead, timezone, currency, filters }
+//    (controllers/productionPlanController.js)
+export const fetchProjectionService = ({ branch, start, days }) =>
+  post('/reports/operations/projection', {
+    ...(branch ? { branch } : {}),
+    ...(start ? { start } : {}),
+    days,
+  });
+
+// save the manager's changes: { branch, dates, scale?, overrides?: { [date]: [{ product, units,
+// note }] } } (a day's list replaces its earlier one)
+export const saveProjectionService = (body) =>
+  send('PUT', '/reports/operations/projection/plan', body);
+
+// publish the days as they stand for production staff: { branch, dates }
+export const publishProjectionService = (body) =>
+  send('POST', '/reports/operations/projection/publish', body);

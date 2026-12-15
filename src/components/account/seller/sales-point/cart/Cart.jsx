@@ -3,8 +3,12 @@ import CustomerLookUp from './CustomerLookUp';
 import CartProductList from './CartProductList';
 import CustomerLinkForm from './CustomerLinkForm';
 import LinkedCustomer from './LinkedCustomer';
-import BillAndSummary from './BillAndSummary';
+import BillAndSummary from '../payment/BillAndSummary';
 import { getCustomerByCustomerNumberEmailOrPhoneService } from '@/services/customerServices';
+import { FaCheckDouble, FaRegClock, FaTrashAlt } from 'react-icons/fa';
+import { useNotification } from '@/contexts/notificationContext';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
+import { logTillEvent } from '@/utilities/tillEventLog';
 
 const Cart = ({
   products,
@@ -37,6 +41,8 @@ const Cart = ({
   const [awaitingScanForCustomer, setAwaitingScanForCustomer] = useState(false);
   const [appliedOffers, setAppliedOffers] = useState([]);
   const [total, setTotal] = useState(0);
+  const { showNotification } = useNotification();
+  const [confirm, confirmModal] = useConfirm();
 
   useEffect(() => {
     setIsHydrated(true);
@@ -102,7 +108,6 @@ const Cart = ({
       const validSearchTerm = /^[a-zA-Z0-9@.,+\-]+$/.test(customerSearchTerm);
       if (!validSearchTerm) {
         setCustomerFetchError('Invalid search term. Please try again.');
-        console.log('Invalid search term:', customerSearchTerm);
         return;
       }
 
@@ -159,6 +164,46 @@ const Cart = ({
     setCart((prevCart) => ({ ...prevCart, linkedCustomer: null }));
     setCustomerFetchError('');
     setAppliedOffers([]);
+  };
+
+  // empty the cart in one go (logged for the Voids report). A scheduled order brought here is
+  // only put back: it stays scheduled and can be brought back again.
+  const handleClearCart = async () => {
+    if (
+      cart?.payment?.paymentStatus?.amountPaid > 0 ||
+      cart?.payment?.paymentStatus?.value === 'success'
+    ) {
+      showNotification(
+        'warning',
+        'Cannot clear the cart',
+        'This order has been paid for.',
+        3000
+      );
+      return;
+    }
+    const scheduled = Boolean(cart?.restoredFromScheduledOrder);
+    const lines = cart?.items?.length || 0;
+    const yes = await confirm(
+      scheduled
+        ? {
+            title: 'Put this order back?',
+            message:
+              'It comes off the cart and stays a scheduled order. You can bring it back from Scheduled orders.',
+            confirmText: 'Put it back',
+          }
+        : {
+            title: 'Clear the cart?',
+            message: `All ${lines} product line(s) will be taken off this order.`,
+            confirmText: 'Clear cart',
+            danger: true,
+          }
+    );
+    if (!yes) return;
+    logTillEvent(scheduled ? 'scheduledPutBack' : 'cartCleared', { cart });
+    setCustomerData({});
+    setCustomerFetchError('');
+    setAppliedOffers([]);
+    setCart({ items: [], linkedCustomer: null, payment: null });
   };
 
   const handleOptionAdditionalCost = (item) => {
@@ -241,33 +286,64 @@ const Cart = ({
           </div>
         ) : (
           <div className="w-full h-full flex flex-row items-center justify-center">
-            <div className="w-3/5 h-full rounded-lg mx-3 flex flex-col relative">
-              {/* Customer look-up/linking section */}
-              {linkedCustomerData &&
-              Object.keys(linkedCustomerData).length > 0 &&
-              linkedCustomerData._id ? (
-                <LinkedCustomer
-                  cart={cart}
-                  handleUnlinkCustomer={handleUnlinkCustomer}
-                  linkedCustomerData={linkedCustomerData}
-                  setIsOpenCustomerOverlay={setIsOpenCustomerOverlay}
-                  mode={mode}
-                  lightThemeStyle={lightThemeStyle}
-                  darkThemeStyle={darkThemeStyle}
-                />
-              ) : (
-                <CustomerLinkForm
-                  handleCustomerSearch={handleCustomerSearch}
-                  customerSearchTerm={customerSearchTerm}
-                  setCustomerSearchTerm={setCustomerSearchTerm}
-                  setScanMode={setScanMode}
-                  searchCustomerRef={searchCustomerRef}
-                  mode={mode}
-                  lightThemeStyle={lightThemeStyle}
-                  darkThemeStyle={darkThemeStyle}
-                  handleOpenOverlayForScanning={handleOpenOverlayForScanning}
-                />
-              )}
+            <div className="w-4/5 h-full rounded-lg mx-3 flex flex-col relative">
+              <div className="w-full justify-between flex flex-row items-center gap-2">
+                {/* Customer look-up/linking section */}
+                {linkedCustomerData &&
+                Object.keys(linkedCustomerData).length > 0 &&
+                linkedCustomerData._id ? (
+                  <LinkedCustomer
+                    cart={cart}
+                    handleUnlinkCustomer={handleUnlinkCustomer}
+                    linkedCustomerData={linkedCustomerData}
+                    setIsOpenCustomerOverlay={setIsOpenCustomerOverlay}
+                    mode={mode}
+                    lightThemeStyle={lightThemeStyle}
+                    darkThemeStyle={darkThemeStyle}
+                  />
+                ) : (
+                  <CustomerLinkForm
+                    handleCustomerSearch={handleCustomerSearch}
+                    customerSearchTerm={customerSearchTerm}
+                    setCustomerSearchTerm={setCustomerSearchTerm}
+                    setScanMode={setScanMode}
+                    searchCustomerRef={searchCustomerRef}
+                    mode={mode}
+                    lightThemeStyle={lightThemeStyle}
+                    darkThemeStyle={darkThemeStyle}
+                    handleOpenOverlayForScanning={handleOpenOverlayForScanning}
+                  />
+                )}
+
+                <div className="w-fit justify-end flex flex-col gap-2 text-sm">
+                  <button
+                    type="button"
+                    className="px-1 py-2 border border-red-500 text-red-600 hover:bg-red-50 rounded-md flex items-center gap-1 h-fit"
+                    onClick={handleClearCart}
+                  >
+                    <FaTrashAlt className="inline-block mr-1" />
+                    {cart?.restoredFromScheduledOrder
+                      ? 'Put back'
+                      : 'Clear cart'}
+                  </button>
+                  <button
+                    className="px-1 py-2 bg-amber-500 hover:bg-amber-600 rounded-md text-white flex items-center gap-1 h-fit"
+                    onClick={handlePendOrder}
+                  >
+                    <FaRegClock className="inline-block mr-1" />
+                    Pend Order
+                  </button>
+
+                  <button
+                    className="p-4 bg-brand-green rounded-md hover:bg-green-shadow1 text-white flex items-center gap-1 text-base font-semibold"
+                    onClick={handleCheckout}
+                  >
+                    <FaCheckDouble className="inline-block mr-1" />
+                    Checkout
+                  </button>
+                </div>
+              </div>
+
               {/* Cart items list */}
               <CartProductList
                 cart={cart}
@@ -278,27 +354,6 @@ const Cart = ({
                 itemTotalCost={itemTotalCost}
                 taxfreeProduct={taxfreeProduct}
                 workBranchVATRate={workBranchVATRate}
-              />
-            </div>
-
-            {/* Bill summary and offers section */}
-            <div className="w-2/5 h-full">
-              <BillAndSummary
-                linkedCustomerData={linkedCustomerData}
-                productsTax={productsTax}
-                subtotal={subtotal}
-                cartItems={cart?.items}
-                handlePendOrder={handlePendOrder}
-                handleCheckout={handleCheckout}
-                workBranchVATRate={workBranchVATRate}
-                taxfreeProduct={taxfreeProduct}
-                itemUnitCost={itemUnitCost}
-                showButtons={true}
-                mode={mode}
-                total={total}
-                setTotal={setTotal}
-                lightThemeStyle={lightThemeStyle}
-                darkThemeStyle={darkThemeStyle}
               />
             </div>
           </div>
@@ -332,6 +387,7 @@ const Cart = ({
           />
         </div>
       )}
+      {confirmModal}
     </div>
   );
 };

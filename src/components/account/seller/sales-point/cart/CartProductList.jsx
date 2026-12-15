@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fa';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { itemGrossCost } from './CartBillCalculationFunctions';
+import { logTillEvent } from '@/utilities/tillEventLog';
 
 const CartProductList = ({
   cart,
@@ -55,6 +56,7 @@ const CartProductList = ({
       return;
     }
     if (item.quantity === 1) return; // prevent quantity from going below 1
+    logTillEvent('quantityReduced', { cart, items: [item], quantity: 1 });
     setCart((prev) => ({
       ...prev,
       items: prev.items.map((cartItem) =>
@@ -89,6 +91,8 @@ const CartProductList = ({
       );
       return;
     }
+
+    logTillEvent('itemRemoved', { cart, items: [item] });
 
     // If it's the last item in the cart, clear the cart entirely
     if (cart?.items?.length === 1) {

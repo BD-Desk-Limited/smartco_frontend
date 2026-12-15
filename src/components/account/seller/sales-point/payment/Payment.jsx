@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import BillAndSummary from '../cart/BillAndSummary';
+import BillAndSummary from './BillAndSummary';
 import {
   productsTax,
   itemUnitCost,

@@ -1,32 +1,24 @@
 import { commaNumberFormat } from '@/utilities/numbersUtils';
-import { flattenProductOffers } from './offerHelpers';
+import { flattenProductOffers } from '../cart/offerHelpers';
 import {
   getTotalCashOfferDiscount as discountOff,
   getVATAmount as vatOn,
   promisedCashDiscount,
-} from './CartBillCalculationFunctions';
+} from '../cart/CartBillCalculationFunctions';
 import Image from 'next/image';
 import React from 'react';
-import {
-  FaCheckDouble,
-  FaGift,
-  FaMoneyBillWaveAlt,
-  FaRegClock,
-} from 'react-icons/fa';
+import { FaGift, FaMoneyBillWaveAlt } from 'react-icons/fa';
 
 const BillAndSummary = ({
   linkedCustomerData,
   productsTax,
   workBranchVATRate,
   cartItems,
-  handlePendOrder,
   subtotal,
   setTotal,
-  showButtons,
   mode,
   lightThemeStyle,
   darkThemeStyle,
-  handleCheckout,
 }) => {
   //helper function to get label for selected choices of an offer product
   const getSelectedChoicesLabel = (selectedChoices) => {
@@ -210,27 +202,6 @@ const BillAndSummary = ({
             <strong>{commaNumberFormat(getTotal(), 2)}</strong>
           </p>
         </div>
-
-        {/* Buttons */}
-        {showButtons ? (
-          <div className="flex flex-row justify-between items-baseline bottom-0 absolute bg-opacity-95 backdrop-blur-lg w-full text-sm">
-            <button
-              className="px-1 py-2 bg-amber-500 hover:bg-amber-600 rounded-md text-white flex items-center gap-1 h-fit"
-              onClick={handlePendOrder}
-            >
-              <FaRegClock className="inline-block mr-1" />
-              Pend Order
-            </button>
-
-            <button
-              className="p-4 bg-brand-green rounded-md hover:bg-green-shadow1 text-white flex items-center gap-1 text-base font-semibold"
-              onClick={handleCheckout}
-            >
-              <FaCheckDouble className="inline-block mr-1" />
-              Checkout
-            </button>
-          </div>
-        ) : null}
       </div>
     </div>
   );

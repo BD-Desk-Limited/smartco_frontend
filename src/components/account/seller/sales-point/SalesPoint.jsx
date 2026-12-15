@@ -19,6 +19,7 @@ import SalesPointStockCount from './stock-count/SalesPointStockCount';
 import SalesPointUnsynced from './SalesPointUnsynced';
 import SuccessfullPaymentCard from './payment/SuccessfullPaymentCard';
 import SalesPointCash from './cash/SalesPointCash';
+import { setTillContext, startTillEventSync } from '@/utilities/tillEventLog';
 
 const SalesPoint = ({
   mode,
@@ -78,6 +79,20 @@ const SalesPoint = ({
     }),
     [cart, pendingOrders]
   );
+
+  // the till's log (parks, returns, deletions, removals): who is selling, where, on which shift
+  const sellerId = user?._id || user?.id || null;
+  const shiftId = shiftState.shift?._id || null;
+  const vatRate = workBranch?.taxBand?.rates?.[0]?.rate || 0;
+  React.useEffect(() => {
+    setTillContext({
+      branch: workBranch?._id || null,
+      seller: sellerId,
+      shift: shiftId,
+      vatRate,
+    });
+    startTillEventSync();
+  }, [workBranch?._id, sellerId, shiftId, vatRate]);
 
   const MAX_ALLOWED_PENDING_ORDERS = 5; // Maximum number of pending orders allowed, can be adjusted as needed
 
@@ -326,6 +341,9 @@ const SalesPoint = ({
         darkThemeStyle={darkThemeStyle}
         menuItems={menuItems}
         cart={cart}
+        setCart={setCart}
+        pendingOrders={pendingOrders}
+        setPendingOrders={setPendingOrders}
         userMenuDropdown={userMenuDropdown}
         setUserMenuDropdown={setUserMenuDropdown}
         activeMenuItem={activeMenuItem}

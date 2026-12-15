@@ -10,6 +10,9 @@ import {
   FaDoorOpen,
 } from 'react-icons/fa';
 import { consoleHome } from './consoleHome';
+import { useSalesPoint } from '@/contexts/salesPointContext';
+import { flushTillEvents, logTillEvent } from '@/utilities/tillEventLog';
+import LogoutOrdersModal from './pending-order/LogoutOrdersModal';
 
 const HeadBar = ({
   style,
@@ -21,9 +24,58 @@ const HeadBar = ({
   activeMenuItem,
   setActiveMenuItem,
   cart,
+  setCart,
+  pendingOrders,
+  setPendingOrders,
   mode,
 }) => {
   const { user, logOutSalesPoint } = useAuth();
+  const { handleUpdateSalesPointState } = useSalesPoint();
+  const [askLogout, setAskLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  // send the till's log before the token goes (at most a few seconds), then log out
+  const finishLogout = async () => {
+    setLoggingOut(true);
+    await Promise.race([
+      flushTillEvents(),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+    logOutSalesPoint();
+  };
+
+  // orders in hand: the cashier decides what happens to each first
+  const handleLogout = () => {
+    if (cart?.items?.length > 0 || pendingOrders?.length > 0) {
+      setAskLogout(true);
+      return;
+    }
+    finishLogout();
+  };
+
+  const handleLogoutChoices = ({ cart: cartChoice, parked }) => {
+    const sellerId = user?._id || user?.id;
+    if (cart?.items?.length > 0 && cartChoice === 'delete') {
+      logTillEvent(
+        cart.restoredFromScheduledOrder ? 'scheduledPutBack' : 'cartCleared',
+        { cart }
+      );
+      const empty = { items: [], linkedCustomer: null, payment: null };
+      setCart(empty);
+      if (sellerId) handleUpdateSalesPointState(sellerId, 'cart', empty);
+    }
+    const kept = (pendingOrders || []).filter((o) => {
+      if (parked[o.orderId] !== 'delete') return true;
+      logTillEvent('parkedDeleted', { cart: o });
+      return false;
+    });
+    if (kept.length !== (pendingOrders || []).length) {
+      setPendingOrders(kept);
+      if (sellerId)
+        handleUpdateSalesPointState(sellerId, 'pending_orders', kept);
+    }
+    finishLogout();
+  };
   const [isAnimating, setIsAnimating] = useState(false);
   const previousCartCountRef = useRef(0);
   const router = useRouter();
@@ -201,7 +253,7 @@ const HeadBar = ({
 
             {/* Logout Button */}
             <li
-              onClick={logOutSalesPoint}
+              onClick={handleLogout}
               className="flex flex-row justify-center items-center font-semibold text-error hover:underline py-1 rounded-md cursor-pointer space-x-2 w-full my-2"
             >
               <FaDoorOpen />
@@ -210,6 +262,15 @@ const HeadBar = ({
           </ul>
         )}
       </div>
+      {askLogout && (
+        <LogoutOrdersModal
+          cart={cart}
+          pendingOrders={pendingOrders}
+          busy={loggingOut}
+          onCancel={() => setAskLogout(false)}
+          onDone={handleLogoutChoices}
+        />
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNotification } from '@/contexts/notificationContext';
+import { logTillEvent } from '@/utilities/tillEventLog';
 import {
   FaCartPlus,
   FaChevronDown,
@@ -7,7 +8,7 @@ import {
   FaTrash,
   FaUserCircle,
 } from 'react-icons/fa';
-import BillAndSummary from '../cart/BillAndSummary';
+import BillAndSummary from '../payment/BillAndSummary';
 import {
   productsTax,
   itemUnitCost,
@@ -17,6 +18,7 @@ import {
 import Image from 'next/image';
 
 const PendingOrder = ({
+  cart,
   pendingOrders,
   setPendingOrders,
   handlePendOrder,
@@ -40,6 +42,18 @@ const PendingOrder = ({
   const handleMoveToCart = (e, pendingOrder) => {
     e.stopPropagation(); // Prevent triggering parent onClick
 
+    // never over an order in hand: it would be lost without a trace
+    if (cart?.items?.length > 0) {
+      showNotification(
+        'warning',
+        'The cart is not empty',
+        'Pend or clear the order in the cart first.',
+        4000
+      );
+      return;
+    }
+
+    logTillEvent('restored', { cart: pendingOrder });
     setCart((prev) => ({
       ...prev,
       ...pendingOrder,
@@ -84,6 +98,7 @@ const PendingOrder = ({
       return;
     }
 
+    logTillEvent('parkedDeleted', { cart: orderToDelete });
     setPendingOrders((prev) => prev.filter((order) => order !== orderToDelete)); // Remove the order from pending orders
     setSelectedPendingOrder(null); // Clear selected order if it's the one being deleted
     showNotification(
