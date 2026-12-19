@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import React, { useEffect, useRef, useState } from 'react';
 import { FaSearch, FaTimes } from 'react-icons/fa';
 import Spinner from '@/components/account/common/Spinner';
@@ -636,8 +638,10 @@ const MessageComposer = ({ options, onSent, fixedCustomer = null }) => {
                   setReplyTouched(true);
                   setReplyPhone(e.target.value);
                 }}
+                placeholder={PHONE_PLACEHOLDER}
                 className={`${field} h-8`}
               />
+              <PhoneHint />
             </label>
           </div>
         )}

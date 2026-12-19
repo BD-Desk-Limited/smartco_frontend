@@ -18,6 +18,7 @@ import { createUserService } from '@/services/usersServices';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import SelectUserTeam from './SelectUserTeam';
 import BulkUserUploadModal from '../create-bulk-user/BulkUserUploadModal';
+import PastUserFound from './PastUserFound';
 
 const CreateUser = ({ pageDescription }) => {
   const selectedSubMenu = {
@@ -39,13 +40,15 @@ const CreateUser = ({ pageDescription }) => {
   });
   const [error, setError] = React.useState(null);
   const [success, setSuccess] = React.useState(false);
+  // a deleted user once had this email or staff ID: their old accounts, to restore or archive
+  const [pastMatches, setPastMatches] = React.useState(null);
   const [loading, setLoading] = React.useState(false);
   const [openConfirmationModal, setopenConfirmationModal] =
     React.useState(false);
   const [openbulkUserUploadModal, setOpenbulkUserUploadModal] =
     React.useState(false);
   const roles = [
-    { name: 'seller', style: `bg-brand-blue` },
+    { name: 'seller', label: 'Staff', style: `bg-brand-blue` },
     { name: 'manager', style: `bg-brand-green` },
     { name: 'admin', style: `bg-error` },
   ];
@@ -130,8 +133,8 @@ const CreateUser = ({ pageDescription }) => {
     setopenConfirmationModal(true);
   };
 
-  const handleCreateUser = async (e) => {
-    e.preventDefault();
+  const handleCreateUser = async (e, onDeleted) => {
+    e?.preventDefault?.();
     setError(null);
 
     const body = {
@@ -143,12 +146,17 @@ const CreateUser = ({ pageDescription }) => {
       branch:
         formData.branch?.map((branch) => branch?.name.toLowerCase()) || [],
       team: formData.team?.name || null,
+      ...(onDeleted ? { onDeleted } : {}),
     };
 
     try {
       setLoading(true);
       const response = await createUserService(body);
 
+      if (response.code === 'DELETED_USER') {
+        setPastMatches(response.matches || []);
+        return;
+      }
       if (response.error) {
         setError(
           response.error || 'Failed to create user. Please try again later.'
@@ -157,7 +165,8 @@ const CreateUser = ({ pageDescription }) => {
       }
 
       if (response.data) {
-        setSuccess(true);
+        setPastMatches(null);
+        setSuccess(response.data.restored ? 'restored' : true);
         setError(null);
         setFormData({
           staffId: '',
@@ -210,7 +219,7 @@ const CreateUser = ({ pageDescription }) => {
                 Create users in bulk
               </span>
               <span className="text-sm text-text-black text-center">
-                Only seller and manager roles can be created in bulk.
+                Only staff and manager roles can be created in bulk.
               </span>
             </span>
             <form className="flex flex-col gap-5">
@@ -225,8 +234,9 @@ const CreateUser = ({ pageDescription }) => {
                       }
                       className={`${formData.role && formData.role !== role?.name ? 'opacity-40 bg-brand-gray' : `${role?.style || ' '}`} rounded-md px-5 py-2 text-base shadow-md cursor-pointer hover:shadow-lg transition-all duration-5000 ease-in-out hover:scale-[130%] text-text-white `}
                     >
-                      {role?.name?.charAt(0).toUpperCase() +
-                        role?.name?.slice(1)}
+                      {role?.label ||
+                        role?.name?.charAt(0).toUpperCase() +
+                          role?.name?.slice(1)}
                     </span>
                   ))}
                 </span>
@@ -324,11 +334,25 @@ const CreateUser = ({ pageDescription }) => {
         </div>
       )}
 
+      {pastMatches && (
+        <PastUserFound
+          matches={pastMatches}
+          loading={loading}
+          onRestore={() => handleCreateUser(null, 'restore')}
+          onNew={() => handleCreateUser(null, 'new')}
+          onClose={() => setPastMatches(null)}
+        />
+      )}
+
       {success && (
         <div className="inset-0 z-50 flex justify-center items-center absolute bg-black bg-opacity-80">
           <SuccessModal
             title={`Create new user`}
-            message={`The user has been created successfully.`}
+            message={
+              success === 'restored'
+                ? 'The old account is back, as it was: same details, branches and permissions.'
+                : `The user has been created successfully.`
+            }
             subText={`You can now view the user in the users management section.`}
             buttonText={`OK`}
             buttonStyle={`bg-brand-blue hover:bg-blue-shadow1 text-white`}

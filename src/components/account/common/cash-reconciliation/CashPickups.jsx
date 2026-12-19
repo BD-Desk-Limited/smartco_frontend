@@ -7,18 +7,27 @@ import {
   cancelCashPickupService,
   confirmCashPickupService,
   fetchCashPickupService,
-  fetchCashiersService,
+  fetchDrawersService,
   listCashPickupsService,
-  requestCashPickupService,
   settleCashPickupService,
 } from '@/services/cashPickupServices';
-import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { ymd } from './cashRecHelpers';
+import {
+  CashDrawerModal,
+  CashParts,
+  DrawerSummary,
+  show,
+  varianceText,
+  varianceTone,
+  when,
+} from './CashDrawer';
 
 /*
   Cash pickups and cash-ups, the manager side (branch managers; admins with Finance_Management).
   Cashiers record cash handed over and their drawer counts at the till; here a manager counts it
-  again and confirms (their signature), settles a count that differs, or asks a cashier for cash.
+  again and confirms (their signature), settles a count that differs. The Cash drawer button asks a
+  cashier for cash, spot-checks a drawer or asks for a cash-up; the drawer summary (one day) shows
+  each drawer's money by payment type and what it should still hold.
   ?pickup=<id> (a notification's link) opens that one.
 */
 const STATUS = {
@@ -28,7 +37,7 @@ const STATUS = {
   confirmed: { label: 'Confirmed', tone: 'bg-green-100 text-green-800' },
   cancelled: { label: 'Cancelled', tone: 'bg-gray-200 text-gray-700' },
 };
-const KIND = { pickup: 'Pickup', cashup: 'Cash-up' };
+const KIND = { pickup: 'Pickup', cashup: 'Cash-up', spotcheck: 'Spot-check' };
 const ACTION = {
   requested: 'asked for it',
   recorded: 'recorded it',
@@ -37,22 +46,8 @@ const ACTION = {
   agreed: 'agreed to the count',
   settled: 'settled it',
   cancelled: 'cancelled it',
+  spotchecked: 'spot-checked the drawer',
 };
-const show = (v) =>
-  v === null || v === undefined ? '-' : commaNumberFormat(v);
-const when = (d) =>
-  d
-    ? new Date(d).toLocaleString([], {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : '';
-const varianceText = (v) =>
-  v === 0 ? 'exact' : v < 0 ? `${show(-v)} short` : `${show(v)} over`;
-const varianceTone = (v) =>
-  v < 0 ? 'text-red-600' : v > 0 ? 'text-amber-600' : 'text-brand-green';
 
 const input =
   'h-9 rounded-md border border-gray-300 px-2 text-sm bg-white text-text-black';
@@ -194,7 +189,9 @@ const PickupDetail = ({ id, onClose, onChanged }) => {
                 <span>{show(p.drawer.float)}</span>
                 <span className="text-text-gray">Cash taken</span>
                 <span>{show(p.drawer.cashTaken)}</span>
-                <span className="text-text-gray">Picked up</span>
+                <span className="text-text-gray">
+                  {p.kind === 'spotcheck' ? 'Handed over' : 'Picked up'}
+                </span>
                 <span>-{show(p.drawer.pickups)}</span>
                 <span className="text-text-gray">Should have held</span>
                 <span className="font-semibold">{show(p.drawer.expected)}</span>
@@ -213,11 +210,43 @@ const PickupDetail = ({ id, onClose, onChanged }) => {
 
             {p.preview && (
               <div className="rounded-lg border border-blue-200 bg-blue-50 p-2 flex flex-col gap-1">
-                <span>
-                  Cash taken by {p.cashier?.name} since {when(p.preview.from)}:{' '}
-                  <b>{show(p.preview.cashTaken)}</b>, picked up{' '}
-                  <b>{show(p.preview.pickups)}</b>.
+                <span className="text-xs text-text-gray">
+                  {p.cashier?.name}&apos;s drawer since {when(p.preview.from)}
+                  {p.preview.since
+                    ? ` (their cash-up ${p.preview.since.cashup})`
+                    : ''}
+                  .
                 </span>
+                <CashParts parts={p.preview.cashParts} />
+                <span className="font-semibold mt-1">
+                  Collected before this cash-up
+                </span>
+                {!p.preview.collected?.length ? (
+                  <span className="text-text-gray">Nothing.</span>
+                ) : (
+                  <ul className="flex flex-col gap-0.5">
+                    {p.preview.collected.map((c) => (
+                      <li key={c._id} className="flex justify-between gap-3">
+                        <span>
+                          {c.number} · {when(c.at)}
+                          {c.status !== 'confirmed' ? ' (not confirmed)' : ''}
+                        </span>
+                        <span>-{show(c.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex justify-between gap-3 font-semibold border-t pt-0.5">
+                  <span>Expected now</span>
+                  <span>
+                    {show(
+                      Math.round(
+                        (p.preview.cashTaken - p.preview.pickups) * 100
+                      ) / 100
+                    )}{' '}
+                    + float
+                  </span>
+                </div>
                 {p.preview.openPickups?.length > 0 && (
                   <span className="text-red-600">
                     Confirm or settle their pickups first:{' '}
@@ -426,137 +455,6 @@ const PickupDetail = ({ id, onClose, onChanged }) => {
   );
 };
 
-// a manager asks a cashier to hand over cash; it shows on their till
-const AskForCash = ({ branches, onClose, onDone }) => {
-  const [branch, setBranch] = React.useState(branches[0]?._id || '');
-  const [people, setPeople] = React.useState({ branch: null, list: [] });
-  const [form, setForm] = React.useState({ cashier: '', amount: '', note: '' });
-  const [error, setError] = React.useState('');
-  const [busy, setBusy] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!branch) return undefined;
-    let live = true;
-    fetchCashiersService(branch).then((r) => {
-      if (!live) return;
-      if (r.error) setError(r.error);
-      else setPeople({ branch, list: r.data || [] });
-    });
-    return () => {
-      live = false;
-    };
-  }, [branch]);
-  const list = people.branch === branch ? people.list : [];
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    const r = await requestCashPickupService({
-      branch,
-      cashier: form.cashier,
-      amount: form.amount === '' ? undefined : Number(form.amount),
-      note: form.note,
-    });
-    setBusy(false);
-    if (r.error) return setError(r.error);
-    onDone(r.message);
-  };
-
-  return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-50 z-[80] flex items-center justify-center p-3"
-      onClick={onClose}
-    >
-      <form
-        role="dialog"
-        aria-modal="true"
-        aria-label="Ask for cash"
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={submit}
-        className="w-full max-w-md rounded-xl bg-white p-4 flex flex-col gap-3 text-sm text-text-black"
-      >
-        <h2 className="font-bold text-base">Ask a cashier for cash</h2>
-        <p className="text-text-gray">
-          It shows on their till. They hand the cash over and record it; then
-          you count it and confirm.
-        </p>
-        {branches.length > 1 && (
-          <label className="flex flex-col text-xs text-text-gray">
-            Branch
-            <select
-              value={branch}
-              onChange={(e) => {
-                setBranch(e.target.value);
-                setForm({ ...form, cashier: '' });
-              }}
-              className={input}
-            >
-              {branches.map((b) => (
-                <option key={b._id} value={b._id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="flex flex-col text-xs text-text-gray">
-          Cashier
-          <select
-            value={form.cashier}
-            onChange={(e) => setForm({ ...form, cashier: e.target.value })}
-            className={input}
-          >
-            <option value="">Choose…</option>
-            {list.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-                {c.shift ? ` (on ${c.shift})` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col text-xs text-text-gray">
-          How much (optional)
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.amount}
-            onChange={(e) => setForm({ ...form, amount: e.target.value })}
-            className={input}
-          />
-        </label>
-        <input
-          value={form.note}
-          maxLength={300}
-          onChange={(e) => setForm({ ...form, note: e.target.value })}
-          placeholder="Note (optional), e.g. leave 10,000 in the drawer"
-          aria-label="Note"
-          className={input}
-        />
-        {error && (
-          <p role="alert" className="text-red-600">
-            {error}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={busy || !form.cashier}
-            className={primary}
-          >
-            Ask
-          </button>
-          <button type="button" onClick={onClose} className={ghost}>
-            Close
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-};
-
 const FILTERS = ['all', 'recorded', 'disputed', 'requested', 'confirmed'];
 
 const CashPickups = () => {
@@ -576,18 +474,28 @@ const CashPickups = () => {
   const [picked, setPicked] = React.useState(null);
   const open = picked || linkedId; // a notification's link opens its pickup
   const [asking, setAsking] = React.useState(false);
+  // the drawer summary: one day only (from = to)
+  const [drawers, setDrawers] = React.useState(null);
+  const oneDay = dates.from && dates.from === dates.to;
 
   const load = React.useCallback(async () => {
     if (!dates.from || !dates.to || dates.from > dates.to) return;
     setLoading(true);
-    const r = await listCashPickupsService({
-      ...dates,
-      branchIds: branchId ? [branchId] : [],
-      ...(cashierId ? { cashier: cashierId } : {}),
-    });
+    const branchIds = branchId ? [branchId] : [];
+    const [r, d] = await Promise.all([
+      listCashPickupsService({
+        ...dates,
+        branchIds,
+        ...(cashierId ? { cashier: cashierId } : {}),
+      }),
+      dates.from === dates.to
+        ? fetchDrawersService({ branchIds, day: dates.to })
+        : Promise.resolve(null),
+    ]);
     setLoading(false);
+    setDrawers(d && !d.error ? d.data : null);
     if (r.error) return setError(r.error);
-    setError('');
+    setError(d?.error || '');
     setData(r.data);
   }, [dates, branchId, cashierId]);
 
@@ -612,14 +520,31 @@ const CashPickups = () => {
       ? data?.pickups?.length || 0
       : (data?.pickups || []).filter((p) => p.status === s).length;
   const t = data?.totals;
+  // the cashier filter: everyone with cash in view, and everyone who took money that day
+  const cashierChoices = [
+    ...new Map(
+      [
+        ...(data?.cashiers || []),
+        ...(drawers?.people || []).map((p) => ({
+          _id: p.cashier._id,
+          name: p.cashier.name,
+        })),
+      ].map((c) => [c._id, c])
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  const drawerBranches = branchId
+    ? (data?.branches || []).filter((b) => b._id === branchId)
+    : data?.branches || [];
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-text-gray">
-        Cash lifted from the tills during the day, and each cashier&apos;s
-        drawer count at the end of their shift. The cashier records it at the
-        till; you count it again and confirm. Pickups move cash from the drawer
-        to you: they do not change what the branch banks.
+        Cash lifted from the tills during the day, spot-checks, and each
+        cashier&apos;s drawer count at the end of their shift. The cashier
+        records it at the till; you count it again and confirm. Pickups move
+        cash from the drawer to you: they do not change what the branch banks.
+        Use Cash drawer to ask for cash, spot-check a drawer or ask for a
+        cash-up.
       </p>
 
       <div className="flex flex-wrap items-end gap-2 text-sm">
@@ -668,7 +593,7 @@ const CashPickups = () => {
           >
             <option value="">All cashiers</option>
             {/* everyone with cash in view; the one chosen stays listed */}
-            {(data?.cashiers || []).map((c) => (
+            {cashierChoices.map((c) => (
               <option key={c._id} value={c._id}>
                 {c.name}
               </option>
@@ -681,9 +606,23 @@ const CashPickups = () => {
           disabled={!data?.branches?.length}
           className={`${primary} ml-auto`}
         >
-          Ask for cash
+          Cash drawer
         </button>
       </div>
+
+      {oneDay ? (
+        <DrawerSummary
+          data={drawers}
+          loading={loading}
+          cashierId={cashierId}
+          onPickCashier={setCashierId}
+          onOpen={setPicked}
+        />
+      ) : (
+        <p className="text-sm text-text-gray">
+          Pick a single day to see each drawer&apos;s money by payment type.
+        </p>
+      )}
 
       {t && (
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-sm">
@@ -806,12 +745,15 @@ const CashPickups = () => {
         <PickupDetail key={open} id={open} onClose={close} onChanged={load} />
       )}
       {asking && (
-        <AskForCash
-          branches={
-            branchId
-              ? (data?.branches || []).filter((b) => b._id === branchId)
-              : data?.branches || []
+        <CashDrawerModal
+          branches={drawerBranches}
+          presetBranch={
+            cashierId
+              ? drawers?.people.find((p) => p.cashier._id === cashierId)?.branch
+                  ._id
+              : undefined
           }
+          presetCashier={cashierId || undefined}
           onClose={() => setAsking(false)}
           onDone={(m) => {
             setAsking(false);

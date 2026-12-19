@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER, PHONE_HINT } from '@/utilities/verifyInput';
 import React from 'react';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import SubHeader from '../../shell/SubHeader';
@@ -104,7 +106,7 @@ const CreateBranch = ({ pageDescription }) => {
       !validatePhoneNumber(formData.phoneNumber).isValid
     ) {
       inputValidationErrors.push(
-        'Please enter a valid international phone number. e.g +234 123 4567'
+        `Please enter a valid phone number. ${PHONE_HINT}`
       );
     }
     if (!formData.band) {
@@ -247,7 +249,7 @@ const CreateBranch = ({ pageDescription }) => {
                       Branch Phone Number
                     </label>
                     <input
-                      type="phone"
+                      type="tel"
                       id="phoneNumber"
                       name="phoneNumber"
                       value={formData.phoneNumber}
@@ -257,9 +259,10 @@ const CreateBranch = ({ pageDescription }) => {
                           phoneNumber: e.target.value,
                         })
                       }
-                      placeholder="e.g. +234 123 4567"
+                      placeholder={PHONE_PLACEHOLDER}
                       className="border border-gray-border rounded-md p-2 w-full focus:outline-none text-sm text-text-gray focus:ring-2 focus:ring-brand-blue"
                     />
+                    <PhoneHint />
                   </div>
                 </div>
 

@@ -303,8 +303,8 @@ const SelectOfferComponent = ({
                 className="rounded-md border cursor-pointer flex flex-col text-center w-32 h-32 shadow-lg hover:border-brand-green relative"
               >
                 <span className="absolute top-0 right-0 text-sm font-semibold p-1 bg-error text-text-white rounded-bl-md rounded-tr-sm">
-                  {choice.additionalPrice > 0
-                    ? ` +${product.currency}${commaNumberFormat(choice.additionalPrice, 2)}`
+                  {(choice.shelfAdditionalPrice ?? choice.additionalPrice) > 0
+                    ? ` +${product.currency}${commaNumberFormat(choice.shelfAdditionalPrice ?? choice.additionalPrice, 2)}`
                     : ''}
                 </span>
                 {choice.material?.imageURL ? (

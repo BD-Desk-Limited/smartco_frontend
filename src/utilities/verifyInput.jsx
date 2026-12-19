@@ -27,6 +27,20 @@ export function verifyEmail(email) {
   }
 }
 
+// The one phone format the app (and the server) accepts: + and the country code, then the number
+// without its first 0. Show PHONE_HINT under every phone field (common/PhoneHint.jsx).
+export const PHONE_PLACEHOLDER = '+2348012345678';
+export const PHONE_HINT =
+  'Start with + and the country code, then the number without its first 0. For example: +2348012345678.';
+
+// Excel turns +2348012345678 typed in a cell into the number 2348012345678, dropping the +.
+// Read such a cell back as a phone number.
+export const phoneFromExcel = (value) => {
+  if (value === undefined || value === null) return '';
+  if (typeof value === 'number') return `+${Math.round(value)}`;
+  return String(value).trim();
+};
+
 //function to verify international phone number input
 export function verifyPhoneNumber(phoneNumber) {
   const verified = /^\+(?:[0-9] ?){6,14}[0-9]$/.test(phoneNumber);
@@ -40,7 +54,7 @@ export function verifyPhoneNumber(phoneNumber) {
   } else {
     return {
       passed: false,
-      message: 'Invalid international phone number format.',
+      message: `Invalid phone number. ${PHONE_HINT}`,
     };
   }
 }

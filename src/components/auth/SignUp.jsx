@@ -265,6 +265,9 @@ const SignUp = () => {
                   />
                 </Fragment>
               </div>
+              <span className="text-xs text-text-gray">
+                Pick your country, then type the number without its first 0.
+              </span>
             </div>
             {/* Password Input */}
             <div className={`flex flex-col gap-0.5`}>

@@ -12,8 +12,9 @@ import {
 } from './productChecks';
 
 /*
-  A product as the sales point will show it: picture, name, the price in each price band and what
-  the till charges with tax in each tax band, and the choices with their extra charges.
+  A product as the sales point will show it: picture, name, the price in each price band and, in
+  each tax band, what the till charges with tax (or the net left after tax, when prices include
+  tax: company.pricesIncludeTax), and the choices with their extra charges.
   Used live beside the card being edited, and in the review before creating / saving.
 */
 export const ProductPreview = ({
@@ -30,6 +31,8 @@ export const ProductPreview = ({
   );
   const priceBands = validBands(bands);
   const taxList = validTaxBands(taxBands);
+  // prices are what the customer pays (company.pricesIncludeTax), or before tax
+  const includesTax = companyDetails?.pricesIncludeTax !== false;
   const lines = componentLines(product, materials, money, priceBands[0]);
   const prices = priceBands.map((band) => ({
     band,
@@ -83,10 +86,12 @@ export const ProductPreview = ({
           <thead className="bg-gray-shadow10 text-xs text-text-gray">
             <tr>
               <th className="text-left font-medium px-3 py-1.5">Price band</th>
-              <th className="text-right font-medium px-3 py-1.5">Price</th>
+              <th className="text-right font-medium px-3 py-1.5">
+                {includesTax ? 'Customer pays' : 'Price before tax'}
+              </th>
               {taxList.map((tb) => (
                 <th key={tb._id} className="text-right font-medium px-3 py-1.5">
-                  With tax · {tb.name}
+                  {includesTax ? 'Net' : 'With tax'} · {tb.name}
                   {Number(tb.rate) > 0 ? ` (VAT ${tb.rate}%)` : ''}
                 </th>
               ))}
@@ -105,7 +110,7 @@ export const ProductPreview = ({
                   const tax = product?.productTax?.find(
                     (t) => t.taxBand === tb._id
                   );
-                  const c = chargedPrice(p.price, tax, tb);
+                  const c = chargedPrice(p.price, tax, tb, includesTax);
                   return (
                     <td
                       key={tb._id}
@@ -118,7 +123,7 @@ export const ProductPreview = ({
                     >
                       {p.price > 0 ? (
                         <>
-                          {money(c.total)}
+                          {money(includesTax ? c.net : c.total)}
                           {c.exempt && (
                             <span className="block text-[11px] text-text-gray">
                               exempt
@@ -148,9 +153,10 @@ export const ProductPreview = ({
       </div>
       {taxList.length > 0 && priced.length > 0 && !compact && (
         <p className="text-[11px] text-text-gray leading-snug -mt-2">
-          With tax: the price plus this product&apos;s own tax and the tax
-          band&apos;s VAT, before any discount. Each branch charges its own tax
-          band.
+          {includesTax
+            ? "Net: what is left of the price after this product's own tax and the tax band's VAT. The customer pays the same price in every tax band."
+            : "With tax: the price plus this product's own tax and the tax band's VAT, before any discount."}{' '}
+          Each branch charges its own tax band.
         </p>
       )}
 

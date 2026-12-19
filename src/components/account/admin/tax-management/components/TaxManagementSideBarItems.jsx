@@ -11,4 +11,9 @@ export const TAX_MANAGEMENT_SUB_MENUS = [
     label: 'View All Tax Bands',
     link: `${TOP_MENU_URL}/`,
   },
+  {
+    name: 'vat-report',
+    label: 'VAT report',
+    link: `${TOP_MENU_URL}/vat-report`,
+  },
 ];

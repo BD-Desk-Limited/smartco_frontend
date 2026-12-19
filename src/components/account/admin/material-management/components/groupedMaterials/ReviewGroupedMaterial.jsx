@@ -15,7 +15,7 @@ const ReviewGroupedMaterial = ({
   setError,
 }) => {
   return (
-    <div className="bg-white w-full lg:w-[80%] p-3 md:p-5 rounded-md md:m-5 flex flex-col gap-5 text-text-gray">
+    <div className="bg-white w-full lg:w-[80%] p-3 md:p-5 rounded-md md:m-5 flex flex-col gap-5 text-text-gray overflow-auto">
       <h2 className="font-semibold text-md text-text-black">
         Review and confirm material details
       </h2>

@@ -2,9 +2,17 @@ import React from 'react';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { methodLabel } from '@/utilities/paymentMethods';
 
-// on every scheduled order note: its price is fixed only when it is collected
-export const SCHEDULED_PRICE_NOTICE =
-  'Please note: prices are confirmed when your order is collected. The total may change if prices change before then; everything you have paid is taken off the final total.';
+// The closing words under receipts and advance order notes: the company's own (Customers >
+// Receipt notes, receiptNotes on the user), else a plain thank-you. No price warning is added:
+// a business that wants one writes it there, in its own words.
+export const DEFAULT_RECEIPT_NOTES = {
+  sale: 'Thank you for your purchase! Visit again!',
+  scheduled: 'Thank you for your order!',
+};
+export const receiptNote = (user, isScheduled) => {
+  const key = isScheduled ? 'scheduled' : 'sale';
+  return user?.receiptNotes?.[key]?.trim() || DEFAULT_RECEIPT_NOTES[key];
+};
 
 // where an order stands on payment (what the server stores as selectedPaymentPlan)
 export const PAYMENT_PLAN_LABELS = {

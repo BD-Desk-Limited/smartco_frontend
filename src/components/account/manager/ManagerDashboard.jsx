@@ -22,6 +22,10 @@ import StockTakeCard from '@/components/account/admin/dashboard/components/Stock
 import ShiftRemindersCard from '@/components/account/admin/dashboard/components/ShiftRemindersCard';
 import OngoingShiftsCard from '@/components/account/admin/dashboard/components/OngoingShiftsCard';
 import ExpiringStockCard from '@/components/account/admin/dashboard/components/ExpiringStockCard';
+import SalesProfitCard from '@/components/account/admin/dashboard/components/SalesProfitCard';
+import CostAlertsCard from '@/components/account/admin/dashboard/components/CostAlertsCard';
+import MonthOutlookCard from '@/components/account/admin/dashboard/components/MonthOutlookCard';
+import StaffFlagsCard from '@/components/account/admin/dashboard/components/StaffFlagsCard';
 
 // Shortcuts to the jobs managers do every day.
 const QUICK_ACTIONS = [
@@ -176,6 +180,14 @@ const ManagerDashboard = () => {
           ))}
         </ul>
       </section>
+
+      {/* sales and gross profit at the manager's branches, against an earlier period */}
+      <SalesProfitCard reportLink={`${MANAGER_BASE_PATH}/reports/profit`} />
+      {/* Premium: this month's outlook and the costs that went up lately */}
+      <MonthOutlookCard reportLink={`${MANAGER_BASE_PATH}/reports/profit`} />
+      <CostAlertsCard reportLink={`${MANAGER_BASE_PATH}/reports/profit`} />
+      {/* Pro: cashiers with something to talk about (the Cashier scorecard's flags) */}
+      <StaffFlagsCard reportLink={`${MANAGER_BASE_PATH}/reports/staff`} />
 
       {/* items running low at the manager's branches (stock levels that alert) */}
       <StockAlertsCard reportLink={`${MANAGER_BASE_PATH}/reports/inventory`} />

@@ -230,7 +230,8 @@ const SalesPointProducts = ({
                       </span>
                       <span className="ml-5">
                         {product?.currency}
-                        {product?.price}
+                        {/* the shelf price when prices include tax (the till's price is before tax) */}
+                        {product?.shelfPrice ?? product?.price}
                       </span>
                     </span>
                     <p

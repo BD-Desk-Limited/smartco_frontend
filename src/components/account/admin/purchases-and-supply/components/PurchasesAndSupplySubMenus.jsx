@@ -11,4 +11,10 @@ export const PURCHASES_AND_SUPPLY_SUBMENUS = [
     label: 'My Purchases',
     link: `${TOP_MENU_URL}/`,
   },
+  {
+    name: 'suppliers',
+    label: 'Suppliers',
+    link: `${TOP_MENU_URL}/suppliers`,
+    adminOnly: true, // add / edit / delete: admins with Purchases & Supply access
+  },
 ];

@@ -12,8 +12,9 @@ import React from 'react';
 //   mobile: 'title' | 'subtitle' | 'badge' | 'field' | 'wide' | 'hidden',  // default 'field'
 //   mobileLabel: 'Supplier',        // label on the card, defaults to header
 //   desktop: false,                 // set to hide the column on the table (card only)
-//   sticky: true,                   // table only: stays in view while scrolling sideways
-//                                   // (the first column, in a table without `selection`)
+//   sticky: false,                  // table only: the first column stays in view while the
+//                                   // table scrolls sideways (with the checkbox column when
+//                                   // there is `selection`); sticky: false lets it scroll
 // }]
 // Card layout: title + badge on the first line, subtitle under it, then the
 // 'field' columns as label/value pairs in two columns ('wide' fields take a full
@@ -72,6 +73,8 @@ const ResponsiveTable = ({
   const selected = (row) =>
     selection?.isSelected?.(row) || isRowSelected?.(row) || false;
   const colCount = tableCols.length + (selection ? 1 : 0) + (actions ? 1 : 0);
+  // the first column stays in view when the table scrolls sideways (after the checkbox column)
+  const isSticky = (col) => col.sticky ?? col.key === tableCols[0]?.key;
 
   const showTable = layout !== 'cards';
   const showCards = layout !== 'table';
@@ -80,6 +83,12 @@ const ResponsiveTable = ({
 
   const cellPad = dense ? 'px-3 py-2' : 'px-4 py-3';
   const headPad = dense ? 'px-3 py-2' : 'px-4 py-3';
+  // the checkbox column's width (padding + box): the sticky column starts after it
+  const checkWidth = dense ? 40 : 48;
+  const checkStyle = { width: checkWidth, minWidth: checkWidth, left: 0 };
+  const stickyStyle = selection ? { left: checkWidth } : undefined;
+  const rowBg = (row) =>
+    `${selected(row) ? 'bg-blue-shadow10' : 'bg-white'} ${clickable ? 'group-hover:bg-gray-shadow10' : ''}`;
 
   const onKey = (e, row) => {
     if (e.target !== e.currentTarget) return; // a button inside the card
@@ -118,12 +127,13 @@ const ResponsiveTable = ({
       {/* ---------- table ---------- */}
       {showTable && (
         <div className={`${tableVis} overflow-auto ${maxHeightClass}`}>
-          <table className={`w-full ${minWidthClass}`}>
+          <table className={`no-freeze w-full ${minWidthClass}`}>
             <thead className="sticky top-0 bg-white z-[1]">
               <tr className="bg-gray-shadow10 text-sm text-text-gray">
                 {selection && (
                   <th
-                    className={`${headPad} w-10 border-b border-gray-shadow8`}
+                    className={`${headPad} border-b border-gray-shadow8 sticky z-[2] bg-gray-shadow10`}
+                    style={checkStyle}
                   >
                     {selectAll}
                   </th>
@@ -132,7 +142,8 @@ const ResponsiveTable = ({
                   <th
                     key={col.key}
                     scope="col"
-                    className={`${headPad} border-b border-gray-shadow8 font-semibold whitespace-nowrap ${ALIGN[col.align || align]} ${col.sticky ? `${STICKY} z-[2] bg-gray-shadow10` : ''}`}
+                    className={`${headPad} border-b border-gray-shadow8 font-semibold whitespace-nowrap ${ALIGN[col.align || align]} ${isSticky(col) ? `${STICKY} z-[2] bg-gray-shadow10` : ''}`}
+                    style={isSticky(col) ? stickyStyle : undefined}
                   >
                     {col.header}
                   </th>
@@ -168,16 +179,22 @@ const ResponsiveTable = ({
                         className={`group border-b border-gray-border text-sm ${clickable ? 'cursor-pointer hover:bg-gray-shadow10' : ''} ${selected(row) ? 'bg-blue-shadow10' : ''} ${rowClassName?.(row) || ''}`}
                       >
                         {selection && (
-                          <td className={`${cellPad} w-10`}>{checkbox(row)}</td>
+                          <td
+                            className={`${cellPad} sticky z-[1] ${rowBg(row)}`}
+                            style={checkStyle}
+                          >
+                            {checkbox(row)}
+                          </td>
                         )}
                         {tableCols.map((col) => (
                           <td
                             key={col.key}
                             className={`${cellPad} leading-5 ${ALIGN[col.align || align]} ${col.cellClass?.(row) || ''} ${
-                              col.sticky
-                                ? `${STICKY} z-[1] ${selected(row) ? 'bg-blue-shadow10' : 'bg-white'} ${clickable ? 'group-hover:bg-gray-shadow10' : ''}`
+                              isSticky(col)
+                                ? `${STICKY} z-[1] ${rowBg(row)}`
                                 : ''
                             }`}
+                            style={isSticky(col) ? stickyStyle : undefined}
                           >
                             {col.cell(row, i)}
                           </td>

@@ -389,6 +389,175 @@ export const fetchStockMovementsReportService = ({
     ...(branchIds.length ? { branchIds } : {}),
   });
 
+// Profit reports > Gross Profit (every plan): sales less the cost of what they took from the stock,
+// by product, category, branch and over time. taxBasis / discounts: the sales it is on
+// -> { totals, products, categories, branches, trend: { granularity, buckets }, basis, currency,
+//      filters } (controllers/profitReportController.js)
+export const fetchGrossProfitReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+  shifts = null, // the Shift filter (Pro): shift ids
+}) =>
+  post('/reports/profit/gross', {
+    from,
+    to,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(shifts?.length ? { shifts } : {}),
+  });
+
+// Profit reports > Profit Bridge (Plus): sales -> cost of sales by recipe -> waste -> shrinkage ->
+// production losses -> the gross profit left. taxBasis / discounts: the sales it is on
+// -> { totals, steps, branches, waste, shrinkage, production, basis, currency, filters }
+//    (controllers/profitReportController.js)
+export const fetchProfitBridgeReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+  shifts = null, // the Shift filter (Pro): shift ids
+}) =>
+  post('/reports/profit/bridge', {
+    from,
+    to,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(shifts?.length ? { shifts } : {}),
+  });
+
+// Profit reports > Menu Engineering (Premium: profit_insights): each product's margin against how
+// much it sells, as stars / workhorses / puzzles / dogs. group: 'category' | 'all'
+// -> { group, groups, products, unclassified, materials, totals, classes, basis, shiftFilter,
+//      currency, filters } (controllers/menuEngineeringController.js)
+export const fetchMenuEngineeringReportService = ({
+  from,
+  to,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+  shifts = null,
+  group = 'category',
+}) =>
+  post('/reports/profit/menu-engineering', {
+    from,
+    to,
+    group,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(shifts?.length ? { shifts } : {}),
+  });
+
+// the Menu Engineering Playground: a product's recipe, price and tax at a branch, and its
+// materials' batches and costs -> { branch, product, price, materials, currency }
+export const fetchMenuEngineeringPlaygroundService = ({ product, branchId }) =>
+  post('/reports/profit/menu-engineering/playground', { product, branchId });
+
+// Profit reports > Price-change impact: supplier cost, tax and price changes in the period, each
+// worth so much a month at the last 28 days' sales -> { events, totals, kinds, rate, includesTax,
+// currency, filters } (controllers/priceChangeController.js)
+export const fetchPriceChangeReportService = ({ from, to, branchIds = [] }) =>
+  post('/reports/profit/price-changes', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// the real figures of `products` in the `days` before and after a change at `at`
+// -> { before, after, days, products: [{ _id, name, before, after }] }
+export const fetchPriceChangeCompareService = ({
+  at,
+  products,
+  branchIds = [],
+  days = 28,
+}) =>
+  post('/reports/profit/price-changes/compare', {
+    at,
+    products,
+    days,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Margin forecast: next month's sales and gross profit from the last 8 weeks'
+// sales and the latest batch costs -> { month, history, totals, recent, weeks, products, accuracy,
+// basis, currency, filters } (controllers/marginForecastController.js)
+export const fetchMarginForecastService = ({
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+}) =>
+  post('/reports/profit/forecast', {
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Product comparison: each product's profit and rank in the period and the one
+// compared, and what the ranking (mix) and each product's own margin (rate) did to the margin
+// -> { range, compare, products, totals, basis, currency, filters }
+// (controllers/productComparisonController.js)
+export const fetchProductComparisonService = ({
+  from,
+  to,
+  compare,
+  branchIds = [],
+  taxBasis = 'net',
+  discounts = 'exclude',
+}) =>
+  post('/reports/profit/product-comparison', {
+    from,
+    to,
+    compare,
+    basis: { tax: taxBasis, discounts },
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Dashboard: sales and gross profit so far (today, this week, this month, this year) against the
+// same stretch of an earlier period (against 'previous' | 'lastYear'; Pro: report_compare)
+// -> { period, against, unit, compareLocked, now, before, change, currency, filters }
+// (controllers/profitSnapshotController.js)
+export const fetchProfitSnapshotService = ({ period, against }) =>
+  post('/reports/profit/gross/snapshot', { period, against });
+
+// Dashboard (Premium): supplier cost and tax rises of the last 14 days worth noticing, worst first
+// -> { days, events, more, total, monthlySales, currency } (controllers/priceChangeController.js)
+export const fetchCostAlertsService = () =>
+  post('/reports/profit/price-changes/alerts', {});
+
+// Dashboard (Premium): this month so far and the forecast for the rest
+// -> { month, soFar, rest, expected, lastMonth, change, spread, currency }
+// (controllers/marginForecastController.js)
+export const fetchMonthOutlookService = () =>
+  post('/reports/profit/forecast/month', {});
+
+// Profit reports > Rewards and discounts: what cash rewards and free items cost (free items at
+// their stock cost), the margin with and without them, and who came back
+// -> { totals, promos, branches, sellers, loyalty, trend, currency, filters }
+// (controllers/rewardsProfitController.js)
+export const fetchRewardsProfitService = ({ from, to, branchIds = [] }) =>
+  post('/reports/profit/rewards', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+  });
+
+// Profit reports > Pricing check: products below their target margin, the shelf price that would
+// make it, and what it is worth a month. targets: { margin, rounding, categories: [{ category,
+// margin }] } to try before saving (null: the saved ones)
+// -> { rows, totals, targets, roundings, categories, includesTax, rate, currency, filters, canSave }
+// (controllers/pricingCheckController.js)
+export const fetchPricingCheckService = ({ branchIds = [], targets = null }) =>
+  post('/reports/profit/pricing-check', {
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(targets ? { targets } : {}),
+  });
+
+// save the target margins (admins with Reports access) -> { targets }
+export const savePricingTargetsService = (targets) =>
+  send('PUT', '/reports/profit/pricing-check/targets', targets);
+
 // Profit reports > Packaging: packaging planned (recipes x sales) against used (the stock)
 // taxBasis 'net' | 'gross', discounts 'exclude' | 'include': the sales the gross profit is on
 export const fetchPackagingReportService = ({
@@ -449,3 +618,123 @@ export const fetchSalesByShiftReportService = ({
 // -> { totals, shifts, byMaterial, byStaff, currency, filters, truncated }
 export const fetchShiftVariancesReportService = ({ from, to, branchIds }) =>
   post('/reports/inventory/shift-variances', toBody({ from, to, branchIds }));
+
+// Profit reports > Net profit (Pro): gross profit less the expenses, step by step (EBITDA, EBIT),
+// break-even, by branch, by category, the trend; compare: { from, to } | null
+// -> { range, totals, branches, categories, trend, breakEven, expenseCount, compare, change,
+//      currency, filters } (controllers/netProfitController.js)
+export const fetchNetProfitService = ({ from, to, branchIds = [], compare }) =>
+  post('/reports/profit/net', {
+    from,
+    to,
+    ...(branchIds.length ? { branchIds } : {}),
+    ...(compare ? { compare } : {}),
+  });
+
+// Operations reports > Speed of service (Plus): how long customers were served (first item to
+// paid, less time parked), against each branch's target; seller: a user id or null
+// -> { range, previousRange, totals, previous, change, notMeasured, salesInPeriod, targets,
+//      sellers, seller, bySeller, byHour, byWeekday, byBasket, slowest, timezone, filters }
+// (controllers/operationalReportController.js)
+export const fetchSpeedOfServiceService = ({ seller, ...filters }) =>
+  post('/reports/operations/speed', {
+    ...toBody(filters),
+    ...(seller ? { seller } : {}),
+  });
+
+// save each branch's target in minutes: [{ branch, minutes }] (managers: their branches only)
+export const saveSpeedTargetsService = (targets) =>
+  send('PUT', '/reports/operations/speed/targets', { targets });
+
+// Operations reports > Pending orders (Plus): orders parked at the till and what became of them
+// (from the till's log); seller: a user id or null
+// -> { range, totals, outcomes, parkedFor, bySeller, byHour, byBranch, speed, lost, sellers,
+//      seller, logSince, timezone, currency, filters } (controllers/operationalReportController.js)
+export const fetchPendingOrdersService = ({ seller, ...filters }) =>
+  post('/reports/operations/pending', {
+    ...toBody(filters),
+    ...(seller ? { seller } : {}),
+  });
+
+// Operations reports > Voids (Pro): what was taken off orders at the till before payment (from
+// the till's log); seller: a user id or null
+// -> { range, totals, byKind, bySeller, byProduct, byHour, byBranch, recent, sellers, seller,
+//      logSince, timezone, currency, filters } (controllers/operationalReportController.js)
+export const fetchVoidsService = ({ seller, ...filters }) =>
+  post('/reports/operations/voids', {
+    ...toBody(filters),
+    ...(seller ? { seller } : {}),
+  });
+
+// Operations reports > Staffing by hour (Plus): cashiers selling each hour against what the hour
+// needed; days: 'all' | 'weekdays' | 'weekends' (at most 92 days)
+// -> { range, days, dayCount, weekdays, totals, hours, cells, shortest, targets, busyShare,
+//      maxDays, timezone, filters } (controllers/operationalReportController.js)
+export const fetchStaffingService = ({ days, ...filters }) =>
+  post('/reports/operations/staffing', {
+    ...toBody(filters),
+    ...(days && days !== 'all' ? { days } : {}),
+  });
+
+// Operations reports > Product projection (Pro: 'production_planning'): a branch's coming days
+// from the same weekday of the last 8 weeks, with booked orders, what to make and what is short.
+// branch: one id (none: the viewer's first branch); start 'YYYY-MM-DD' (today to 14 days ahead);
+// days: 1 | 3 | 7
+// -> { branch, dates, days: [{ date, label, scale, products, totals, make, raw, plan }],
+//      periodTotals, accuracy, historyFrom, today, maxAhead, timezone, currency, filters }
+//    (controllers/productionPlanController.js)
+export const fetchProjectionService = ({ branch, start, days }) =>
+  post('/reports/operations/projection', {
+    ...(branch ? { branch } : {}),
+    ...(start ? { start } : {}),
+    days,
+  });
+
+// save the manager's changes: { branch, dates, scale?, overrides?: { [date]: [{ product, units,
+// note }] } } (a day's list replaces its earlier one)
+export const saveProjectionService = (body) =>
+  send('PUT', '/reports/operations/projection/plan', body);
+
+// publish the days as they stand for production staff: { branch, dates }
+export const publishProjectionService = (body) =>
+  send('POST', '/reports/operations/projection/publish', body);
+
+// Staff reports > Cashier scorecard (Pro: 'staff_reports'): each cashier at each branch against the
+// branch median, with an overall score (50 = the median) and flags. At most 92 days.
+// -> { range, basis, rows, medians, metrics, summary, minOrders, minPeers, cashFlag,
+//      canEditCashFlag, maxDays, timezone, currency, filters } (controllers/staffReportController.js)
+export const fetchCashierScorecardService = (filters) =>
+  post('/reports/staff/cashiers', toBody(filters));
+
+// one cashier in full: { rows, weeks, grid, voids, lost, cash, metrics, cashFlag, ... }
+export const fetchCashierDetailService = ({ seller, ...filters }) =>
+  post('/reports/staff/cashiers/detail', { ...toBody(filters), seller });
+
+// Staff reports > Production scorecard: everyone who recorded production, against the branch
+// median (else every branch, else their own period before). At most 92 days.
+// -> { rows, medians, team, previous, metrics, summary, minBatches, expiredFlag, ... }
+// (controllers/productionScorecardController.js)
+export const fetchProductionScorecardService = (filters) =>
+  post('/reports/staff/production', toBody(filters));
+
+// one production person in full: { rows, weeks, batches, expired, corrections, waste, ... }
+export const fetchProductionDetailService = ({ maker, ...filters }) =>
+  post('/reports/staff/production/detail', { ...toBody(filters), maker });
+
+// Staff reports > Customer registrations: who brings in customers who come back (ranked), and a
+// watch list of patterns to check. -> { rows, weeks, watch, summary, returnDays, ... }
+// (controllers/customerStaffReportController.js)
+export const fetchCustomerRegistrationsService = (filters) =>
+  post('/reports/staff/customers', toBody(filters));
+
+// the staff reports' settings (admins): { cashFlag?, minOrders?, weights?: { figure: 0-100 } | null,
+// production?: { weights?, minBatches?, expiredFlag? }, customers?: { returnDays?, sameDay?, oneCashierMin?, oneCashierShare?, neverMin? } }
+// (weights null: back to the defaults)
+export const saveStaffSettingsService = (settings) =>
+  send('PUT', '/reports/staff/settings', settings);
+
+// the dashboard's "Staff with something to talk about" card: the cashiers flagged over the last 30
+// days, worked out ahead on the server (never waits for the scorecard)
+// -> { status: 'ready' | 'pending', computedAt, stale, from, to, cashiers, branches, flagged: [{ key,
+//      seller, name, branch, branchName, score, flags }] }
+export const fetchStaffFlagsService = () => post('/reports/staff/flags', {});

@@ -12,6 +12,7 @@ import WarningModal from '@/components/account/common/WarningModal';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import { updateUserService } from '@/services/usersServices';
 import SuccessModal from '@/components/account/common/SuccessModal';
+import GrantReviewModal from '../permissions/GrantReviewModal';
 import {
   verifyEmail,
   verifyInputText,
@@ -31,6 +32,8 @@ const EditUserDetails = ({ pageDescription, userData }) => {
   const [loading, setLoading] = React.useState(false);
   const [success, setSuccess] = React.useState(false);
   const [error, setError] = React.useState(null);
+  // they lost a permission: the ones they gave others, to keep or take (Permissions page rules)
+  const [review, setReview] = React.useState(null);
 
   React.useEffect(() => {
     if (userData) {
@@ -111,13 +114,30 @@ const EditUserDetails = ({ pageDescription, userData }) => {
       );
 
       if (response.error) {
-        setError(response.error.message);
+        setError(response.error);
         return;
       }
 
       if (response.data) {
-        setSuccess(true);
         setError(null);
+        const toReview = response.data.review || [];
+        if (toReview.length) {
+          const mine = (name) =>
+            user?.superAdmin === true ||
+            (user?.accessLevel || []).some(
+              (a) =>
+                a.accessGranted &&
+                a.allowedGrantOthers &&
+                (a.accessName === 'All_Access' ||
+                  (a.accessName === name && name !== 'All_Access'))
+            );
+          setReview({
+            from: { _id: userData._id, fullName: userData.fullName },
+            items: toReview.map((i) => ({ ...i, mine: mine(i.accessName) })),
+          });
+        } else {
+          setSuccess(true);
+        }
       }
     } catch (err) {
       console.error('Error updating user data:', err);
@@ -215,6 +235,16 @@ const EditUserDetails = ({ pageDescription, userData }) => {
             setLoading={setLoading}
           />
         </div>
+      )}
+      {review && (
+        <GrantReviewModal
+          from={review.from}
+          items={review.items}
+          onClose={() => {
+            setReview(null);
+            setSuccess(true);
+          }}
+        />
       )}
       {success && (
         <div className="inset-0 z-50 flex justify-center items-center fixed bg-black bg-opacity-80">

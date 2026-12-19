@@ -2,7 +2,7 @@
 import React, { Suspense } from 'react';
 import { PageAccessRequirement } from '../../common/PageAccessRequirement';
 import Spinner from '../../common/Spinner';
-import InventoryReports from './components/inventory-reports/InventoryReports';
+import InventoryReports from './components/commons/Reports';
 
 const InventoryReportsPage = () => {
   // Reports access, as the sales reports

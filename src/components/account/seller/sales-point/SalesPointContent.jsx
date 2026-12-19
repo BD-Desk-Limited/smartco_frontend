@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNotification } from '@/contexts/notificationContext';
+import { logTillEvent } from '@/utilities/tillEventLog';
 import SalesPointProducts from './sales-items/SalesPointProducts';
 import { fetchProductsFromAPI } from './productFetchManagement';
 import Cart from './cart/Cart';
@@ -176,6 +177,9 @@ const SalesPointContent = ({
         );
         return;
       }
+      logTillEvent('parked', {
+        cart: { ...cart, orderId: cart?.orderId || orderId },
+      });
       setPendingOrders((prev) => [
         {
           ...cart,

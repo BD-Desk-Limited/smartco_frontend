@@ -2,13 +2,16 @@ import ErrorInterface from '@/components/account/common/errorInterface';
 import Spinner from '@/components/account/common/Spinner';
 import { ISOStringToLocalTime } from '@/utilities/formatTime';
 import React, { useEffect, useState } from 'react';
-import { FaPlusCircle, FaEdit, FaSave, FaTrash } from 'react-icons/fa';
+import { FaEdit, FaSave, FaTrash } from 'react-icons/fa';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import PurchaseSummary from './PurchaseSummary';
 import Button from '@/components/account/common/Button';
 import { verifyInputText } from '@/utilities/verifyInput';
 import { getUserBranchesService } from '@/services/branchServices';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import AddItemsBar from './AddItemsBar';
+
+const OPEN_MARKET_ID = 'open_market';
 
 const PurchaseDetails = ({
   loading,
@@ -17,6 +20,9 @@ const PurchaseDetails = ({
   onChangePurchaseRecord,
   onEditItemClick,
   onDeleteItemClick,
+  materials,
+  onScanned,
+  onAddItems,
   setOpenSavePurchaseRecordModal,
   validationsError,
   setValidationsError,
@@ -64,17 +70,6 @@ const PurchaseDetails = ({
     onChangePurchaseRecord('date', dateSelectionString);
   };
 
-  const AddItemButton = ({ buttonText }) => (
-    //Add items Button
-    <button
-      onClick={onOpenSelectItemPannel}
-      className="flex flex-row items-center gap-2 text-brand-gray p-2 rounded-md hover:bg-gray-shadow9"
-    >
-      <FaPlusCircle className="" />
-      <span>{buttonText}</span>
-    </button>
-  );
-
   const onSavePurchaseRecord = () => {
     setValidationsError(null);
 
@@ -99,6 +94,15 @@ const PurchaseDetails = ({
         name: 'supplier',
         value: purchaseRecord?.supplierId,
       },
+      ...(purchaseRecord?.supplierId === OPEN_MARKET_ID
+        ? [
+            {
+              isStringValue: true,
+              name: 'vendor name',
+              value: purchaseRecord?.vendorName,
+            },
+          ]
+        : []),
       {
         isStringValue: true,
         name: 'purchase date',
@@ -206,10 +210,20 @@ const PurchaseDetails = ({
         </div>
       </div>
 
-      {/* purchased items: a table from md up, cards on phones */}
+      {/* purchased items, newest first: a table from md up, cards on phones */}
       <div className="flex flex-col gap-2 my-4 md:mx-10 md:my-5">
-        <p className="md:hidden text-sm font-semibold text-text-black">
-          Items purchased
+        <AddItemsBar
+          materials={materials}
+          destination={purchaseRecord?.destination?._id || null}
+          onScanned={onScanned}
+          onAddItems={onAddItems}
+          onPick={onOpenSelectItemPannel}
+        />
+        <p className="text-sm font-semibold text-text-black">
+          Items purchased{' '}
+          {purchaseRecord?.items?.length > 0 && (
+            <span className="font-normal text-text-gray">(newest first)</span>
+          )}
         </p>
         <ResponsiveTable
           align="left"
@@ -223,7 +237,8 @@ const PurchaseDetails = ({
               key: 'n',
               header: '#',
               mobile: 'hidden',
-              cell: (_, i) => i + 1,
+              // numbered in the order added; the newest is on top
+              cell: (_, i) => (purchaseRecord?.items?.length || 0) - i,
             },
             {
               key: 'name',
@@ -231,7 +246,9 @@ const PurchaseDetails = ({
               mobile: 'title',
               cell: (item, i) => (
                 <>
-                  <span className="md:hidden">{i + 1}. </span>
+                  <span className="md:hidden">
+                    {(purchaseRecord?.items?.length || 0) - i}.{' '}
+                  </span>
                   {item.name}
                 </>
               ),
@@ -304,41 +321,28 @@ const PurchaseDetails = ({
               </>
             );
           }}
-          footer={
-            <div className="flex flex-col gap-2 pt-2">
-              <div className="flex justify-center">
-                <AddItemButton
-                  buttonText={
-                    purchaseRecord?.items?.length > 0
-                      ? 'Add another purchase item'
-                      : 'Add a purchase item'
-                  }
-                />
-              </div>
-              {purchaseRecord?.items?.length > 0 && (
-                <div className="border-t border-gray-border pt-2">
-                  <PurchaseSummary data={purchaseRecord} asRow={false} />
-                </div>
-              )}
-            </div>
-          }
         />
       </div>
 
-      <div className="w-full flex items-center py-1"></div>
-
-      {/* Save purchase button and error display */}
-      <div className="w-full py-2 sticky bottom-0 bg-text-white flex flex-col justify-end items-stretch md:items-end md:px-5 gap-2">
-        {/* error display */}
-        <div>
-          {validationsError && <ErrorInterface error={validationsError} />}
+      {/* always in view at the bottom of the screen, however long the list */}
+      <div className="sticky bottom-0 z-20 -mx-3 md:-mx-5 px-3 md:px-5 py-3 bg-white border-t border-gray-border shadow-[0_-4px_12px_rgba(0,0,0,0.06)] flex flex-col gap-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        {validationsError && <ErrorInterface error={validationsError} />}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <div className="md:flex-1">
+            {purchaseRecord?.items?.length > 0 ? (
+              <PurchaseSummary data={purchaseRecord} asRow={false} />
+            ) : (
+              <span className="text-sm">No items yet.</span>
+            )}
+          </div>
+          <Button
+            icon={FaSave}
+            iconAfterText={false}
+            text="Save purchase"
+            buttonStyle={`w-full md:w-60 bg-brand-green hover:bg-green-shadow1`}
+            onClick={onSavePurchaseRecord}
+          />
         </div>
-        <Button
-          icon={FaSave}
-          iconAfterText={false}
-          buttonStyle={`w-full md:w-1/4 bg-brand-green hover:bg-green-shadow1`}
-          onClick={onSavePurchaseRecord}
-        />
       </div>
     </div>
   );

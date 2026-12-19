@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import Image from 'next/image';
 import React from 'react'
 
@@ -89,8 +91,10 @@ const EditUserForm = ({userData, updatedUserData, setUpdatedUserData, handleUpda
           id='phoneNumber'
           onChange={(e) => setUpdatedUserData({ ...updatedUserData, phoneNumber: e.target.value })}
           value={updatedUserData?.phoneNumber || ''}
+          placeholder={PHONE_PLACEHOLDER}
           className='mt-1 border border-gray-border rounded-md p-2 w-full focus:outline-none text-sm text-text-gray focus:ring-2 focus:ring-brand-blue'
         />
+        <PhoneHint className='block mt-1' />
         </label>
         <label htmlFor='team' className='text-sm font-semibold'>Team/Department
         <input

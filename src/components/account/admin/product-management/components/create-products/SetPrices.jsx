@@ -2,12 +2,21 @@ import React from 'react';
 import { FaTimes } from 'react-icons/fa';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import Modal from '@/components/account/admin/ui/Modal';
+import { getPriceCheckService } from '@/services/productsServices';
+import { ISOStringToLocalTime } from '@/utilities/formatTime';
+import { branchFigures, materialIdsOf } from '../product-editor/margins';
+import { materialName, moneyFormatter } from '../product-editor/productChecks';
 
 /*
   Price and tax of one product, on one screen (full screen on phones, a panel from sm up):
     Prices  one price per price band, each from a date (today by default);
     Tax     the product's own tax in each tax band (a % and/or a fixed amount, from a date),
             or exempt from tax in a band or in all of them.
+    At each branch   what the customer pays, the tax in it, the net price, the cost of the
+            materials (latest real cost at that branch) and the margin; a scheduled VAT change
+            shows what it will do (product-editor/margins.jsx).
+  With company.pricesIncludeTax (the default) the price typed is the shelf price: the customer pays
+  it, and a tax change moves the margin, not the price. Otherwise it is the price before tax.
   Done checks that every band has a price above 0 and every tax band is set (0 is fine).
   Data shape (unchanged): product.pricing = [{ band, price, effectiveDate }],
     product.productTax = [{ taxBand, taxPercentage, additionalTaxAmount, isTaxExcluded, effectiveDate }]
@@ -49,6 +58,7 @@ const SetPrices = ({
   setBandsError,
   closePriceDropdown,
   companyDetails,
+  materials,
 }) => {
   const today = todayKey();
   const pricesRef = React.useRef(null);
@@ -58,6 +68,7 @@ const SetPrices = ({
   const validBands = (bands || []).filter((b) => b !== null);
   const validTaxBands = (taxBands || []).filter((t) => t !== null);
   const error = bandsError?.[productIndex];
+  const includesTax = companyDetails?.pricesIncludeTax !== false;
 
   // every tax band gets an entry, so nothing is left unset by accident
   React.useEffect(() => {
@@ -222,7 +233,9 @@ const SetPrices = ({
           <div>
             <h3 className="font-semibold">Prices</h3>
             <p className="text-sm text-text-gray leading-snug">
-              What customers pay in each price band.
+              {includesTax
+                ? 'What the customer pays in each price band, tax included. The tax comes out of it at the till, so a tax change moves your margin, not the price.'
+                : 'Your price before tax in each price band. The till adds the tax on top.'}
             </p>
           </div>
           {validBands.length === 0 && (
@@ -242,7 +255,7 @@ const SetPrices = ({
                   <span className="font-medium break-words">{band}</span>
                   <label className="flex flex-col gap-1">
                     <span className="text-xs text-text-gray sm:sr-only">
-                      Price
+                      {includesTax ? 'Price with tax' : 'Price before tax'}
                     </span>
                     <span className="relative">
                       {symbol && (
@@ -392,6 +405,12 @@ const SetPrices = ({
             </>
           )}
         </section>
+
+        <BranchMargins
+          product={product}
+          materials={materials}
+          companyDetails={companyDetails}
+        />
       </div>
 
       <div className="sticky bottom-0 bg-white border-t border-gray-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-end gap-3">
@@ -415,3 +434,197 @@ const SetPrices = ({
 };
 
 export default SetPrices;
+
+/*
+  At each branch: what the customer pays, the tax in it, the net price, the materials' cost and the
+  margin, worked out as the price and tax are typed. The costs and taxes come from the server once,
+  and again when the product's materials change.
+*/
+const BranchMargins = ({ product, materials, companyDetails }) => {
+  const money = React.useMemo(
+    () => moneyFormatter(companyDetails),
+    [companyDetails]
+  );
+  const ids = materialIdsOf(product.components);
+  const key = ids.join(',');
+  const [state, setState] = React.useState({ key: null });
+
+  React.useEffect(() => {
+    let live = true;
+    getPriceCheckService(key ? key.split(',') : []).then((res) => {
+      if (live) setState({ key, data: res.data, error: res.error });
+    });
+    return () => {
+      live = false;
+    };
+  }, [key]);
+
+  const loading = state.key !== key;
+  const rows = React.useMemo(
+    () => (state.data ? branchFigures(product, state.data) : []),
+    [product, state.data]
+  );
+  const missingNames = [...new Set(rows.flatMap((r) => r.missing))].map((id) =>
+    materialName(materials, id)
+  );
+  const pct = (v) => (v === null ? '-' : `${v.toFixed(1)}%`);
+  const marginClass = (r) =>
+    r.marginPct === null || r.margin < 0
+      ? 'text-error'
+      : r.marginPct < 20
+        ? 'text-amber-600'
+        : 'text-green-700';
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div>
+        <h3 className="font-semibold">At each branch</h3>
+        <p className="text-sm text-text-gray leading-snug">
+          What the customer pays, the tax in it, and what is left after the cost
+          of the materials, at each branch&apos;s latest cost.
+        </p>
+      </div>
+      {loading && !state.data ? (
+        <p className="text-sm text-text-gray">Getting costs and taxes…</p>
+      ) : state.error ? (
+        <ErrorInterface error={state.error} />
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-text-gray">No active branches yet.</p>
+      ) : (
+        <>
+          {/* table from sm up */}
+          <div className="hidden sm:block rounded-lg border border-gray-border overflow-x-auto">
+            <table className="w-full text-sm whitespace-nowrap">
+              <thead className="bg-gray-shadow10 text-xs text-text-gray">
+                <tr>
+                  <th className="text-left font-medium px-3 py-1.5">Branch</th>
+                  <th className="text-right font-medium px-3 py-1.5">
+                    Customer pays
+                  </th>
+                  <th className="text-right font-medium px-3 py-1.5">Tax</th>
+                  <th className="text-right font-medium px-3 py-1.5">Net</th>
+                  <th className="text-right font-medium px-3 py-1.5">Cost</th>
+                  <th className="text-right font-medium px-3 py-1.5">Margin</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr
+                    key={r.branch._id}
+                    className="border-t border-gray-border align-top"
+                  >
+                    <td className="px-3 py-1.5">
+                      <span className="font-medium">{r.branch.name}</span>
+                      <span className="block text-[11px] text-text-gray">
+                        {r.branch.band || 'no price band'} ·{' '}
+                        {r.branch.taxBand
+                          ? `${r.branch.taxBand.name} (VAT ${r.branch.taxBand.rate}%)`
+                          : 'no tax band'}
+                      </span>
+                      {r.next && (
+                        <span className="block text-[11px] text-amber-700 whitespace-normal">
+                          From {ISOStringToLocalTime(r.next.effectiveDate)} (VAT{' '}
+                          {r.next.rate}%): {includesTaxNote(r, money, pct)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-1.5 text-right font-semibold">
+                      {r.price > 0 ? money(r.total) : '-'}
+                    </td>
+                    <td className="px-3 py-1.5 text-right">
+                      {r.exempt ? 'exempt' : money(r.productTax + r.vat)}
+                    </td>
+                    <td className="px-3 py-1.5 text-right">{money(r.net)}</td>
+                    <td className="px-3 py-1.5 text-right">
+                      {money(r.cost)}
+                      {r.missing.length > 0 && ' *'}
+                    </td>
+                    <td
+                      className={`px-3 py-1.5 text-right font-semibold ${marginClass(r)}`}
+                    >
+                      {money(r.margin)}
+                      <span className="block text-[11px] font-normal">
+                        {pct(r.marginPct)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* cards on phones */}
+          <ul className="sm:hidden flex flex-col gap-2">
+            {rows.map((r) => (
+              <li
+                key={r.branch._id}
+                className="rounded-lg border border-gray-border p-3 flex flex-col gap-1 text-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium leading-tight">{r.branch.name}</p>
+                    <p className="text-[11px] text-text-gray">
+                      {r.branch.band || 'no price band'} ·{' '}
+                      {r.branch.taxBand
+                        ? `${r.branch.taxBand.name} (VAT ${r.branch.taxBand.rate}%)`
+                        : 'no tax band'}
+                    </p>
+                  </div>
+                  <span className="font-semibold whitespace-nowrap">
+                    {r.price > 0 ? money(r.total) : '-'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 text-xs">
+                  <span className="text-text-gray">Tax</span>
+                  <span className="text-right">
+                    {r.exempt ? 'exempt' : money(r.productTax + r.vat)}
+                  </span>
+                  <span className="text-text-gray">Net</span>
+                  <span className="text-right">{money(r.net)}</span>
+                  <span className="text-text-gray">Cost</span>
+                  <span className="text-right">
+                    {money(r.cost)}
+                    {r.missing.length > 0 && ' *'}
+                  </span>
+                  <span className="text-text-gray">Margin</span>
+                  <span
+                    className={`text-right font-semibold ${marginClass(r)}`}
+                  >
+                    {money(r.margin)} · {pct(r.marginPct)}
+                  </span>
+                </div>
+                {r.next && (
+                  <p className="text-[11px] text-amber-700">
+                    From {ISOStringToLocalTime(r.next.effectiveDate)} (VAT{' '}
+                    {r.next.rate}%): {includesTaxNote(r, money, pct)}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-col gap-0.5 text-xs text-text-gray">
+            {rows[0]?.withChoice && (
+              <p>
+                A choice the customer must make is costed at its first option.
+                Optional extras are not in the cost.
+              </p>
+            )}
+            {missingNames.length > 0 && (
+              <p>
+                * No cost yet at some branches for: {missingNames.join(', ')}.
+                It counts as 0 until stock of it comes in there.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+};
+
+// what a scheduled VAT change does: the margin moves when prices include tax, the price otherwise
+const includesTaxNote = (r, money, pct) =>
+  r.next.total === r.total
+    ? `net ${money(r.next.net)}, margin ${money(r.next.margin)} (${pct(r.next.marginPct)})`
+    : `customer pays ${money(r.next.total)}`;

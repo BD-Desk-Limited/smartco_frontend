@@ -7,6 +7,8 @@ import {
   verifyEmail,
   verifyInputText,
   verifyPhoneNumber,
+  phoneFromExcel,
+  PHONE_HINT,
 } from '@/utilities/verifyInput';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import SubHeader from '@/components/account/admin/shell/SubHeader';
@@ -260,7 +262,7 @@ const BulkUserUpload = ({ pageDescription }) => {
               branch: user.Branches
                 ? user.Branches.split(',').map((branch) => branch.trim())
                 : [],
-              phoneNumber: user.Phone_Number || '',
+              phoneNumber: phoneFromExcel(user.Phone_Number),
             };
           });
 
@@ -338,6 +340,9 @@ const BulkUserUpload = ({ pageDescription }) => {
               <span className="text-error text-center font-semibold my-2 text-sm">
                 Please check your downloads folder for the template. Fill the
                 template, and upload your filled excel template
+              </span>
+              <span className="text-text-gray text-xs text-center">
+                Phone numbers: {PHONE_HINT}
               </span>
 
               <div

@@ -3,7 +3,7 @@ import React, { Suspense } from 'react';
 import { FaCoins } from 'react-icons/fa';
 import { PageAccessRequirement } from '../../common/PageAccessRequirement';
 import Spinner from '../../common/Spinner';
-import InventoryReports from './components/inventory-reports/InventoryReports';
+import Reports from './components/commons/Reports';
 import { PROFIT_REPORT_NAVS_MAP } from './components/profit-reports/PROFIT_REPORT_NAVS';
 
 // Reports > Profit Reports (admins with Reports access; managers: ProfitReports in their frame)
@@ -16,7 +16,7 @@ const ProfitReportsPage = ({ side = 'admin' }) => {
 
   const reports = (
     <Suspense fallback={<Spinner />}>
-      <InventoryReports
+      <Reports
         side={side}
         pageDescription=""
         navs={PROFIT_REPORT_NAVS_MAP}
@@ -28,6 +28,7 @@ const ProfitReportsPage = ({ side = 'admin' }) => {
       />
     </Suspense>
   );
+
   return side === 'manager' ? (
     reports
   ) : (

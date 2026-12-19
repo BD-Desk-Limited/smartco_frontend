@@ -2,7 +2,13 @@ import Button from '@/components/account/common/Button';
 import Pagination from '@/components/account/common/Pagination';
 import Spinner from '@/components/account/common/Spinner';
 import React from 'react';
-import { FaSearch, FaShippingFast, FaTimes, FaWalking } from 'react-icons/fa';
+import {
+  FaPlus,
+  FaSearch,
+  FaShippingFast,
+  FaTimes,
+  FaWalking,
+} from 'react-icons/fa';
 
 const SelectSupplierPannel = ({
   loading,
@@ -18,12 +24,18 @@ const SelectSupplierPannel = ({
   fetchSuppliers,
   pagination,
   setPagination,
+  onAddSupplier = null, // admins: add a supplier here and use it
 }) => {
+  // keeps what is already entered (items, branch, date...); only the supplier changes
   const onSelectSupplier = (supplier) => {
-    supplier && setSelectedSupplier(supplier);
-    setPurchaseRecord({ supplierId: supplier._id });
+    if (!supplier) return;
+    setSelectedSupplier(supplier);
+    setPurchaseRecord((prev) => ({
+      ...prev,
+      supplierId: supplier._id,
+      vendorName: supplier._id === OPEN_MARKET_ID ? prev.vendorName || '' : '',
+    }));
     setOpenSupplierSelectPannel(false);
-    return;
   };
 
   const onPageChange = (page) => {
@@ -79,17 +91,28 @@ const SelectSupplierPannel = ({
           loadingText="Searching.."
           text="Search"
           onClick={() => fetchSuppliers(1, searchTerm)}
-          buttonStyle={`bg-brand-blue text-text-white font-semibold px-3 py-1 rounded-md hover:bg-blue-shadow1 ${loading || searchTerm.length < 3 ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+          buttonStyle={`bg-brand-blue text-text-white font-semibold px-3 py-1 rounded-md hover:bg-blue-shadow1 ${loading || (searchTerm.length > 0 && searchTerm.length < 3) ? 'cursor-not-allowed' : 'cursor-pointer'}`}
           icon={FaSearch}
           iconAfterText={true}
           iconStyle="ml-2 text-text-white"
         />
       </form>
 
-      <span className="text-error text-sm ml-3">
-        {searchTerm.length < 3
-          ? 'Enter at least 3 characters to search...'
-          : ''}
+      <span className="flex flex-wrap items-center justify-between gap-2 ml-3">
+        <span className="text-error text-sm">
+          {searchTerm.length > 0 && searchTerm.length < 3
+            ? 'Enter at least 3 characters to search...'
+            : ''}
+        </span>
+        {onAddSupplier && (
+          <button
+            type="button"
+            onClick={onAddSupplier}
+            className="h-9 px-3 rounded-md border border-brand-blue text-brand-blue text-sm flex items-center gap-2"
+          >
+            <FaPlus className="text-xs" /> Add a new supplier
+          </button>
+        )}
       </span>
 
       {/* List of suppliers */}

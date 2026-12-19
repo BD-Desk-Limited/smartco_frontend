@@ -106,3 +106,39 @@ export const confirmCompanyContactChangeService = (codes) =>
     codes,
     'Could not change the contact details.'
   );
+
+/*
+  Receipt notes: the closing words under receipts (sale) and advance order notes (scheduled).
+  Admins with Customer access (controllers/receiptNotesController.js on the server).
+*/
+const notesRequest = async (method, body, fallback) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/companies/receipt-notes`,
+      {
+        method,
+        headers: {
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          Authorization: `Bearer ${getToken()}`,
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return { error: payload.message || fallback };
+  } catch (error) {
+    console.error(fallback, error);
+    return {
+      error: 'Network error, please check your connection and try again',
+    };
+  }
+};
+
+// -> { sale, scheduled, max }
+export const fetchReceiptNotesService = () =>
+  notesRequest('GET', null, 'Could not load the receipt notes.');
+
+// { sale?, scheduled? } ('' goes back to the plain thank-you)
+export const saveReceiptNotesService = (notes) =>
+  notesRequest('PUT', notes, 'Could not save the receipt notes.');

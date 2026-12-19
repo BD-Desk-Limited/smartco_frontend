@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import React from 'react';
 import { FaPrint, FaTimes } from 'react-icons/fa';
 import { QRCodeSVG } from 'qrcode.react';
@@ -224,13 +226,14 @@ const NewCustomerRegistration = () => {
           />
           <input
             type="text"
-            placeholder="Phone (e.g. +2348012345678)"
+            placeholder={`Phone (e.g. ${PHONE_PLACEHOLDER})`}
             className="border rounded-md p-2 outline-none focus:border-brand-green"
             value={formData.phone}
             onChange={(e) =>
               setFormData({ ...formData, phone: e.target.value })
             }
           />
+          <PhoneHint className="-mt-1" />
           <p className="text-sm">
             By registering, you agree to our terms and conditions.
           </p>

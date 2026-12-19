@@ -1,5 +1,5 @@
 import React from 'react';
-import BillAndSummary from '../cart/BillAndSummary';
+import BillAndSummary from '../payment/BillAndSummary';
 import { useNotification } from '@/contexts/notificationContext';
 import {
   FaCartPlus,
@@ -144,6 +144,16 @@ const ScheduledOrdersForToday = ({
 
   const handleMoveToCart = async (e, order) => {
     e.stopPropagation(); // Prevent triggering parent onClick
+    // never over an order in hand: it would be lost without a trace
+    if (cart?.items?.length > 0) {
+      showNotification(
+        'warning',
+        'The cart is not empty',
+        'Pend or clear the order in the cart first.',
+        4000
+      );
+      return;
+    }
 
     //check if user is online before allowing move to cart action since it requires API call to fetch latest status or order fufillment
     if (!navigator.onLine) {

@@ -7,7 +7,6 @@ export const REPORTS_BASE = {
 const BASE_URL = REPORTS_BASE.admin;
 
 // Left (green) menu of the Reports page. Add the other report groups here as they are built
-// (Inventory, Production, Revenue and Profit, Customer Behaviour, Sales Forecasting).
 export const REPORTS_SUBMENUS = [
   {
     name: 'sales-reports',
@@ -25,15 +24,14 @@ export const REPORTS_SUBMENUS = [
     link: `${BASE_URL}/profit`,
   },
   {
-    name: 'operational-reports',
-    label: 'Operational Reports',
-    link: BASE_URL,
-    /* ---speed of service under here, pending order effect, void, scheduled order fulfilment rate */
+    name: 'operations-reports',
+    label: 'Operations Reports',
+    link: `${BASE_URL}/operations`,
   },
   {
     name: 'staff-reports',
     label: 'Staff Reports',
-    link: BASE_URL,
+    link: `${BASE_URL}/staff`,
   },
 ];
 

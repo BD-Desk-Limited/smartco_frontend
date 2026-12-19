@@ -60,7 +60,8 @@ const PurchaseAndSupplyTable = ({
       key: 'total',
       header: 'Total Amount',
       mobileLabel: 'Total',
-      cell: (p) => (p.totalCost != null ? commaNumberFormat(p.totalCost, 2) : '-'),
+      cell: (p) =>
+        p.totalCost != null ? commaNumberFormat(p.totalCost, 2) : '-',
     },
     {
       key: 'status',

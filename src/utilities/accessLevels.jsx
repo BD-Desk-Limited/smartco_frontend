@@ -59,6 +59,13 @@ export const allAccess = [
     allowedGrantOthers: true,
   },
   {
+    // expenses: record running costs (rent, salaries...) for the Net profit report. Managers can be
+    // given it too (Users > Permissions): their own branches only.
+    accessName: 'Expenses_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
     // cash reconciliation: check and approve what managers declare as banked
     accessName: 'Finance_Management',
     accessGranted: true,

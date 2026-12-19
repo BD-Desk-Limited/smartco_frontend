@@ -1,3 +1,5 @@
+import PhoneHint from '@/components/account/common/PhoneHint';
+import { PHONE_PLACEHOLDER } from '@/utilities/verifyInput';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import PageDescription from '@/components/account/common/PageDescription';
 import SubHeader from '@/components/account/admin/shell/SubHeader';
@@ -267,8 +269,10 @@ const EditBranch = ({ branchData, setBranchData, pageDescription }) => {
                         phoneNumber: e.target.value,
                       })
                     }
+                    placeholder={PHONE_PLACEHOLDER}
                     className="border border-gray-border rounded-md p-2 text-sm"
                   />
+                  <PhoneHint />
                 </div>
               </div>
 

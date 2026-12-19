@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PageDescription from '@/components/account/common/PageDescription';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/account/admin/shell/AdminHeader';
@@ -23,28 +23,39 @@ import { savePurchaseRecordService } from '@/services/purchaseAndSupplyServices'
 import WarningWithFeedbackModal from '@/components/account/common/WarningWithFeedbackModal';
 import { useAccountArea } from '@/utilities/accountArea';
 import IssueAfterArrival from '@/components/account/common/shift-issues/IssueAfterArrival';
+import { useDraft } from '@/contexts/draftsContext';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
+import SupplierForm from '../suppliers/SupplierForm';
+
+const EMPTY_FORM = {
+  supplierId: '',
+  vendorName: '',
+  destination: '',
+  date: null,
+  purchaseId: '',
+  items: [],
+};
 
 const NewPurchaseRecord = ({ pageDescription }) => {
-  const { menus, to } = useAccountArea();
+  const { menus, to, manager } = useAccountArea();
   const [openSidebar, setOpenSidebar] = React.useState(false);
   const [suppliers, setSuppliers] = React.useState([]);
   const [materials, setMaterials] = useState([]);
-  const [selectedSupplier, setSelectedSupplier] = React.useState(null);
+  // the form is kept as a draft (drafts context): leaving the page or reloading loses nothing
+  const [selectedSupplier, setSelectedSupplier, clearSupplier, draftReady] =
+    useDraft('purchase.supplier', null);
   const [openSupplierSelectPannel, setOpenSupplierSelectPannel] =
     React.useState(false);
   const [openSelectItemPannel, setOpenSelectItemPannel] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [openEnterQuantityPannel, setOpenEnterQuantityPannel] = useState(false);
   const [loading, setLoading] = React.useState(false);
-  const emptyForm = {
-    supplierId: '',
-    vendorName: '',
-    destination: '',
-    date: null,
-    purchaseId: '',
-    items: [],
-  };
-  const [purchaseRecord, setPurchaseRecord] = useState(emptyForm);
+  const [purchaseRecord, setPurchaseRecord, clearRecord] = useDraft(
+    'purchase.record',
+    EMPTY_FORM
+  );
+  const [addingSupplier, setAddingSupplier] = useState(false);
+  const [confirm, confirmModal] = useConfirm();
   const [openSavePurchaseRecordModal, setOpenSavePurchaseRecordModal] =
     useState(false);
 
@@ -90,7 +101,8 @@ const NewPurchaseRecord = ({ pageDescription }) => {
 
   // Fetch suppliers data on component mount
   const fetchSuppliers = async (page = 1, term = searchTerm) => {
-    if (term.length < 3) {
+    // empty: list them all; otherwise at least 3 characters
+    if (term.length > 0 && term.length < 3) {
       setSearchMessage('Enter at least 3 characters to search');
       return;
     }
@@ -112,7 +124,11 @@ const NewPurchaseRecord = ({ pageDescription }) => {
         setSuppliers(response.data.suppliers);
         if (response.data.suppliers.length === 0) {
           setSearchMessage(
-            `No suppliers found for term: ${searchTerm} associated with your company`
+            term
+              ? `No suppliers match "${term}".`
+              : manager
+                ? 'No suppliers yet. Choose open market, or ask an admin to add your suppliers.'
+                : 'No suppliers yet. Choose open market, or add a new supplier.'
           );
         }
         setPagination(response.data.pagination);
@@ -131,9 +147,19 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     }
   };
 
+  // the picker lists every supplier straight away (once), before any search
+  const listedSuppliers = useRef(false);
+  const showSupplierPicker = () => {
+    setOpenSupplierSelectPannel(true);
+    if (!listedSuppliers.current) {
+      listedSuppliers.current = true;
+      fetchSuppliers(1, '');
+    }
+  };
+
   const openSelectSupplierPannel = (e) => {
     e.stopPropagation();
-    setOpenSupplierSelectPannel(true);
+    showSupplierPicker();
   };
 
   const closeSelectSupplierPannel = (e) => {
@@ -151,15 +177,55 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     setOpenSelectItemPannel(true);
   };
 
-  const onChangePurchaseRecord = useCallback((field, value) => {
-    setPurchaseRecord((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  }, []);
+  const onChangePurchaseRecord = useCallback(
+    (field, value) => {
+      setPurchaseRecord((prev) => ({
+        ...prev,
+        [field]: value,
+      }));
+    },
+    [setPurchaseRecord]
+  );
 
   const resetForm = () => {
-    setPurchaseRecord(emptyForm);
+    setPurchaseRecord(EMPTY_FORM);
+  };
+
+  const startOver = async () => {
+    const yes = await confirm({
+      title: 'Start a new purchase?',
+      message:
+        'The supplier and every item entered so far will be cleared from this form.',
+      confirmText: 'Clear the form',
+      danger: true,
+    });
+    if (!yes) return;
+    clearRecord();
+    clearSupplier();
+    setValidationsError(null);
+  };
+
+  // a scanned barcode: open the item with its pack (a box barcode) ready, for the cost
+  const handleScanned = (material, pack) => {
+    setSelectedMaterial({
+      ...material,
+      unitOfMeasurement: material.unitOfMeasurement?.name || '',
+      packId: pack ? pack._id : '',
+      packCount: pack ? 1 : '',
+      quantity: pack ? pack.quantity : '',
+      fromScan: true,
+    });
+    setOpenSelectItemPannel(true);
+    setOpenEnterQuantityPannel(true);
+  };
+
+  // rows from the Excel template, already checked; newest on top like the rest
+  const handleAddItems = (items) => {
+    setPurchaseRecord((prev) => ({
+      ...prev,
+      items: [...[...items].reverse(), ...(prev.items || [])],
+    }));
+    setValidationsError(null);
   };
 
   const handleEditItem = (e, itemIndex) => {
@@ -168,10 +234,8 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     const item = purchaseRecord?.items[itemIndex] || null;
 
     if (item && item.materialId) {
-      const itemToEdit = item;
-      itemToEdit.isUpdate = true; // Mark the item as being updated
-      itemToEdit.index = itemIndex; // Store the index of the item being edited
-      setSelectedMaterial(itemToEdit);
+      // a copy: the saved draft item is not marked
+      setSelectedMaterial({ ...item, isUpdate: true, index: itemIndex });
       onOpenSelectItemPannel(e); // Open the SelectItemPannel for editing
       setOpenEnterQuantityPannel(true); // Open the EnterQuantityPannel for editing
     }
@@ -226,7 +290,8 @@ const NewPurchaseRecord = ({ pageDescription }) => {
             ? { kind: 'purchase', id: data.data._id }
             : undefined,
         });
-        setPurchaseRecord(emptyForm); // Reset the form after successful save
+        clearRecord(); // saved: the draft is done
+        clearSupplier();
         return;
       }
 
@@ -242,7 +307,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
     }
   };
 
-  if (loading) return <Spinner />;
+  if (loading || !draftReady) return <Spinner />;
 
   return (
     <div className="h-full w-full relative">
@@ -262,8 +327,8 @@ const NewPurchaseRecord = ({ pageDescription }) => {
           />
         </div>
 
-        <div className="flex flex-col h-full w-full relative p-1 text-text-gray">
-          <div className="bg-white p-3 md:p-5 mx-1 md:mx-5 my-2 rounded-md md:h-[80%] flex flex-col gap-3">
+        <div className="flex flex-col w-full min-w-0 relative p-1 text-text-gray">
+          <div className="bg-white p-3 md:p-5 mx-1 md:mx-5 my-2 rounded-md flex flex-col gap-3">
             {/* Select supplier */}
             {!selectedSupplier ? (
               <div className="flex flex-row items-center w-full h-full gap-10 py-10 md:py-0">
@@ -294,13 +359,22 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                   <span>{selectedSupplier?.name || 'unnamed supplier'}</span>
                 </span>
                 {/* change supplier button */}
-                <span
-                  onClick={() => setOpenSupplierSelectPannel(true)}
-                  title="change supplier"
-                  className="font-thin text-xs w-fit bg-error text-text-white py-1.5 px-3 md:py-0.5 md:px-1 rounded-full shadow-black shadow-md cursor-pointer hover:bg-red-400 hover:text-text-black flex flex-row gap-2"
-                >
-                  <span>change supplier</span>
-                  <FaExchangeAlt />
+                <span className="flex flex-wrap items-center gap-2">
+                  <span
+                    onClick={showSupplierPicker}
+                    title="change supplier"
+                    className="font-thin text-xs w-fit bg-error text-text-white py-1.5 px-3 md:py-0.5 md:px-1 rounded-full shadow-black shadow-md cursor-pointer hover:bg-red-400 hover:text-text-black flex flex-row gap-2"
+                  >
+                    <span>change supplier</span>
+                    <FaExchangeAlt />
+                  </span>
+                  <button
+                    type="button"
+                    onClick={startOver}
+                    className="text-xs underline text-text-gray hover:text-error"
+                  >
+                    Clear the form
+                  </button>
                 </span>
 
                 {/* Vendor name for open market */}
@@ -309,7 +383,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                   selectedSupplier._id === OPEN_MARKET_ID && (
                     <div className="flex flex-col justify-start w-auto gap-1 my-1 md:mx-5">
                       <label className="text-text-black text-sm font-semibold">
-                        Vendor name <span className="italic">(optional)</span>
+                        Vendor name <span className="text-error">*</span>
                       </label>
                       <input
                         type="text"
@@ -338,6 +412,9 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                 onOpenSelectItemPannel={onOpenSelectItemPannel}
                 onEditItemClick={handleEditItem}
                 onDeleteItemClick={handleDeleteItem}
+                materials={materials}
+                onScanned={handleScanned}
+                onAddItems={handleAddItems}
                 setOpenSavePurchaseRecordModal={setOpenSavePurchaseRecordModal}
                 closeConfirmSavePurchaseModal={closeConfirmSavePurchaseModal}
                 validationsError={validationsError}
@@ -364,6 +441,7 @@ const NewPurchaseRecord = ({ pageDescription }) => {
                   fetchSuppliers={fetchSuppliers}
                   pagination={pagination}
                   setPagination={setPagination}
+                  onAddSupplier={manager ? null : () => setAddingSupplier(true)}
                 />
               </div>
             )}
@@ -417,6 +495,23 @@ const NewPurchaseRecord = ({ pageDescription }) => {
         </div>
       )}
       <IssueAfterArrival arrival={arrival} onClose={() => setArrival(null)} />
+      {addingSupplier && (
+        <SupplierForm
+          onClose={() => setAddingSupplier(false)}
+          onSaved={(supplier) => {
+            setAddingSupplier(false);
+            if (!supplier) return;
+            setSelectedSupplier(supplier);
+            setPurchaseRecord((prev) => ({
+              ...prev,
+              supplierId: supplier._id,
+              vendorName: '',
+            }));
+            setOpenSupplierSelectPannel(false);
+          }}
+        />
+      )}
+      {confirmModal}
     </div>
   );
 };

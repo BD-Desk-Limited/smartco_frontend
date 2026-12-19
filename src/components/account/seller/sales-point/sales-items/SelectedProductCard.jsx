@@ -63,7 +63,8 @@ const SelectedProductCard = ({
               <span className="">{product?.name?.substring(0, 20)}...</span>
               <span className="ml-5 font-semibold">
                 {product?.currency}
-                {product?.price?.toFixed(2)}
+                {/* the shelf price when prices include tax (the till's price is before tax) */}
+                {(product?.shelfPrice ?? product?.price)?.toFixed(2)}
               </span>
             </span>
             <p

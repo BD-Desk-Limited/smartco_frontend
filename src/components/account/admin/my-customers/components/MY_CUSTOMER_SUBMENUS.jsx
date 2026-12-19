@@ -22,6 +22,12 @@ const MY_CUSTOMER_SUBMENUS = [
     adminOnly: true, // promos are set up by admins (Customer_Management)
     link: `${TOP_MENU_URL}/customer-rewards`,
   },
+  {
+    name: 'receipt-notes',
+    label: 'Receipt Notes',
+    adminOnly: true, // the words under receipts and advance order notes (Customer_Management)
+    link: `${TOP_MENU_URL}/receipt-notes`,
+  },
 ];
 
 export default MY_CUSTOMER_SUBMENUS;

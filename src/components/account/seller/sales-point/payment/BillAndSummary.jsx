@@ -1,29 +1,24 @@
 import { commaNumberFormat } from '@/utilities/numbersUtils';
-import { flattenProductOffers } from './offerHelpers';
+import { flattenProductOffers } from '../cart/offerHelpers';
+import {
+  getTotalCashOfferDiscount as discountOff,
+  getVATAmount as vatOn,
+  promisedCashDiscount,
+} from '../cart/CartBillCalculationFunctions';
 import Image from 'next/image';
 import React from 'react';
-import {
-  FaCheckDouble,
-  FaGift,
-  FaMoneyBillWaveAlt,
-  FaRegClock,
-} from 'react-icons/fa';
+import { FaGift, FaMoneyBillWaveAlt } from 'react-icons/fa';
 
 const BillAndSummary = ({
   linkedCustomerData,
   productsTax,
-  itemUnitCost,
-  taxfreeProduct,
   workBranchVATRate,
   cartItems,
-  handlePendOrder,
   subtotal,
   setTotal,
-  showButtons,
   mode,
   lightThemeStyle,
   darkThemeStyle,
-  handleCheckout,
 }) => {
   //helper function to get label for selected choices of an offer product
   const getSelectedChoicesLabel = (selectedChoices) => {
@@ -51,33 +46,21 @@ const BillAndSummary = ({
       (offer) => offer.type === 'cash'
     ) || [];
 
-  const getTotalCashOfferDiscount = React.useCallback(() => {
-    const totalCashDiscount = cashDiscounts.reduce((total, offer) => {
-      const discountValue = offer?.amountDiscount || 0;
-      const discountPercentage = offer?.percentageDiscount || 0;
-      const totalCashDiscount =
-        discountValue + (discountPercentage / 100) * subtotal(cartItems);
-      return total + totalCashDiscount;
-    }, 0);
-    return totalCashDiscount;
-  }, [cashDiscounts, subtotal, cartItems]);
-
-  const getVATAmount = React.useCallback(() => {
-    const taxableSubTotal = cartItems?.reduce((acc, item) => {
-      if (taxfreeProduct(item)) return acc; // skip tax calculation for tax-free products
-      const costPerItem = itemUnitCost(item) * item.quantity;
-      return acc + costPerItem;
-    }, 0);
-    const totalTaxable = taxableSubTotal - getTotalCashOfferDiscount(); // apply cash discounts before calculating VAT
-    const vatAmount = (totalTaxable * workBranchVATRate) / 100;
-    return vatAmount || 0;
-  }, [
-    cartItems,
-    getTotalCashOfferDiscount,
-    itemUnitCost,
-    taxfreeProduct,
-    workBranchVATRate,
-  ]);
+  // the shared rules (CartBillCalculationFunctions), the same the payment and the receipt use:
+  // promised = what the customer was told (on prices with tax when prices include it);
+  // the bill takes off its amount before tax, and VAT is worked out after it
+  const promisedDiscount = React.useCallback(
+    () => promisedCashDiscount(cashDiscounts, cartItems, workBranchVATRate),
+    [cashDiscounts, cartItems, workBranchVATRate]
+  );
+  const getTotalCashOfferDiscount = React.useCallback(
+    () => discountOff(cashDiscounts, cartItems, workBranchVATRate),
+    [cashDiscounts, cartItems, workBranchVATRate]
+  );
+  const getVATAmount = React.useCallback(
+    () => vatOn(cartItems, cashDiscounts, workBranchVATRate),
+    [cartItems, cashDiscounts, workBranchVATRate]
+  );
 
   const getTotal = React.useCallback(() => {
     const vatAmount = getVATAmount();
@@ -156,7 +139,7 @@ const BillAndSummary = ({
               <FaMoneyBillWaveAlt className="inline-block mr-1" />
               Applied cash Offers:
               <span className="font-normal">
-                {' -' + commaNumberFormat(getTotalCashOfferDiscount(), 2)}
+                {' -' + commaNumberFormat(promisedDiscount(), 2)}
               </span>
             </h3>
 
@@ -188,12 +171,12 @@ const BillAndSummary = ({
         <div className="mt-2 border-t pt-2">
           <h3 className="font-semibold mb-2">Bill Summary</h3>
           <p className="text-sm border-b flex flex-row justify-between">
-            <span>Sub-total:</span>{' '}
+            <span>Sub-total (before tax):</span>{' '}
             <strong>{commaNumberFormat(subtotal(cartItems), 2)}</strong>
           </p>
           {getTotalCashOfferDiscount() > 0 ? (
             <p className="text-sm border-b flex flex-row justify-between">
-              <span>Discount:</span>{' '}
+              <span>Discount (before tax):</span>{' '}
               <strong>
                 {'-'}
                 {commaNumberFormat(getTotalCashOfferDiscount(), 2)}
@@ -219,27 +202,6 @@ const BillAndSummary = ({
             <strong>{commaNumberFormat(getTotal(), 2)}</strong>
           </p>
         </div>
-
-        {/* Buttons */}
-        {showButtons ? (
-          <div className="flex flex-row justify-between items-baseline bottom-0 absolute bg-opacity-95 backdrop-blur-lg w-full text-sm">
-            <button
-              className="px-1 py-2 bg-amber-500 hover:bg-amber-600 rounded-md text-white flex items-center gap-1 h-fit"
-              onClick={handlePendOrder}
-            >
-              <FaRegClock className="inline-block mr-1" />
-              Pend Order
-            </button>
-
-            <button
-              className="p-4 bg-brand-green rounded-md hover:bg-green-shadow1 text-white flex items-center gap-1 text-base font-semibold"
-              onClick={handleCheckout}
-            >
-              <FaCheckDouble className="inline-block mr-1" />
-              Checkout
-            </button>
-          </div>
-        ) : null}
       </div>
     </div>
   );
