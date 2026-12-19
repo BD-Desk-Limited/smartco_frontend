@@ -698,3 +698,43 @@ export const saveProjectionService = (body) =>
 // publish the days as they stand for production staff: { branch, dates }
 export const publishProjectionService = (body) =>
   send('POST', '/reports/operations/projection/publish', body);
+
+// Staff reports > Cashier scorecard (Pro: 'staff_reports'): each cashier at each branch against the
+// branch median, with an overall score (50 = the median) and flags. At most 92 days.
+// -> { range, basis, rows, medians, metrics, summary, minOrders, minPeers, cashFlag,
+//      canEditCashFlag, maxDays, timezone, currency, filters } (controllers/staffReportController.js)
+export const fetchCashierScorecardService = (filters) =>
+  post('/reports/staff/cashiers', toBody(filters));
+
+// one cashier in full: { rows, weeks, grid, voids, lost, cash, metrics, cashFlag, ... }
+export const fetchCashierDetailService = ({ seller, ...filters }) =>
+  post('/reports/staff/cashiers/detail', { ...toBody(filters), seller });
+
+// Staff reports > Production scorecard: everyone who recorded production, against the branch
+// median (else every branch, else their own period before). At most 92 days.
+// -> { rows, medians, team, previous, metrics, summary, minBatches, expiredFlag, ... }
+// (controllers/productionScorecardController.js)
+export const fetchProductionScorecardService = (filters) =>
+  post('/reports/staff/production', toBody(filters));
+
+// one production person in full: { rows, weeks, batches, expired, corrections, waste, ... }
+export const fetchProductionDetailService = ({ maker, ...filters }) =>
+  post('/reports/staff/production/detail', { ...toBody(filters), maker });
+
+// Staff reports > Customer registrations: who brings in customers who come back (ranked), and a
+// watch list of patterns to check. -> { rows, weeks, watch, summary, returnDays, ... }
+// (controllers/customerStaffReportController.js)
+export const fetchCustomerRegistrationsService = (filters) =>
+  post('/reports/staff/customers', toBody(filters));
+
+// the staff reports' settings (admins): { cashFlag?, minOrders?, weights?: { figure: 0-100 } | null,
+// production?: { weights?, minBatches?, expiredFlag? }, customers?: { returnDays?, sameDay?, oneCashierMin?, oneCashierShare?, neverMin? } }
+// (weights null: back to the defaults)
+export const saveStaffSettingsService = (settings) =>
+  send('PUT', '/reports/staff/settings', settings);
+
+// the dashboard's "Staff with something to talk about" card: the cashiers flagged over the last 30
+// days, worked out ahead on the server (never waits for the scorecard)
+// -> { status: 'ready' | 'pending', computedAt, stale, from, to, cashiers, branches, flagged: [{ key,
+//      seller, name, branch, branchName, score, flags }] }
+export const fetchStaffFlagsService = () => post('/reports/staff/flags', {});

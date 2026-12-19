@@ -18,6 +18,7 @@ import ExpiringStockCard from './ExpiringStockCard';
 import SalesProfitCard from './SalesProfitCard';
 import CostAlertsCard from './CostAlertsCard';
 import MonthOutlookCard from './MonthOutlookCard';
+import StaffFlagsCard from './StaffFlagsCard';
 import { ADMIN_BASE_PATH, ADMIN_MENU, canSeeMenu } from '../../shell/adminMenu';
 
 // Shortcuts to the jobs admins do on the move. `menu` ties each one to a menu
@@ -95,6 +96,8 @@ const AdminDashboard = () => {
       {/* Premium: this month's outlook and the costs that went up lately */}
       {sees('reports') && <MonthOutlookCard />}
       {sees('reports') && <CostAlertsCard />}
+      {/* Pro: cashiers with something to talk about (the Cashier scorecard's flags) */}
+      {sees('reports') && <StaffFlagsCard />}
       <ShiftRemindersCard />
       {sees('my-shifts') && <OngoingShiftsCard />}
       <StockAlertsCard />

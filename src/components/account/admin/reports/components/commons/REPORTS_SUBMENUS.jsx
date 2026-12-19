@@ -7,7 +7,6 @@ export const REPORTS_BASE = {
 const BASE_URL = REPORTS_BASE.admin;
 
 // Left (green) menu of the Reports page. Add the other report groups here as they are built
-// (Inventory, Production, Revenue and Profit, Customer Behaviour, Sales Forecasting).
 export const REPORTS_SUBMENUS = [
   {
     name: 'sales-reports',
@@ -32,8 +31,7 @@ export const REPORTS_SUBMENUS = [
   {
     name: 'staff-reports',
     label: 'Staff Reports',
-    link: BASE_URL,
-    /* staff sales and production performance. high sales, profit, customer registrations(retention. accuracy(yield efficiency with expected yield), waste minimisation, and availability for production staff) */
+    link: `${BASE_URL}/staff`,
   },
 ];
 
