@@ -78,4 +78,11 @@ export const allAccess = [
     accessGranted: true,
     allowedGrantOthers: true,
   },
+  {
+    // online store: what is listed in the customer app, and the links to each branch's store.
+    // Managers see their own branches without it (managers have no access levels).
+    accessName: 'Online_Store_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
 ];

@@ -13,6 +13,7 @@ import {
   FaMoneyCheckAlt,
   FaUserClock,
   FaReceipt,
+  FaStore,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -121,6 +122,17 @@ export const ADMIN_MENU = [
     link: '/users-management',
     label: 'Users Management',
     requiredAccess: 'Users_Management',
+  },
+  {
+    // the store in the customer app: what is listed, and the links to each branch (Pro)
+    name: 'online-store',
+    Icon: FaStore,
+    ActiveIcon: FaStore,
+    link: '/online-store',
+    label: 'Online Store',
+    shortLabel: 'Store',
+    feature: 'online_store',
+    requiredAccess: 'Online_Store_Management',
   },
   {
     name: 'tax-management',

@@ -13,6 +13,7 @@ import {
   FaUserCircle,
   FaUserClock,
   FaReceipt,
+  FaStore,
 } from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
@@ -147,6 +148,17 @@ export const MANAGER_MENU = [
     shortLabel: 'Products',
     description:
       'See the products, and choose which are sold at your branches (the sales point follows).',
+  },
+  {
+    name: 'online-store',
+    Icon: FaStore,
+    ActiveIcon: FaStore,
+    link: '/online-store',
+    label: 'Online store',
+    shortLabel: 'Store',
+    feature: 'online_store',
+    description:
+      'Your branches’ store in the customer app: what is listed, and the link to share with customers.',
   },
   {
     name: 'my-materials',
