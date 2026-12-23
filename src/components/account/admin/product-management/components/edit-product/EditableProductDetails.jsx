@@ -19,6 +19,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SetPrices from '../create-products/SetPrices';
 import SelectComponents from '../create-products/SelectComponents';
 import ProductCard from '../product-editor/ProductCard';
+import { prepFields } from '../product-editor/productChecks';
 import ProductReview, { ProductPreview } from '../product-editor/ProductReview';
 
 const EditableProductDetails = ({ pageDescription }) => {
@@ -74,6 +75,8 @@ const EditableProductDetails = ({ pageDescription }) => {
             name: p.name || '',
             description: p.description || '',
             barcode: p.barcode || '',
+            madeToOrder: Boolean(p.madeToOrder),
+            prepMinutes: p.prepMinutes || '',
             category: p?.category?.name || '',
             image: p.imageURL ? { file: null, url: p.imageURL } : null,
             pricing: (p.pricing || []).map((band) => ({
@@ -277,6 +280,7 @@ const EditableProductDetails = ({ pageDescription }) => {
           description: product.description || '',
           // '' removes the barcode
           barcode: (product.barcode || '').trim(),
+          ...prepFields(product),
           category: product.category,
 
           //Format components.

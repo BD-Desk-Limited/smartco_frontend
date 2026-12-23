@@ -17,6 +17,11 @@ export const allAccess = [
     allowedGrantOthers: true,
   },
   {
+    accessName: 'Products_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
     accessName: 'Tax_Management',
     accessGranted: true,
     allowedGrantOthers: true,

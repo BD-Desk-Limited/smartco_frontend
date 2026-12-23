@@ -1,0 +1,2652 @@
+<!doctype html>
+<!--
+  SmartCo support manual: the source of the PDF booklet for SmartCo's own customer support staff.
+  Edit this file whenever the app changes, add a line to the change log at the end, bump the
+  version below, then run:   node docs/support-manual/build-pdf.cjs
+  It writes docs/support-manual/SmartCo-Support-Manual.pdf (needs Microsoft Edge or Google Chrome).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SmartCo Support Manual</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 16mm 20mm 16mm;
+        @bottom-center {
+          content: 'SmartCo Support Manual · page ' counter(page);
+          font:
+            8pt Arial,
+            sans-serif;
+          color: #777;
+        }
+      }
+      @page :first {
+        @bottom-center {
+          content: none;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          10pt/1.5 'Segoe UI',
+          Arial,
+          sans-serif;
+        color: #1d2433;
+        margin: 0;
+      }
+      h1 {
+        font-size: 20pt;
+        margin: 0 0 6pt;
+        color: #0b3d91;
+      }
+      h2 {
+        font-size: 15pt;
+        color: #0b3d91;
+        border-bottom: 2px solid #0b3d91;
+        padding-bottom: 3pt;
+        margin: 0 0 10pt;
+      }
+      h3 {
+        font-size: 11.5pt;
+        margin: 14pt 0 4pt;
+        color: #12305f;
+      }
+      h4 {
+        font-size: 10pt;
+        margin: 10pt 0 2pt;
+      }
+      p {
+        margin: 0 0 6pt;
+      }
+      ul,
+      ol {
+        margin: 0 0 6pt;
+        padding-left: 18pt;
+      }
+      li {
+        margin-bottom: 2pt;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 4pt 0 10pt;
+        font-size: 9pt;
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      th,
+      td {
+        border: 1px solid #c9d1de;
+        padding: 3pt 5pt;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #e8eef8;
+      }
+      .chapter {
+        page-break-before: always;
+      }
+      .tip,
+      .warn,
+      .note {
+        border-left: 4px solid;
+        padding: 5pt 8pt;
+        margin: 6pt 0 10pt;
+        border-radius: 3pt;
+        page-break-inside: avoid;
+      }
+      .tip {
+        border-color: #1f9d55;
+        background: #eefaf2;
+      }
+      .warn {
+        border-color: #d97706;
+        background: #fff7ea;
+      }
+      .note {
+        border-color: #0b3d91;
+        background: #eef3fb;
+      }
+      .tip b:first-child,
+      .warn b:first-child,
+      .note b:first-child {
+        display: inline-block;
+        margin-right: 4pt;
+      }
+      .cover {
+        height: 245mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .cover h1 {
+        font-size: 30pt;
+      }
+      .cover .sub {
+        font-size: 13pt;
+        color: #444;
+        margin-bottom: 24pt;
+      }
+      .meta td {
+        border: none;
+        padding: 1pt 8pt 1pt 0;
+        font-size: 10pt;
+      }
+      .toc ol {
+        columns: 2;
+        column-gap: 18pt;
+        font-size: 10pt;
+      }
+      .toc a {
+        color: #1d2433;
+        text-decoration: none;
+      }
+      .k {
+        font-family: Consolas, monospace;
+        font-size: 8.5pt;
+        background: #f1f3f7;
+        padding: 0 2pt;
+        border-radius: 2pt;
+      }
+      .small {
+        font-size: 8.5pt;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="cover">
+      <h1>SmartCo Support Manual</h1>
+      <p class="sub">
+        For SmartCo's customer support team: what the app does, who can do what,
+        and how to answer the questions businesses ask.
+      </p>
+      <table class="meta">
+        <tr>
+          <td><b>Version</b></td>
+          <td>2.3</td>
+        </tr>
+        <tr>
+          <td><b>Date</b></td>
+          <td>23 December 2026</td>
+        </tr>
+        <tr>
+          <td><b>Covers</b></td>
+          <td>
+            The SmartCo console (admin and manager), the sales point, and the
+            online store as built so far
+          </td>
+        </tr>
+        <tr>
+          <td><b>Internal use only</b></td>
+          <td>
+            Do not send this booklet to customers. Explain in your own words.
+          </td>
+        </tr>
+      </table>
+      <p class="small" style="margin-top: 30pt">
+        This booklet is updated every time the app changes. Always use the
+        latest version, and check the change log at the end for what is new.
+      </p>
+    </section>
+
+    <section class="chapter toc">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#c1">SmartCo in one page</a></li>
+        <li><a href="#c2">People, roles and permissions</a></li>
+        <li><a href="#c3">Plans, billing and the trial</a></li>
+        <li><a href="#c4">Signing in, devices and security</a></li>
+        <li><a href="#c5">Setting up a new business</a></li>
+        <li><a href="#c6">Branches, price bands and tax</a></li>
+        <li><a href="#c7">Materials and stock</a></li>
+        <li><a href="#c8">Products</a></li>
+        <li><a href="#c9">Purchases, suppliers and transfers</a></li>
+        <li><a href="#c10">Production, waste and expiry</a></li>
+        <li><a href="#c11">Stock takes</a></li>
+        <li><a href="#c12">The sales point (till)</a></li>
+        <li><a href="#c13">Working offline</a></li>
+        <li><a href="#c14">Shifts</a></li>
+        <li><a href="#c15">Cash reconciliation</a></li>
+        <li><a href="#c16">Customers, rewards and messages</a></li>
+        <li><a href="#c17">Indirect costs</a></li>
+        <li><a href="#c18">Reports</a></li>
+        <li><a href="#c19">Dashboards and notifications</a></li>
+        <li><a href="#c20">Online store</a></li>
+        <li><a href="#c21">Troubleshooting: quick answers</a></li>
+        <li><a href="#c22">What only SmartCo can do</a></li>
+        <li><a href="#c23">Change log</a></li>
+      </ol>
+      <div class="note">
+        <b>How to use this booklet.</b> Each chapter says what a feature does,
+        which plan has it, who can use it, and the questions customers usually
+        ask. "Support tip" boxes are the things that trip people up most.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c1">
+      <h2>1. SmartCo in one page</h2>
+      <p>
+        SmartCo runs shops, restaurants, kitchens and bakeries: selling at the
+        till, stock from purchase to sale, production from recipes, staff, cash,
+        customers and reports, across one or many branches.
+      </p>
+      <h3>The parts of SmartCo</h3>
+      <table>
+        <tr>
+          <th>Part</th>
+          <th>Who uses it</th>
+          <th>What it is for</th>
+        </tr>
+        <tr>
+          <td>Console (admin)</td>
+          <td>The owner (super admin) and admins</td>
+          <td>
+            Everything, across every branch, limited by each admin's permissions
+          </td>
+        </tr>
+        <tr>
+          <td>Console (manager)</td>
+          <td>Branch managers</td>
+          <td>
+            Running their own branches: stock, staff, shifts, cash, reports for
+            their branches
+          </td>
+        </tr>
+        <tr>
+          <td>Sales point</td>
+          <td>
+            Cashiers (sellers), production staff, and managers or admins when
+            they sell
+          </td>
+          <td>
+            The till, the production station, waste and stock counts at the work
+            station. Works offline.
+          </td>
+        </tr>
+        <tr>
+          <td>Customer app</td>
+          <td>The businesses' customers</td>
+          <td>
+            Being built: online orders from a business's online store (chapter
+            20)
+          </td>
+        </tr>
+        <tr>
+          <td>SmartCo internal app</td>
+          <td>SmartCo staff</td>
+          <td>
+            Being built: complaints, disputes and holding online-store payouts
+          </td>
+        </tr>
+      </table>
+      <h3>Words you will hear</h3>
+      <table>
+        <tr>
+          <th>Word</th>
+          <th>Meaning</th>
+        </tr>
+        <tr>
+          <td>Company / business</td>
+          <td>
+            One SmartCo customer account. It has branches, users and one plan.
+          </td>
+        </tr>
+        <tr>
+          <td>Branch</td>
+          <td>
+            One shop or location. Stock, prices (through its price band), tax
+            (through its tax band) and staff are per branch.
+          </td>
+        </tr>
+        <tr>
+          <td>Material</td>
+          <td>
+            Something held in stock. <b>Raw</b> materials are bought (flour,
+            cans, bottles). <b>Prepared</b> materials are made from a recipe
+            (dough, sauce). <b>Packaging</b> is a material type (bags, boxes).
+          </td>
+        </tr>
+        <tr>
+          <td>Product</td>
+          <td>
+            What is sold at the till. It is made of components, each using one
+            or more materials, sometimes with choices for the customer.
+          </td>
+        </tr>
+        <tr>
+          <td>Batch</td>
+          <td>
+            One lot of a material: from a purchase, a transfer or production. It
+            has a cost and, often, an expiry date.
+          </td>
+        </tr>
+        <tr>
+          <td>Conversion</td>
+          <td>
+            Production: ingredients taken off stock and a batch of a prepared
+            material added.
+          </td>
+        </tr>
+        <tr>
+          <td>Work station (WIP)</td>
+          <td>
+            Stock in use at the till or the kitchen, as opposed to the store
+            ("bulk").
+          </td>
+        </tr>
+        <tr>
+          <td>Scheduled order</td>
+          <td>
+            An order for a later time, taken now (often with a deposit) and
+            fulfilled at the till later.
+          </td>
+        </tr>
+        <tr>
+          <td>Parked (pending) order</td>
+          <td>
+            An order put aside at the till while serving someone else, then
+            brought back.
+          </td>
+        </tr>
+        <tr>
+          <td>Indirect costs</td>
+          <td>
+            Running costs that are not stock: rent, salaries, light. In the code
+            these are called "expenses".
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c2">
+      <h2>2. People, roles and permissions</h2>
+      <h3>Roles</h3>
+      <table>
+        <tr>
+          <th>Role</th>
+          <th>Signs in with</th>
+          <th>Can do</th>
+        </tr>
+        <tr>
+          <td><b>Super admin</b></td>
+          <td>Email and password (console); staff ID and PIN at the till</td>
+          <td>
+            Everything. The person who signed the business up. Can never be
+            deactivated or deleted in the app, not even by themselves. Only one
+            per company.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Admin</b></td>
+          <td>Email and password</td>
+          <td>What their permissions allow, at every branch</td>
+        </tr>
+        <tr>
+          <td><b>Manager</b></td>
+          <td>
+            Email and password (console); staff ID and a 6-digit PIN at the till
+          </td>
+          <td>
+            Their own branches only. Managers have no permissions list, except
+            Indirect costs, which an admin can give them.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Seller (cashier)</b></td>
+          <td>Staff ID and a 6-digit PIN, at the till only</td>
+          <td>Selling, and what the till offers them</td>
+        </tr>
+        <tr>
+          <td><b>Production staff</b></td>
+          <td>Staff ID and PIN</td>
+          <td>
+            A seller whose position is "production": they land on the production
+            station, not the till (Pro, "My staffs")
+          </td>
+        </tr>
+      </table>
+      <h3>Admin permissions</h3>
+      <p>
+        Each admin has a list of permissions. A menu item only shows when the
+        admin has its permission (or All access, or is the super admin).
+      </p>
+      <table>
+        <tr>
+          <th>Permission</th>
+          <th>Covers</th>
+        </tr>
+        <tr>
+          <td>All access</td>
+          <td>Everything, including permissions added later</td>
+        </tr>
+        <tr>
+          <td>Users</td>
+          <td>Create, edit and deactivate users; give permissions</td>
+        </tr>
+        <tr>
+          <td>Branches</td>
+          <td>Branches, price bands and their settings</td>
+        </tr>
+        <tr>
+          <td>Materials</td>
+          <td>Materials, recipes, stock and stock takes</td>
+        </tr>
+        <tr>
+          <td>Products</td>
+          <td>
+            Products, prices, product stock levels and bulk product updates
+          </td>
+        </tr>
+        <tr>
+          <td>Purchases</td>
+          <td>Purchases, suppliers and purchase orders</td>
+        </tr>
+        <tr>
+          <td>Transfers</td>
+          <td>Stock transfers between branches</td>
+        </tr>
+        <tr>
+          <td>Reports</td>
+          <td>Sales, inventory and profit reports</td>
+        </tr>
+        <tr>
+          <td>Indirect costs</td>
+          <td>
+            Recording rent, salaries and other running costs. Managers too, if
+            given it (own branches only).
+          </td>
+        </tr>
+        <tr>
+          <td>Finance</td>
+          <td>Cash-ups, banking and money matters</td>
+        </tr>
+        <tr>
+          <td>Tax</td>
+          <td>Tax bands and product taxes</td>
+        </tr>
+        <tr>
+          <td>Customers</td>
+          <td>Customers, promos and rewards, receipt notes</td>
+        </tr>
+        <tr>
+          <td>Shifts</td>
+          <td>Running shifts at any branch</td>
+        </tr>
+        <tr>
+          <td>Online store</td>
+          <td>
+            What is listed in the online store, the store links and the payout
+            bank accounts
+          </td>
+        </tr>
+        <tr>
+          <td>Subscription</td>
+          <td>See, pay for and cancel the plan</td>
+        </tr>
+        <tr>
+          <td>IT</td>
+          <td>Devices and technical settings</td>
+        </tr>
+      </table>
+      <h3>Giving and taking away permissions</h3>
+      <ul>
+        <li>
+          Users management &gt; <b>Permissions</b> shows who has which
+          permission, who can pass it on, and an activity log of every change.
+        </li>
+        <li>
+          An admin can only grant what they are allowed to grant. The server
+          checks this.
+        </li>
+        <li>
+          When an admin loses a permission, the people they gave it to
+          <b>keep it</b> (no automatic cascade). The page offers a review list
+          of those people, and "undo their grants of the last N days".
+        </li>
+      </ul>
+      <h3>Changing a user's role</h3>
+      <ul>
+        <li>
+          Users management &gt; the user's page &gt; <b>Change role</b>. It
+          needs <b>two signatures</b>: the admin who asks, then a second admin.
+          The super admin alone is enough.
+        </li>
+        <li>
+          When it is applied, permissions the new role can't hold are removed,
+          the user's PIN or password is emailed as needed, and they are signed
+          out everywhere.
+        </li>
+        <li>Users management &gt; <b>Role changes</b> lists them.</li>
+      </ul>
+      <h3>Deleted users</h3>
+      <ul>
+        <li>
+          Creating a user with the email or staff ID of a deleted user asks the
+          admin to choose: <b>restore</b> the old account as it was, or
+          <b>new</b> (the old one is archived and kept for its past activity).
+        </li>
+        <li>
+          Users management &gt; <b>Past users</b> lists deleted and archived
+          users. Bulk upload skips such rows.
+        </li>
+      </ul>
+      <h3>Forgotten PINs and passwords</h3>
+      <ul>
+        <li>
+          <b>Cashier's PIN:</b> an admin with the Users permission resets it
+          from the user's page, with a reason. The new PIN is emailed to the
+          cashier only; the admin never sees it. The cashier is signed out
+          everywhere, and the reset is logged.
+        </li>
+        <li>
+          <b>Managers and admins</b> use "Forgot password" on the sign-in page
+          themselves.
+        </li>
+        <li>
+          <b>Manager or admin till PIN:</b> set in My profile (admins: Security
+          &gt; Sales Point PIN). Setting it needs their account password.
+        </li>
+      </ul>
+      <div class="tip">
+        <b>Support tip:</b> "I can't see a menu item" is almost always a missing
+        permission (admins), a different branch (managers), or a plan that
+        doesn't include the feature (the item shows a small lock).
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c3">
+      <h2>3. Plans, billing and the trial</h2>
+      <p>
+        Four plans, lowest first. Each plan has everything in the plans below
+        it. Prices are in naira; a year costs 10 months.
+      </p>
+      <table>
+        <tr>
+          <th></th>
+          <th>Basic</th>
+          <th>Plus</th>
+          <th>Pro</th>
+          <th>Premium</th>
+        </tr>
+        <tr>
+          <td>For</td>
+          <td>A single shop, simple stock</td>
+          <td>A kitchen or bakery that makes its own</td>
+          <td>A growing chain</td>
+          <td>A large chain</td>
+        </tr>
+        <tr>
+          <td>Monthly</td>
+          <td>₦15,000</td>
+          <td>₦35,000</td>
+          <td>₦75,000</td>
+          <td>₦150,000</td>
+        </tr>
+        <tr>
+          <td>Yearly</td>
+          <td>₦150,000</td>
+          <td>₦350,000</td>
+          <td>₦750,000</td>
+          <td>₦1,500,000</td>
+        </tr>
+        <tr>
+          <td>Branches included</td>
+          <td>1</td>
+          <td>2</td>
+          <td>5</td>
+          <td>10</td>
+        </tr>
+        <tr>
+          <td>Each extra branch / month</td>
+          <td>₦10,000</td>
+          <td>₦10,000</td>
+          <td>₦12,000</td>
+          <td>₦15,000</td>
+        </tr>
+        <tr>
+          <td>Staff logins</td>
+          <td>5</td>
+          <td>15</td>
+          <td>Unlimited</td>
+          <td>Unlimited</td>
+        </tr>
+        <tr>
+          <td>SMS a month</td>
+          <td>0</td>
+          <td>200</td>
+          <td>500</td>
+          <td>1,500</td>
+        </tr>
+      </table>
+      <h3>What each plan has</h3>
+      <p>
+        <b>Every plan:</b> the sales point (offline, barcodes, parked orders);
+        products and materials with stock taken off at each sale; purchases;
+        recording and approving waste; tax set-up and the VAT report; the
+        customer list; the Total, Daily, by Product, by Hour sales reports and
+        Item Sales Breakdown; Material Stock Levels with low-stock alerts; Gross
+        Profit and the "Sales and profit" dashboard card; recording indirect
+        costs.
+      </p>
+      <table>
+        <tr>
+          <th>Plan</th>
+          <th>Adds</th>
+        </tr>
+        <tr>
+          <td><b>Plus</b></td>
+          <td>
+            Recipes and production; pack sizes; stock takes; stock reports
+            (Stock Movements, Waste and Losses); every sales report; customer
+            groups, rewards and messages; scheduled orders; cash reconciliation;
+            transfers between branches; the Profit Bridge; operational reports
+            (speed of service, parked orders, staffing by hour)
+          </td>
+        </tr>
+        <tr>
+          <td><b>Pro</b></td>
+          <td>
+            Shifts; staff positions (My staffs, production station); count
+            schedules; deeper profit reports (Net profit, Packaging, Rewards
+            &amp; Discounts); comparing periods; the Voids report; product
+            projection and production plans; staff reports; the online store
+          </td>
+        </tr>
+        <tr>
+          <td><b>Premium</b></td>
+          <td>
+            Onboarding and priority support; menu engineering and profit
+            forecasting (Menu Engineering, Price-change Impact, Margin Forecast,
+            Product Comparison, Pricing Check); customer behaviour and
+            forecasting (coming)
+          </td>
+        </tr>
+      </table>
+      <h3>The free trial</h3>
+      <ul>
+        <li>Every new business gets a <b>30-day Pro trial</b> with 50 SMS.</li>
+        <li>Extra branches can't be added mid-period during a trial.</li>
+      </ul>
+      <h3>Paying and renewing</h3>
+      <ul>
+        <li>
+          Payments go through Paystack (card). Subscription page: choose a plan,
+          monthly or yearly, and extra branches.
+        </li>
+        <li>
+          <b>Automatic renewal</b> charges the saved card 2 days before the end.
+          Failures are retried; after 3 failures automatic renewal turns off.
+          "Cancel" means turning automatic renewal off.
+        </li>
+        <li>
+          <b>Upgrade:</b> starts now; the unused days of the lower plan come
+          back after it. <b>Downgrade:</b> starts when the current period ends.
+          <b>Same plan again:</b> after the last booked period.
+        </li>
+      </ul>
+      <h3>Refunds</h3>
+      <ul>
+        <li>
+          Only for a paid period that <b>has not started yet</b> (a renewal
+          charged ahead, a downgrade, days added on), and only within
+          <b>3 days</b> of the payment. The refund goes back to the card and
+          turns automatic renewal off.
+        </li>
+        <li>
+          A period that has started is never refunded. Extra branches and SMS
+          top-ups are never refunded.
+        </li>
+      </ul>
+      <h3>Extra branches and SMS</h3>
+      <ul>
+        <li>
+          <b>Adding branches mid-period</b> ("Add branches now", paid plans
+          only) charges only for the days left: the monthly price × days left ÷
+          30, at least ₦100. The page shows the exact amount first.
+        </li>
+        <li>
+          <b>Fewer branches</b> from the next payment: branches already open
+          stay open, but new ones are refused while over the limit.
+        </li>
+        <li>
+          <b>SMS</b> are counted per month (Lagos time): 160 characters per SMS,
+          70 with emoji. First the plan's allowance, then top-up credits (₦7
+          each, bought in packs, never expire).
+        </li>
+        <li>
+          When SMS run out, <b>customer messages stop</b>. Sign-in codes and
+          contact checks <b>always send</b> (they still count).
+        </li>
+      </ul>
+      <h3>When no plan is in force</h3>
+      <ul>
+        <li>
+          Sellers, managers and ordinary admins are locked out. The till refuses
+          sign-in, with no offline fallback.
+        </li>
+        <li>
+          The super admin and admins with the Subscription permission keep the
+          Subscription page and reports for <b>30 days</b> (grace). After that,
+          only the Subscription page: they can still subscribe again and ask for
+          their data by email.
+        </li>
+        <li>
+          Sales the till made before the plan ended still sync during the grace
+          days.
+        </li>
+      </ul>
+      <h3>Deactivating a business</h3>
+      <ul>
+        <li>
+          Only the super admin can deactivate, from the Subscription page.
+          Afterwards only the super admin can sign in, and sees only
+          "Reactivate" (or ask for their data).
+        </li>
+        <li>
+          The data is kept for <b>365 days</b>. Only SmartCo support may delete
+          it after that, never the app.
+        </li>
+      </ul>
+      <div class="tip">
+        <b>Support tip:</b> a feature with a lock means the plan doesn't have
+        it. The lock opens an "upgrade" hint naming the plan needed. While the
+        plan is loading, or at an offline till, everything is shown; the server
+        still refuses what the plan lacks.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c4">
+      <h2>4. Signing in, devices and security</h2>
+      <h3>Signing up</h3>
+      <p>
+        The owner signs up on the sign-up page. They become the super admin. The
+        business's currency is chosen at sign-up (with a suggestion from the
+        location) and is read-only afterwards.
+      </p>
+      <h3>Signing in to the console</h3>
+      <ul>
+        <li>
+          Email and password. If the email belongs to more than one business,
+          they are asked to choose which.
+        </li>
+        <li>
+          <b>Verification code</b> after the password, by email or SMS (SMS when
+          the user has a phone number and SMS is set up). "Try another way"
+          switches method; a code can be re-sent. Too many requests are slowed
+          down.
+        </li>
+        <li>
+          "Remember this browser" skips the code on that browser for 24 hours.
+        </li>
+        <li>
+          A sign-in notification email is sent. It has a
+          <b>Log out from all devices</b> link, which asks for a click before
+          acting (email scanners open links on their own).
+        </li>
+      </ul>
+      <h3>Devices must be authorized</h3>
+      <ul>
+        <li>
+          A device (browser) has to be authorized for the business, and for the
+          branches it works at, before it can be used.
+        </li>
+        <li>
+          On a new device, <b>an admin</b> who signs in registers it and picks
+          its branches (or all branches). Others are told the device is not
+          authorized: an admin has to set it up first.
+        </li>
+      </ul>
+      <h3>Signing in at the sales point</h3>
+      <ul>
+        <li>
+          Staff choose themselves (or sign in new) with their staff ID and
+          6-digit PIN.
+        </li>
+        <li>
+          Managers and admins sign in with their staff ID and their own till
+          PIN. From the console they are asked for the PIN once per browser tab;
+          5 wrong tries lock it for 15 minutes.
+        </li>
+      </ul>
+      <h3>Changing the business's or your own email or phone</h3>
+      <ul>
+        <li>
+          Codes are needed: always one sent to the <b>current</b> email, plus
+          one to the new email or the new phone. The old address is told
+          afterwards. Wrong tries cancel the change.
+        </li>
+        <li>
+          This stops someone who only got into a session from taking the
+          business over.
+        </li>
+      </ul>
+      <div class="warn">
+        <b>Never:</b> ask a customer for their password, PIN or a verification
+        code. Support never needs them.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c5">
+      <h2>5. Setting up a new business</h2>
+      <p>
+        A business is "set up" once it has the three mandatory things. The
+        console shows the setup progress until then.
+      </p>
+      <table>
+        <tr>
+          <th>Step</th>
+          <th>Needed?</th>
+          <th>Done when</th>
+        </tr>
+        <tr>
+          <td>Branch</td>
+          <td>Mandatory</td>
+          <td>At least one branch exists</td>
+        </tr>
+        <tr>
+          <td>Tax band</td>
+          <td>Mandatory</td>
+          <td>At least one tax band exists</td>
+        </tr>
+        <tr>
+          <td>Material</td>
+          <td>Mandatory</td>
+          <td>At least one material exists</td>
+        </tr>
+        <tr>
+          <td>Users</td>
+          <td>Optional</td>
+          <td>Someone besides the super admin has an account</td>
+        </tr>
+      </table>
+      <h3>A sensible order to suggest</h3>
+      <ol>
+        <li>Tax bands (Tax management).</li>
+        <li>
+          Branches (Branch management), with their tax band and price band. Bulk
+          upload is available.
+        </li>
+        <li>
+          Materials (Manage materials): raw first, then prepared ones with their
+          recipes. Bulk upload is available.
+        </li>
+        <li>
+          Products (My products): components, choices, prices per band, which
+          branches sell them.
+        </li>
+        <li>
+          Users (Users management): admins with their permissions, managers with
+          their branches, cashiers. Bulk upload is available.
+        </li>
+        <li>Authorize the till devices, then sign in at the sales point.</li>
+      </ol>
+      <h3>Bulk upload templates (branches, materials, users)</h3>
+      <p>
+        "Download Template" on each bulk upload page makes a fresh Excel file
+        from the business's own lists at that moment, so there is no old copy
+        to go out of date. Each file has:
+      </p>
+      <ul>
+        <li>
+          <b>The sheet to fill</b> (first tab: Branches, Materials or Users).
+          The column names in row 1 are locked, and each has a note saying what
+          goes in it. Dropdowns offer the business's own price bands, tax
+          bands, categories, units and branch names; roles, material types and
+          opening/closing times must come from the list.
+        </li>
+        <li>
+          <b>How to fill</b>: what each column needs, an example row and, for
+          branches, each tax band's rate today (and, for users, the branch
+          names).
+        </li>
+        <li><b>Already there</b>: what the business already has, to avoid duplicates.</li>
+      </ul>
+      <p>
+        A new band, tax band, category or unit can be typed in: Excel asks
+        "Continue?" and choosing Yes keeps it, and it is created on upload.
+        For a user with more than one branch, type the names with commas
+        between them and choose Yes.
+      </p>
+      <div class="warn">
+        <b>"Please upload the correct Excel file"</b> means the file name no
+        longer contains smartco_branch_upload_sheet, smartco_materials_upload_sheet
+        or smartco_users_upload_sheet, the first tab was moved, or a column
+        name was changed. Ask them to download a new template. The sheets are
+        protected without a password (Review &gt; Unprotect Sheet), but they
+        should not need to unprotect them.
+      </div>
+      <p>
+        Company details: My profile &gt; Company information. Only the super
+        admin edits them; the currency is read-only.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c6">
+      <h2>6. Branches, price bands and tax</h2>
+      <h3>Branches</h3>
+      <ul>
+        <li>
+          A branch has a name, branch ID, address, contacts, opening and closing
+          hours, a <b>price band</b> and a <b>tax band</b>.
+        </li>
+        <li>
+          The number of active branches is limited by the plan (chapter 3).
+          Creating or reactivating one over the limit is refused with "Add extra
+          branches on the Subscription page, or move to a bigger plan."
+        </li>
+        <li>
+          Branch settings include the speed-of-service target (default 3
+          minutes), shifts and the online store.
+        </li>
+      </ul>
+      <h3>Price bands</h3>
+      <p>
+        A product has a price per band, each with a date it takes effect. A
+        branch sells at its band's price. This lets branches charge differently.
+      </p>
+      <h3>Prices include tax</h3>
+      <ul>
+        <li>
+          By default the price entered is what the customer pays; tax comes out
+          of it. A tax change moves the margin, not the shelf price.
+        </li>
+        <li>
+          Cash discounts are promised on shelf prices: "₦100 off" takes exactly
+          ₦100 off. Reports record discounts before tax.
+        </li>
+        <li>
+          Set Prices shows, per branch: what the customer pays, tax, net, cost
+          (latest batch cost at that branch) and margin.
+        </li>
+      </ul>
+      <h3>Tax bands and the VAT report</h3>
+      <ul>
+        <li>
+          Tax management: tax bands (rates), and products that are tax-exempt in
+          a band.
+        </li>
+        <li>
+          Tax management &gt; <b>VAT report</b> (every plan): how the VAT on
+          sales was worked out, down to each item, with a CSV for a tax audit.
+          Sales whose recorded VAT differs from rate × base are listed "to
+          check".
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c7">
+      <h2>7. Materials and stock</h2>
+      <h3>Kinds of material</h3>
+      <ul>
+        <li><b>Raw:</b> bought in.</li>
+        <li>
+          <b>Prepared:</b> made from a recipe by production (Plus). A sale takes
+          the prepared material itself, never its ingredients. Its ingredients
+          come off when it is made.
+        </li>
+        <li>
+          <b>Packaging:</b> bags, boxes. Never shown at the till; always used up
+          with the product (the first choice if there are several). If a
+          business sells a bag on its own, it should be a raw material.
+        </li>
+      </ul>
+      <h3>How stock moves</h3>
+      <ul>
+        <li>In: purchases, transfers in, production.</li>
+        <li>
+          Out: sales, rewards given free, production ingredients, approved
+          waste, transfers out, stock take corrections.
+        </li>
+        <li>
+          Sales take stock from the batches with the
+          <b>earliest expiry first</b>.
+        </li>
+      </ul>
+      <div class="note">
+        <b>Selling is never blocked by stock.</b> If there isn't enough, the
+        shortfall goes onto a batch as a negative balance, which the next
+        purchase, transfer or production clears. Businesses sometimes ask why
+        stock shows below zero: this is why.
+      </div>
+      <h3>Pack sizes (Plus)</h3>
+      <p>
+        Boxes, bags and crates with their own barcodes, for buying and counting.
+        "Bulk pack sizes" on the materials page downloads a sheet, and the
+        upload is checked as a whole: nothing is saved while any row has an
+        error.
+      </p>
+      <h3>Bulk update (admins with Materials Management)</h3>
+      <p>
+        "Bulk update" on View Raw Materials changes many materials at once from
+        a spreadsheet: name, type, category, unit, description and barcode.
+        The admin chooses all materials, some categories or ticked ones; the
+        sheet comes filled in with what they are now. They change what they
+        need, upload it, see every change (old → new) and save. Only what they
+        changed is saved, all together, and only when no row has a problem.
+      </p>
+      <ul>
+        <li>
+          <b>Grey (locked) cells:</b> the unit once a material has stock
+          (changing it would change what every recorded quantity means), and
+          the type once it is in a recipe. The note on the cell says why.
+        </li>
+        <li>
+          <b>"Conflict"</b>: someone changed the same field in SmartCo after the
+          sheet was downloaded. Download a new sheet, or put that cell back.
+          Fields they did not touch are never put back to old values.
+        </li>
+        <li>A new category or unit is created when saved.</li>
+        <li>
+          Adding materials is still the bulk upload; pack sizes have their own
+          sheet. "Recent bulk updates" in the same window shows who changed
+          what, before and after.
+        </li>
+      </ul>
+      <h3>Low-stock alerts (every plan)</h3>
+      <ul>
+        <li>
+          Set on Material Stock Levels. When an item reaches an alerting level,
+          an alert opens and the branch's managers, stock admins and the super
+          admin are notified once ("Remind me later" snoozes it).
+        </li>
+        <li>
+          It resolves itself when the stock is back above the level. Open alerts
+          are listed on the dashboard.
+        </li>
+        <li>
+          Levels are measured in one of two ways, chosen per item ("Measure
+          by"): <b>days of stock</b> left at the usual daily use (the default),
+          or <b>quantity left</b> in the item's own unit (e.g. "Low at 20
+          pieces"). Quantity suits fast-moving items made and sold within hours,
+          where days of use say little. All the levels of one item use the same
+          measure. The levels for "all items" can only be in days, because
+          items are counted in different units.
+        </li>
+        <li>
+          <b>Expired stock still counts.</b> The stock column and the alert say
+          how much "may have expired" (batches past their expiry date with
+          stock left). It keeps counting until someone records it as waste: the
+          business decides what to do with it.
+        </li>
+        <li>
+          <b>Bulk set levels</b> (on Material and Product Stock Levels): pick
+          items or categories, download a spreadsheet, fill each item's measure
+          and levels, upload, review, save, the same flow as bulk update. Admins
+          set the levels for all branches. Managers set them for their own
+          branches only; an item whose levels are shared with other branches is
+          locked for them, with the reason in the cell. Each row needs a figure
+          for every level, rising from the lowest level up, or all empty to
+          remove the item's own levels.
+        </li>
+      </ul>
+      <h3>Storage areas</h3>
+      <p>
+        Places stock is kept: store areas (bulk) and work stations (the till,
+        the kitchen). They are used by stock takes and shifts.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c8">
+      <h2>8. Products</h2>
+      <ul>
+        <li>
+          A product has a name, description, category, image, optional barcode
+          (unique in the business), and <b>components</b>.
+        </li>
+        <li>
+          Each component uses materials. If it has more than one choice, the
+          cashier asks the customer (e.g. "Drink: Coke or Fanta"). Choices can
+          cost extra. A component can be optional.
+        </li>
+        <li>
+          Prices are per price band, with a date each takes effect (chapter 6).
+        </li>
+        <li>
+          <b>Availability per branch:</b> a product is sold at a branch only
+          where it is made available there, with a stock status (in stock, low,
+          out of stock, discontinued). Managers manage their own branches'
+          availability.
+        </li>
+        <li>A product can be disabled (not sold anywhere) or deleted.</li>
+        <li>
+          <b>Made to order</b> (a switch in the product form): the customer
+          waits while it is made, at the till and online, and it is made only
+          once paid. It needs a <b>ready-in time</b> in minutes (1 to 600). A
+          branch with a slower kitchen can have its own time (Online store &gt;
+          the branch &gt; Products). Products not made to order are ready at
+          once.
+        </li>
+        <li>
+          <b>Bulk update</b> (admins with Products Management, on My Products):
+          the same spreadsheet flow as materials (chapter 7) for name, category,
+          description, barcode, Made to order (Yes/No) with Ready in (min),
+          the price in each price band and "Sold at" Yes/No for each branch.
+          Made to order Yes needs the minutes; a branch's own time is not in
+          the sheet. A new price starts as soon as it is saved and
+          the old one stays in the price history; a price cannot be removed
+          this way. Components, choices and taxes are changed on the product.
+        </li>
+      </ul>
+      <div class="tip">
+        <b>Support tip:</b> "the till shows the old price" — the till refreshes
+        its product list once a day. Managers can check and refresh it at the
+        sales point: Stock menu &gt; Unsynced data &gt; Products on this device
+        &gt; Refresh now.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c9">
+      <h2>9. Purchases, suppliers and transfers</h2>
+      <h3>Purchases</h3>
+      <ul>
+        <li>
+          Purchases and supply: record what was bought, at what cost, into which
+          branch. Each purchase line becomes a batch.
+        </li>
+        <li>
+          Long forms are kept as a <b>draft</b> on the device if the person
+          leaves halfway, and come back when they return.
+        </li>
+        <li>
+          Raw materials and packaging are recorded here, <b>not</b> as indirect
+          costs (that would count them twice).
+        </li>
+      </ul>
+      <h3>Suppliers</h3>
+      <ul>
+        <li>
+          Each business keeps its own copy of a supplier's details. A supplier
+          is identified by email, which can't be edited.
+        </li>
+        <li>
+          Deleting is soft and can be undone. Only the super admin or admins
+          with the Purchases permission add, edit or delete.
+        </li>
+        <li>
+          <b>Import suppliers</b> (Suppliers page, same admins): download the
+          template, one row per supplier (Name, Email, Phone, Address required;
+          Contact person, Notes optional), up to 2000 rows. Upload it, review
+          each row (Add, Skipped, Fix), then add them all at once. If any row
+          needs fixing, nothing is added. Imports are listed under "Recent
+          imports".
+        </li>
+        <li>
+          An email that belongs to one of the business's own suppliers is
+          skipped: "This email belongs to your supplier &lt;name&gt;" (or "your
+          deleted supplier", to restore from the Deleted tab). An email
+          SmartCo already knows through <i>other</i> businesses is simply added:
+          the other businesses are never named and their details never change.
+        </li>
+      </ul>
+      <h3>Transfers between branches (Plus)</h3>
+      <ul>
+        <li>
+          Who: branch managers, for their own branches; admins with the
+          Transfers permission (or All access).
+        </li>
+        <li>
+          A branch sends stock; the receiving branch accepts it, or disputes it.
+          Notes can tag people with @.
+        </li>
+        <li>
+          Bell notifications at every step, and a "transfers today" card on the
+          dashboards.
+        </li>
+        <li>
+          If a shift is open at the receiving branch, accepting offers to issue
+          some of it straight to the work station.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c10">
+      <h2>10. Production, waste and expiry</h2>
+      <h3>Production (conversions) — Plus</h3>
+      <ul>
+        <li>
+          Recording production takes the recipe's ingredients off stock and adds
+          a batch of the prepared material, with its expiry.
+        </li>
+        <li>
+          Production staff's entries wait for a manager's approval (the manager
+          is notified). Managers' entries go through at once.
+        </li>
+        <li>
+          Managers: menu "Conversions". Production staff: the production station
+          at the sales point.
+        </li>
+        <li>
+          The form is a table: one row per item made, with how much. Each row
+          opens ("Ingredients") to the recipe for that amount, which can be
+          changed to what was really used and wasted, plus the expiry and notes.
+          One button records every row (up to 50). If any row is wrong, nothing
+          is recorded and that row says why. The "not enough in stock" warning
+          adds up what all the rows use.
+        </li>
+        <li>
+          Several rows from production staff give the managers one notification
+          ("Production to approve: N items"). Each still gets approved or
+          rejected on its own, and the notification closes when none is left
+          waiting.
+        </li>
+      </ul>
+      <h3>Product projection and production plans — Pro</h3>
+      <ul>
+        <li>
+          Reports &gt; Operations &gt; Product projection: what to have ready on
+          the coming days (up to 14), from the same weekday of the last 8 weeks
+          plus booked orders.
+        </li>
+        <li>
+          The manager can scale the whole plan, set their own figure for special
+          days, add a product, then <b>Publish</b>. Production staff see the
+          published plan in a Plan tab at their station. It is never shown on
+          the till.
+        </li>
+      </ul>
+      <h3>Waste (every plan)</h3>
+      <ul>
+        <li>
+          Recorded at the till (Stock menu &gt; Record waste), at the production
+          station, or by managers (Waste). Staff entries need approval.
+        </li>
+        <li>Approved waste comes off stock and shows in the reports.</li>
+        <li>
+          The form is a table: one row per item (material, quantity, per unit
+          or per pack, reason, note), up to 100 rows. "Add a row" copies the
+          last reason. Items can be found by <b>scanning a barcode</b> (a
+          scanner, or the camera). If any row is wrong, nothing is recorded and
+          that row says why.
+        </li>
+        <li>
+          Several rows from staff give the managers one notification ("Waste to
+          approve: N items"). Managers can <b>Approve all</b> the waiting
+          entries they may review in one go; any that cannot be approved are
+          listed with the reason.
+        </li>
+      </ul>
+      <h3>Expiry alerts on what production made</h3>
+      <ul>
+        <li>
+          A batch is "expiring soon" when within a quarter of its life (between
+          30 minutes and 24 hours), then "expired".
+        </li>
+        <li>
+          The branch's managers, admins with Materials, and the maker (if they
+          have a bell) are notified. Production staff see the alerts at the top
+          of their station, with a "Record waste" button.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c11">
+      <h2>11. Stock takes — Plus</h2>
+      <h3>The flow</h3>
+      <ol>
+        <li>
+          <b>Start</b> a stock take for a branch, optionally from a count list
+          (e.g. "Daily count").
+        </li>
+        <li>
+          <b>Count.</b> Bulk is counted per batch in store areas. Work-station
+          stock (WIP) is counted per material; staff count their own station on
+          the till (Stock menu &gt; Count stock) and hand in a sheet the manager
+          approves or sends back. Barcode scanner and camera work.
+        </li>
+        <li>
+          <b>Review.</b> Every material: expected against counted. Late entries
+          (sales, production, waste, transfers entered after the count) can be
+          ticked in or left out. Differences over the limit (default 5%, an
+          admin setting) need a reason or a recount. Waiting production, waste
+          and incoming transfers must be approved or rejected first.
+        </li>
+        <li>
+          <b>Post.</b> Corrections are made: shortages come off the
+          earliest-expiring batches first. Results are frozen.
+        </li>
+      </ol>
+      <h3>Count schedules — Pro</h3>
+      <p>
+        How often each branch counts (daily, every 2 days, weekly, monthly,
+        every N days). The dashboard shows overdue counts.
+      </p>
+      <h3>Who counts</h3>
+      <ul>
+        <li>
+          Managers at their own branches; admins with the Materials permission.
+        </li>
+        <li>Staff count their work station, and the store only if allowed.</li>
+      </ul>
+      <div class="tip">
+        <b>Support tip:</b> "I can't post the stock take" — usually a staff
+        sheet is still waiting, or production, waste or a transfer is waiting
+        for approval. The review lists them.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c12">
+      <h2>12. The sales point (till)</h2>
+      <h3>Selling</h3>
+      <ul>
+        <li>
+          Pick products (or scan barcodes), choose options, take payment.
+          Payment methods: <b>cash, P.O.S, card, bank transfer</b>; a payment
+          can be split.
+        </li>
+        <li>
+          Made-to-order products show "Made to order, about N min" on the
+          product and in the cart, so the cashier can tell the customer how
+          long to wait (the branch's own time, if it has one).
+        </li>
+        <li>
+          The bill shows on the payment screen so the customer can pay while it
+          is shown.
+        </li>
+        <li>
+          A receipt is printed. Businesses add their own text at the foot
+          (Customers &gt; Receipt notes; one for sales, one for scheduled
+          orders).
+        </li>
+      </ul>
+      <h3>Parked (pending) orders</h3>
+      <ul>
+        <li>
+          Park an order to serve someone else, then bring it back. The till
+          won't bring one back over a cart that isn't empty.
+        </li>
+        <li>
+          Deleting a parked order asks no reason. "Clear cart" empties the cart.
+        </li>
+        <li>
+          On sign-out with orders in hand, the cashier chooses to keep or delete
+          each one.
+        </li>
+      </ul>
+      <h3>Scheduled orders — Plus</h3>
+      <ul>
+        <li>
+          At payment, "Schedule for later": a date and time, often with a
+          deposit. "Scheduled orders for today" at the till fulfils them.
+        </li>
+        <li>Cancelling and refunding them is done by managers.</li>
+      </ul>
+      <h3>Customers at the till</h3>
+      <ul>
+        <li>
+          Cashiers register customers (name, phone or email). Customers can also
+          register themselves from the QR code on the receipt; those are
+          credited to the cashier.
+        </li>
+        <li>
+          Rewards the customer has earned are offered at payment (chapter 16).
+        </li>
+      </ul>
+      <h3>The Stock menu</h3>
+      <ul>
+        <li>
+          <b>Record waste</b>, <b>Count stock</b> (Plus), and, for managers and
+          admins only, <b>Unsynced data</b> (chapter 13).
+        </li>
+      </ul>
+      <h3>Other buttons</h3>
+      <ul>
+        <li>
+          <b>Cash</b> (Plus): cash pickups and cash-ups (chapter 15). A badge
+          shows when something waits.
+        </li>
+        <li>
+          <b>My Shift</b> (Pro, only where shifts are on): the shift panel
+          (chapter 14).
+        </li>
+      </ul>
+      <h3>The production station — Pro</h3>
+      <p>
+        Production staff land here instead of the till: Production, Waste, Count
+        stock and, when a plan is published, Plan. Expiry alerts show at the
+        top.
+      </p>
+      <div class="note">
+        <b>No performance at the till.</b> Scorecards and staff reports are for
+        managers and admins only, never shown on the till.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c13">
+      <h2>13. Working offline</h2>
+      <ul>
+        <li>
+          The till keeps selling with no internet. Sales are kept on the device
+          and sent when it is back online.
+        </li>
+        <li>
+          Sales always sync: the server never refuses a sale because of the
+          plan.
+        </li>
+        <li>
+          Managers and admins can see what hasn't been sent yet: Stock menu &gt;
+          <b>Unsynced data</b>:
+          <ul>
+            <li>
+              <b>Offline sales</b>: Item sales (what the sales took from stock),
+              Sales details (the choices), and Payment types; with a seller
+              filter, exportable.
+            </li>
+            <li>
+              <b>Products on this device</b>: the till's prices, when they were
+              last refreshed, a comparison with the server, and "Refresh now".
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <div class="warn">
+        <b>Tell businesses:</b> don't clear the browser's data on a till that
+        has unsynced sales. Check Unsynced data first, and let it go back
+        online.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c14">
+      <h2>14. Shifts — Pro</h2>
+      <h3>Turning shifts on</h3>
+      <ul>
+        <li>
+          My shifts &gt; the on/off switch, per branch. With shifts on,
+          <b
+            >staff can only sell, record waste or production, or count during a
+            live shift</b
+          >
+          whose sales are open.
+        </li>
+        <li>
+          Turning shifts off is open on every plan, so nobody is ever locked
+          out. If the plan lacks shifts, they are treated as off.
+        </li>
+        <li>
+          Admins need the Shifts permission; managers run shifts at their own
+          branches.
+        </li>
+      </ul>
+      <h3>Running a shift</h3>
+      <ol>
+        <li>
+          A manager opens a shift and invites staff with their positions (till
+          or production). The position chosen wins and is saved.
+        </li>
+        <li>
+          <b>Opening stock</b>: each work station takes over its stock; staff
+          confirm or dispute it.
+        </li>
+        <li>
+          <b>Stock issues</b>: staff ask for stock from the store; the manager
+          (or an appointed store-keeper) issues it; staff confirm or dispute.
+          Returns to the store work the same way. Both sides sign.
+        </li>
+        <li>
+          <b>Ending sales</b>: a countdown warns staff, who can finish the order
+          in hand, parked orders and registrations. "X has ended sales on this
+          shift" appears. Sales can be opened again.
+        </li>
+        <li>
+          <b>Closing</b>: a shift count at each station, reviewed like a stock
+          take, then "Close shift". Closing without a count is allowed with a
+          warning. A shift can't close while issues are unsigned or disputed,
+          production or waste is waiting, or cash is unsigned.
+        </li>
+      </ol>
+      <h3>Good to know</h3>
+      <ul>
+        <li>
+          A shift posts nothing: it is a sandbox. Its closing stock is the next
+          shift's opening stock.
+        </li>
+        <li>
+          Shifts can overlap at a branch, but one person can't be on two open
+          shifts.
+        </li>
+        <li>
+          Tills check for shift changes every 20 seconds. Staff get pop-ups at
+          the till, since cashiers have no bell.
+        </li>
+        <li>
+          A dashboard reminder shows when no shift is open by a shift's start
+          time.
+        </li>
+        <li>
+          Reports: a Shift filter on sales and profit reports, Sales by Shift,
+          Shift Variances.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c15">
+      <h2>15. Cash reconciliation — Plus</h2>
+      <h3>Cash declarations</h3>
+      <p>
+        Declaring what was banked each day, with proof, for finance to approve.
+        Notes can tag people with @.
+      </p>
+      <h3>The cash drawer</h3>
+      <ul>
+        <li>
+          <b>Ask for cash (pickup):</b> a manager takes cash out of a drawer
+          during the day. The cashier hands it over on the till; the manager
+          confirms in their app.
+        </li>
+        <li>
+          <b>Spot-check:</b> the manager counts the drawer now; nothing moves.
+        </li>
+        <li>
+          <b>Cash-up:</b> the cashier counts the drawer blind on the till.
+          Expected = float + cash taken − confirmed pickups, since the shift
+          opened, the start of the day, or the last cash-up.
+        </li>
+        <li>
+          A disagreement: the cashier can accept the manager's count, or the
+          manager settles it with a note.
+        </li>
+        <li>
+          Cash taken is split into sales, scheduled-order deposits and late
+          payments, so deposits don't confuse the count.
+        </li>
+        <li>
+          Handled by branch managers and admins with Finance (or All access).
+        </li>
+      </ul>
+      <div class="note">
+        <b>Refunds</b> are recorded by managers and aren't tied to a till, so
+        they are not taken off a drawer.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c16">
+      <h2>16. Customers, rewards and messages</h2>
+      <ul>
+        <li>
+          <b>Customer list</b> (every plan): registered at the till or by the
+          customer from the receipt QR code.
+        </li>
+        <li><b>Groups</b> (Plus to create and change).</li>
+        <li>
+          <b>Import customers</b> (My Customers page: admins with Customers,
+          and branch managers for their own branches): download the template,
+          one row per customer, up to 2000 rows. Name is required, plus a phone
+          or an email. Phones start with + and the country code. Choose the
+          branch for rows with no Branch; a Branch column can name another of
+          their branches. Groups (Plus) take group names with commas between
+          them; managers can only use groups they manage.
+        </li>
+        <li>
+          Anyone whose phone or email is already a customer, or is on an
+          earlier row, is skipped and listed (a manager is not told the name of
+          a customer at a branch they can't see). Imported customers get no
+          welcome email, and show as registered by import. If any row needs
+          fixing, nothing is added.
+        </li>
+        <li>
+          <b>Rewards (promos)</b> (Plus): rules like "every 5th visit", money
+          spent, products bought, branches visited or group. A visit is a day
+          with a sale. Rewards can be cash off or free products (free products
+          come off stock at cost).
+        </li>
+        <li>
+          <b>Messages</b> (Plus): templates and campaigns by SMS (and email).
+          SMS are counted against the plan (chapter 3). A campaign bigger than
+          what is left is refused before it starts.
+        </li>
+        <li>
+          <b>Receipt notes</b>: the business's own text on receipts (admins with
+          Customers).
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c17">
+      <h2>17. Indirect costs</h2>
+      <ul>
+        <li>
+          Running costs that are <b>not stock</b>: rent, salaries and wages,
+          utilities, internet and phone, transport, repairs, marketing, bank
+          charges, licences, other, plus the business's own categories. Special
+          ones: loan interest, income tax (not VAT), equipment (spread over its
+          useful life).
+        </li>
+        <li>
+          One-off or recurring (weekly, monthly, quarterly, yearly) with start
+          and optional end dates. A change of amount applies from a date and
+          keeps the history.
+        </li>
+        <li>
+          Per branch or company-wide. A company-wide cost is split evenly, by
+          sales, or by custom shares.
+        </li>
+        <li>
+          Recording is on every plan. The Net profit report that uses them is
+          Pro.
+        </li>
+        <li>
+          Admins with the Indirect costs permission; managers only if an admin
+          gives it to them.
+        </li>
+      </ul>
+      <div class="warn">
+        <b>Common mistake:</b> entering raw materials or packaging as indirect
+        costs. They belong in Purchases; entering them here counts them twice
+        and makes profit look lower.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c18">
+      <h2>18. Reports</h2>
+      <p>
+        Reports &gt; five families. Admins need the Reports permission; managers
+        see their own branches. Locked tabs need a higher plan. Most reports
+        export to Excel, PDF or print.
+      </p>
+      <h3>Sales reports</h3>
+      <table>
+        <tr>
+          <th>Tab</th>
+          <th>Plan</th>
+        </tr>
+        <tr>
+          <td>
+            Total Sales, Hourly Sales, Daily Sales, Sales by Product, Item Sales
+            Breakdown
+          </td>
+          <td>Every plan</td>
+        </tr>
+        <tr>
+          <td>Scheduled Orders</td>
+          <td>Plus</td>
+        </tr>
+        <tr>
+          <td>
+            Sales by Payment Type, Monthly Sales, Sales Details, Sales by
+            Seller, Sales by Product Category, Sales by Branches, Customer
+            Sales, Basket Analysis
+          </td>
+          <td>Plus</td>
+        </tr>
+        <tr>
+          <td>Sales by Shift, and the Shift filter</td>
+          <td>Pro</td>
+        </tr>
+      </table>
+      <h3>Inventory reports</h3>
+      <table>
+        <tr>
+          <th>Tab</th>
+          <th>Plan</th>
+        </tr>
+        <tr>
+          <td>Material Stock Levels</td>
+          <td>Every plan</td>
+        </tr>
+        <tr>
+          <td>
+            Stock Reconciliation (stock take results), Material Conversions,
+            Stock Movements, Waste and Losses
+          </td>
+          <td>Plus</td>
+        </tr>
+        <tr>
+          <td>Shift Variances</td>
+          <td>Pro</td>
+        </tr>
+      </table>
+      <h3>Profit reports</h3>
+      <table>
+        <tr>
+          <th>Tab</th>
+          <th>Plan</th>
+          <th>In short</th>
+        </tr>
+        <tr>
+          <td>Gross Profit</td>
+          <td>Every plan</td>
+          <td>
+            The real figure: sales less cost of sales, including waste, missing
+            stock (shrinkage) and production losses
+          </td>
+        </tr>
+        <tr>
+          <td>Profit Bridge</td>
+          <td>Plus</td>
+          <td>From sales to gross profit step by step</td>
+        </tr>
+        <tr>
+          <td>Net Profit, Packaging, Rewards &amp; Discounts</td>
+          <td>Pro</td>
+          <td>
+            After indirect costs, with break-even; packaging planned against
+            used; what rewards really cost
+          </td>
+        </tr>
+        <tr>
+          <td>
+            Menu Engineering, Price-change Impact, Margin Forecast, Product
+            Comparison, Pricing Check
+          </td>
+          <td>Premium</td>
+          <td>Stars and dogs, cost and price changes, next month's forecast</td>
+        </tr>
+      </table>
+      <h3>Operations reports — Plus</h3>
+      <p>
+        Speed of service (against each branch's target), Pending (parked) orders
+        and what became of them, Staffing by hour. <b>Voids</b> (lines removed,
+        carts cleared, parked orders deleted) and <b>Product projection</b> are
+        Pro.
+      </p>
+      <h3>Staff reports — Pro</h3>
+      <ul>
+        <li>
+          <b>Cashier scorecard:</b> sales per hour, basket, margin, service,
+          voids, discounts, customers registered, cash accuracy; an overall
+          score where 50 is the branch's middle, with flags. Admins set the
+          weights, the minimum orders and the cash flag amount.
+        </li>
+        <li>
+          <b>Production scorecard:</b> yield against the recipe, rejections,
+          plan completion, made-then-expired.
+        </li>
+        <li>
+          <b>Customer registrations:</b> a ranking, with a watch list of unusual
+          patterns (staff details on customers, many orders in a day, etc.).
+        </li>
+        <li>
+          Refunds are not counted against cashiers: managers issue refunds.
+        </li>
+      </ul>
+      <h3>Comparing periods — Pro</h3>
+      <p>The Compare button on reports needs Pro; it shows a lock otherwise.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c19">
+      <h2>19. Dashboards and notifications</h2>
+      <ul>
+        <li>
+          Both dashboards (admin, manager) show cards such as: setup progress,
+          "Sales and profit" (today, week, month, year so far), low-stock
+          alerts, stock takes and overdue counts, transfers today, shift
+          reminders, and "Staff with something to talk about" (Pro). Premium
+          adds cost-rise alerts and a month outlook.
+        </li>
+        <li>Managers' cards cover their own branches.</li>
+        <li>
+          The bell holds notifications for admins and managers. Cashiers and
+          production staff have no bell: they get pop-ups at the till.
+        </li>
+        <li>
+          @tags in messages (stock issues, stock count sheets, transfers, cash
+          declarations) notify the person tagged.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c20">
+      <h2>20. Online store — Pro (being built)</h2>
+      <div class="note">
+        <b>Status (23 December 2026):</b> being built step by step. The business
+        side is built, and customers can open stores in the customer app, look
+        at the menu and fill a basket. Customers can't sign in, pay or send an
+        order yet.
+      </div>
+      <h3>What it will do</h3>
+      <p>
+        Each branch gets a store in the SmartCo customer app. Customers open the
+        branch's link (or scan its QR code), choose products, schedule a pick-up
+        and pay online. The money goes to the business's own bank account
+        through Paystack; SmartCo never holds it.
+      </p>
+      <h3>Where it is</h3>
+      <p>
+        Menu: <b>Online store</b>. Admins need the Online store permission and
+        see every branch; managers see their own branches.
+      </p>
+      <h3>The overview page</h3>
+      <ul>
+        <li>
+          <b>Header:</b> the switch for the store at every branch at once
+          (managers: all their branches). It shows "On at 3 of 5". Each branch
+          also has its own switch.
+        </li>
+        <li>
+          <b>Branches tab:</b> each branch's store, how many products are
+          listed, where it is paid, and what it still needs. Click a branch to
+          open its page.
+        </li>
+        <li>
+          <b>Store link tab:</b> the business's part of the links, and "Export
+          branch links" (Excel, PDF, print).
+        </li>
+        <li>
+          <b>Branding tab:</b> the business's logo, banner and business type,
+          which customers see on every branch (below).
+        </li>
+        <li>
+          <b>Home page tab:</b> whether the business is suggested to new
+          customers nearby, and which branches still need a map pin (below).
+        </li>
+        <li>
+          <b>Payouts tab</b> (admins): the company bank account and its change
+          log.
+        </li>
+      </ul>
+      <h3>Branding (logo, banner, business type)</h3>
+      <ul>
+        <li>
+          Set once for the whole business; every branch's store shows it, and
+          so do shared links (WhatsApp, Instagram…).
+        </li>
+        <li>
+          Only admins change it. Managers see it read-only.
+        </li>
+        <li>
+          <b>Logo:</b> a square picture works best, up to 2 MB.
+          <b>Banner:</b> a wide picture, up to 5 MB. JPG, PNG or WebP. Either
+          can be removed.
+        </li>
+        <li>
+          <b>Business type:</b> chosen from SmartCo's list (restaurant, fast
+          food, bakery, café, small chops, drinks, bar, grocery, meat and fish,
+          catering, pharmacy). "Other" lets the business type its own, up to 40
+          characters.
+        </li>
+        <li>The tab shows a preview of how customers see it.</li>
+      </ul>
+      <h3>Map pins (a branch's Location tab)</h3>
+      <ul>
+        <li>
+          Each branch can have a pin on the map: the customer app uses it to
+          find the closest branch, show branches on a map, give directions, and
+          (if the business chose it) suggest the store to customers nearby.
+        </li>
+        <li>
+          Set by admins or the branch's managers. Search the address (it starts
+          from the branch's typed address), or tap "Use this device's location"
+          while standing at the branch, then drag the pin or click the map to be
+          exact.
+        </li>
+        <li>
+          <b>Town or area</b> is suggested from the pin and can be typed (up to
+          60 characters). Customers who don't share their location choose a
+          town to see its stores.
+        </li>
+        <li>
+          A branch without a pin still sells. It just isn't on the map, can't be
+          found as the closest branch, and isn't suggested nearby.
+        </li>
+      </ul>
+      <h3>Suggesting the store to new customers (Home page tab)</h3>
+      <ul>
+        <li>
+          <b>"Show my store to new customers nearby"</b> is off until an admin
+          turns it on. When on, the business's live branches with a map pin
+          appear in "Places near you" on the customer app's home page, for
+          customers within about 25 km or who chose that town.
+        </li>
+        <li>
+          Off: only customers with the store's link, or who opened it before,
+          see it. A customer's own visited places always show for them.
+        </li>
+        <li>
+          The tab shows how many branches are on the map and lists those
+          without a pin (click one to open it).
+        </li>
+      </ul>
+      <h3>A store's status</h3>
+      <table>
+        <tr>
+          <th>Status</th>
+          <th>Means</th>
+        </tr>
+        <tr>
+          <td>Off</td>
+          <td>Not turned on. Every branch starts off.</td>
+        </tr>
+        <tr>
+          <td>Not ready</td>
+          <td>
+            Turned on, but something is missing: no store link, no products
+            listed, no bank account, or closed every day. The page says which.
+          </td>
+        </tr>
+        <tr>
+          <td>Live</td>
+          <td>Turned on and nothing missing: customers can order.</td>
+        </tr>
+      </table>
+      <h3>What customers see</h3>
+      <ul>
+        <li>
+          A <b>live</b> branch shows its menu: the products listed there, in the
+          store groups (hidden groups left out, the rest under "Other"), with
+          the price the customer pays (tax included), options and their extra
+          prices, "sold out" for out-of-stock items, and the wait for
+          made-to-order items. Products with no price at the branch's price band
+          don't show.
+        </li>
+        <li>
+          Pick-up times follow the store settings: from opening, every slot,
+          before closing; not sooner than the earliest pick-up plus the
+          basket's longest wait; none today after the same-day cut-off; only as
+          many days ahead as allowed.
+        </li>
+        <li>
+          <b>"Pick up now"</b> is offered only while the branch is open, before
+          the cut-off, and someone is on the till: with shifts on, a shift must
+          be open with its sales open.
+        </li>
+        <li>
+          The business's own link (without a branch) shows its logo, banner and
+          name, and lists its branches with today's hours and whether each is
+          open now.
+        </li>
+        <li>
+          Changes show in the customer app within about 30 seconds.
+        </li>
+      </ul>
+      <h3>The customer app's pages</h3>
+      <ul>
+        <li>
+          <b>Branch store:</b> the business's banner and logo, the branch and
+          whether it's open, "Hours &amp; details" (address, phone, the week's
+          hours). The menu is in groups with a bar to jump between them, and a
+          search.
+        </li>
+        <li>
+          <b>A product:</b> tapping one opens it with its picture, description,
+          options and quantity, then "Add to basket". Required options with one
+          choice are included; with several, the customer picks one. Each
+          choice shows the picture of its material (set on the Materials
+          page); choices without one show a plain store icon.
+        </li>
+        <li>
+          <b>More places:</b> the button at the top left of every business
+          page and store leaves that business and goes to the SmartCo home
+          page (other places, nearby, visited). The back arrow in a store
+          still goes to the business's list of branches.
+        </li>
+        <li>
+          <b>Product links</b>
+          (<span class="k">…/business/branch/p/…</span>) open that product in
+          that branch's store. If the branch doesn't sell it, the store opens
+          with "That item isn't available at [branch] right now."
+        </li>
+        <li>
+          <b>View only:</b> a branch whose store is off (the business still on
+          Pro, the branch active) shows its menu greyed out with "This store
+          isn't taking orders right now. You can look at the menu." Nothing can
+          be added.
+        </li>
+        <li>
+          <b>Baskets:</b> each branch has its own basket, kept on the
+          customer's phone (not their account, until sign-in comes). When the
+          basket is opened it is checked against the menu as it is now: changed
+          prices are updated and pointed out, sold-out and removed items are
+          marked and not counted. Each item has a tick box (all ticked at
+          first, with "Select all"): only ticked items go to checkout and count
+          in the total and the pick-up times; unticked items stay in the basket
+          for later. The ticks are kept on the phone. The customer chooses "Pick up now" or a later
+          day and time. Checkout says "Sign-in and payment are coming soon."
+        </li>
+        <li>
+          <b>First visit:</b> three short splash pages: what SmartCo is for,
+          "What do you like?" (business types, any number), and "Find places
+          near you" (the phone's location, or choose an area, or not now). All
+          can be skipped. The answers stay on the phone.
+        </li>
+        <li>
+          <b>Home page:</b> a search (places, food, areas), "For you" (the
+          types they like) or any type, "Your baskets", "Places you visited"
+          (with whether each is open and how far), and "Places near you"
+          (closest first, as a list or a map). Without a location it asks for
+          one, or a town. After sign-in (coming), places bought from at the
+          till will join the visited list.
+        </li>
+        <li>
+          <b>Business page:</b> with the customer's location, the closest
+          branch is suggested at the top ("Order here"), and branches are
+          listed closest first with their distance and a directions button. A
+          Map view shows the branches. The branch they used last time is
+          offered first.
+        </li>
+        <li>
+          <b>Branch store:</b> how far away it is, and in "Hours &amp; details"
+          a small map and Directions.
+        </li>
+        <li>
+          Location is asked only when the customer taps a button, never on
+          opening the app. It stays on the phone; SmartCo doesn't keep it.
+        </li>
+        <li>
+          <b>Sharing:</b> stores and products have a share button. Shared links
+          show the business's banner or logo (a product shows its own picture),
+          the name and a line about it.
+        </li>
+        <li>Built for phones first; it also works on tablets and computers.</li>
+      </ul>
+      <div class="tip">
+        <b>Support tip:</b> what a customer sees depends on why a branch isn't
+        <b>live</b>. Store switched off, or something missing (the overview
+        says what): the menu shows greyed out, with "This store isn't taking
+        orders right now". Branch inactive, or the business not on Pro or
+        deactivated: only the business's name and that message, no menu. The
+        customer is never told why; check the overview page. "Pick up now"
+        missing while the store is live: closed, past the cut-off, or (shifts
+        on) no shift with sales open. A wrong or missing logo or banner: an
+        admin sets it on the Branding tab; shared links can take a while to
+        update in WhatsApp because WhatsApp keeps its own copy.
+      </div>
+      <h3>A branch's page</h3>
+      <ul>
+        <li>
+          The header has the branch's status and its store switch. Then four
+          tabs:
+        </li>
+        <li>
+          <b>Products:</b> every product sold at the branch, in the store
+          groups. For each: listed online or not, and its
+          <b>preparation time</b>. Search and filters; select many to list,
+          unlist or give them a branch time at once; whole-group actions;
+          groups fold away.
+          Admins add, rename, order and remove groups.
+        </li>
+        <li>
+          <b>Store settings:</b> opening hours, pick-up times, the service fee,
+          online orders at the till, and the kitchen (below).
+        </li>
+        <li>
+          <b>Store link:</b> the branch's part of the link, the full link with a
+          copy button, and a QR code to download (with the branch name and "Scan
+          to order online").
+        </li>
+        <li>
+          <b>Payouts:</b> where the branch is paid. Admins can give it its own
+          account or send it back to the company account.
+        </li>
+      </ul>
+      <h3>Store settings (per branch)</h3>
+      <p>
+        Managers set their own branches; admins every branch. Until someone
+        saves, the defaults apply, and the tab says "Using the defaults". After
+        a save it shows who changed the settings last, and when.
+      </p>
+      <table>
+        <tr>
+          <th>Setting</th>
+          <th>Default</th>
+          <th>What it does</th>
+        </tr>
+        <tr>
+          <td>Opening hours</td>
+          <td>
+            The branch's own opening and closing hours (or 08:00–20:00), every
+            day
+          </td>
+          <td>
+            When customers can order. Each day can be closed. Closed every day:
+            the store can't go live.
+          </td>
+        </tr>
+        <tr>
+          <td>Earliest pick-up</td>
+          <td>30 minutes</td>
+          <td>
+            How soon after ordering a pick-up can be. Made-to-order items add
+            their preparation time on top.
+          </td>
+        </tr>
+        <tr>
+          <td>Book ahead</td>
+          <td>7 days</td>
+          <td>How far ahead customers can book (0: today only)</td>
+        </tr>
+        <tr>
+          <td>Same-day orders stop at</td>
+          <td>Closing time</td>
+          <td>After this time, customers can only book for another day</td>
+        </tr>
+        <tr>
+          <td>Pick-up slots</td>
+          <td>Every 30 minutes</td>
+          <td>15, 30 or 60 minutes</td>
+        </tr>
+        <tr>
+          <td>Orders per slot</td>
+          <td>No limit (0)</td>
+          <td>A full slot isn't offered</td>
+        </tr>
+        <tr>
+          <td>Service fee</td>
+          <td>The store pays it</td>
+          <td>
+            Every online payment has a service fee for processing it. The store
+            pays it (it comes out of what they receive), or the customer pays it
+            (added at checkout as "Service fee", so the store receives the full
+            price). The tab shows examples.
+          </td>
+        </tr>
+        <tr>
+          <td>Booked orders pop up</td>
+          <td>60 minutes before pick-up</td>
+          <td>
+            When a booked order appears at the till. "Now" orders appear at
+            once.
+          </td>
+        </tr>
+        <tr>
+          <td>Time to accept a "now" order</td>
+          <td>5 minutes</td>
+          <td>
+            Not accepted in time: declined, the customer told, the manager
+            notified
+          </td>
+        </tr>
+        <tr>
+          <td>Time for the customer to pay</td>
+          <td>10 minutes after accepting</td>
+          <td>Not paid in time: cancelled</td>
+        </tr>
+        <tr>
+          <td>Made-to-order items and the kitchen</td>
+          <td>Automatically</td>
+          <td>
+            Made-to-order items are listed products marked "Made to order" in
+            the product form. They go to the kitchen as soon as the order is
+            <b>paid</b> (online or at the till), or when the cashier sends them
+            after payment. Nothing is made before it is paid: a "now" order
+            accepted at the till but not paid in time is cancelled before
+            anything is prepared. Used by the waiting system (Premium), coming
+            later.
+          </td>
+        </tr>
+      </table>
+      <p>
+        Admins can <b>copy</b> a branch's saved settings to other branches.
+        "Back to the defaults" undoes all changes.
+      </p>
+      <div class="tip">
+        <b>Support tip:</b> the till settings (pop-ups, time limits) and the
+        kitchen setting are saved now but only take effect when online orders
+        and the waiting system arrive.
+      </div>
+      <h3>Products in the store</h3>
+      <ul>
+        <li>
+          A product is in the store when it is listed at that branch
+          <b>and</b> still sold there (available, not discontinued, not disabled
+          or deleted). Taking it off the branch keeps its listing for when it
+          comes back.
+        </li>
+        <li>
+          <b>Preparation time</b> comes from the product: "Made to order" and
+          its ready-in time are set in the product form (chapter 8), and apply
+          to the till too. Products not made to order show "Ready". For a
+          made-to-order product the branch can type its <b>own time</b> (e.g. a
+          slower kitchen); clear it, or press reset, to go back to the
+          product's time. The customer is told when it will be ready.
+        </li>
+        <li>
+          <b>Store groups</b> (Breakfast, Drinks…) are shared by the whole
+          business and set up once by admins. A product is in one group at most;
+          products in no group show under "Other". A branch can hide a group.
+        </li>
+      </ul>
+      <h3>Store links</h3>
+      <ul>
+        <li>
+          A link is
+          <span class="k"
+            >customer app address / business part / branch part</span
+          >.
+        </li>
+        <li>
+          The business part is set by admins and is unique across SmartCo. The
+          branch part is set on the branch's page by admins or that branch's
+          managers, and is unique within the business.
+        </li>
+        <li>
+          Both are suggested from the names (two "Lekki" branches get
+          <span class="k">lekki</span> and <span class="k">lekki-2</span>). 3 to
+          40 lowercase letters, numbers and single hyphens. Words the app uses
+          itself (login, checkout, admin, basket, search, home, offline…) are
+          refused.
+        </li>
+        <li>
+          Changing a saved link breaks the old link and printed QR codes; the
+          page warns first.
+        </li>
+        <li>
+          Links work while a store is off: the app shows the menu as view only.
+        </li>
+      </ul>
+      <h3>Payouts (bank accounts)</h3>
+      <ul>
+        <li>
+          The <b>company account</b> is used by every branch that doesn't have
+          its own. A branch can have its <b>own account</b>, and can go back to
+          the company's.
+        </li>
+        <li>
+          Only admins with the Online store permission add or change accounts.
+          Managers only see where their branch is paid, never the account.
+        </li>
+        <li>
+          Adding: find the bank, type the 10-digit account number,
+          <b>Check account</b>. The bank returns the account name; the admin
+          confirms it ("Is this the account the money should go to?"). The
+          server checks the account itself before saving.
+        </li>
+        <li>
+          Changing an account: payments already on their way still go to the old
+          account; new ones go to the new account.
+        </li>
+        <li>
+          Every change is logged with who and when ("Show changes"). SmartCo
+          keeps only the bank, the account name and the last 4 digits.
+        </li>
+        <li>
+          Payouts are automatic: Paystack pays the account, less the service fee
+          when the store pays it (Store settings). SmartCo's own cut is 0%.
+        </li>
+        <li>
+          <b>Payouts on hold:</b> SmartCo can hold a store's payouts (for a
+          dispute). A held account keeps its hold if changed, and a held branch
+          can't switch back to the company account. The page says "Payouts are
+          on hold by SmartCo support".
+        </li>
+      </ul>
+      <h3>Paystack fees (for reference)</h3>
+      <p>
+        1.5% + ₦100 a payment; the ₦100 is waived under ₦2,500; never more than
+        ₦2,000.
+      </p>
+      <h3>Coming next</h3>
+      <ol>
+        <li>
+          Customer sign-in (a code by SMS or email), checkout and payment.
+        </li>
+        <li>
+          Online orders at the branch: pop-ups at the till, accept or decline,
+          the Online tab in scheduled orders.
+        </li>
+        <li>
+          Cancellations, refunds and disputes (in SmartCo's internal app), and
+          the reports.
+        </li>
+      </ol>
+      <h3>Questions businesses ask</h3>
+      <table>
+        <tr>
+          <th>Question</th>
+          <th>Answer</th>
+        </tr>
+        <tr>
+          <td>"My store says Not ready."</td>
+          <td>
+            The overview's "Still needed" column says what is missing: a store
+            link, listed products, a bank account, or opening hours (closed
+            every day).
+          </td>
+        </tr>
+        <tr>
+          <td>"The bank says it can't find my account."</td>
+          <td>
+            Check the bank and number. If it persists, ask SmartCo engineering
+            to check Paystack (see chapter 21).
+          </td>
+        </tr>
+        <tr>
+          <td>"A manager can't see the bank account."</td>
+          <td>By design: managers only see where their branch is paid.</td>
+        </tr>
+        <tr>
+          <td>"I changed my link and the QR code stopped working."</td>
+          <td>
+            Expected: print the new QR code from the branch's Store link tab.
+          </td>
+        </tr>
+        <tr>
+          <td>"Customers nearby can't find us on the home page."</td>
+          <td>
+            An admin must turn on "Show my store to new customers nearby"
+            (Home page tab), and the branch needs a map pin and must be live.
+            Customers more than about 25 km away, or who filtered by other
+            kinds of places, won't see it.
+          </td>
+        </tr>
+        <tr>
+          <td>"The closest branch is wrong."</td>
+          <td>
+            Check the branch's pin on its Location tab and drag it to the right
+            place. A customer who picked a town sees distances from the middle
+            of that town.
+          </td>
+        </tr>
+        <tr>
+          <td>"A product doesn't show in the store."</td>
+          <td>
+            It must be listed on the branch's Products tab and sold at that
+            branch (available, not discontinued). Check the group isn't hidden
+            at the branch.
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c21">
+      <h2>21. Troubleshooting: quick answers</h2>
+      <table>
+        <tr>
+          <th>What the business says</th>
+          <th>Likely cause</th>
+          <th>What to do</th>
+        </tr>
+        <tr>
+          <td>"I can't see a menu item / page."</td>
+          <td>Permission (admins), branch (managers), or plan (a lock)</td>
+          <td>
+            Check the user's permissions or branches; check the plan in chapter
+            3
+          </td>
+        </tr>
+        <tr>
+          <td>"Feature needs a higher plan."</td>
+          <td>The plan lacks it</td>
+          <td>Name the plan needed; the lock's hint says it too</td>
+        </tr>
+        <tr>
+          <td>"Nobody can sign in except me."</td>
+          <td>No plan in force</td>
+          <td>
+            Subscribe again on the Subscription page (super admin or
+            Subscription permission)
+          </td>
+        </tr>
+        <tr>
+          <td>"This device is not authorized."</td>
+          <td>A new browser or device</td>
+          <td>An admin signs in on it and registers it for its branches</td>
+        </tr>
+        <tr>
+          <td>"I didn't get the code."</td>
+          <td>Spam folder, wrong method, or too many requests</td>
+          <td>Check spam; use "Try another way"; wait and resend</td>
+        </tr>
+        <tr>
+          <td>"My cashier forgot their PIN."</td>
+          <td>—</td>
+          <td>
+            An admin with Users resets it from the cashier's page; the new PIN
+            is emailed to the cashier
+          </td>
+        </tr>
+        <tr>
+          <td>"Staff can't sell."</td>
+          <td>Shifts are on and no live shift, or sales are ended</td>
+          <td>
+            A manager opens a shift (or opens sales again), or turns shifts off
+          </td>
+        </tr>
+        <tr>
+          <td>"The till has old prices."</td>
+          <td>Daily refresh hasn't run</td>
+          <td>Unsynced data &gt; Products on this device &gt; Refresh now</td>
+        </tr>
+        <tr>
+          <td>"Sales are missing from reports."</td>
+          <td>The till hasn't synced</td>
+          <td>Check Unsynced data on that till and bring it online</td>
+        </tr>
+        <tr>
+          <td>"Stock is below zero."</td>
+          <td>Sold more than recorded in stock</td>
+          <td>
+            Normal: the next purchase, transfer or production clears it; a stock
+            take corrects it
+          </td>
+        </tr>
+        <tr>
+          <td>"I can't post the stock take."</td>
+          <td>Staff sheets or approvals waiting</td>
+          <td>Finish them in the review</td>
+        </tr>
+        <tr>
+          <td>"I can't close the shift."</td>
+          <td>
+            Unsigned issues or cash, disputes, waiting production or waste
+          </td>
+          <td>The close screen says which; sign or approve them</td>
+        </tr>
+        <tr>
+          <td>"Can't add a branch / user."</td>
+          <td>Plan limit reached</td>
+          <td>Add extra branches on the Subscription page, or a bigger plan</td>
+        </tr>
+        <tr>
+          <td>"Customer messages stopped."</td>
+          <td>SMS used up</td>
+          <td>Buy SMS on the Subscription page</td>
+        </tr>
+        <tr>
+          <td>"Profit looks too low."</td>
+          <td>Materials entered as indirect costs</td>
+          <td>Move them to Purchases</td>
+        </tr>
+        <tr>
+          <td>"I want a refund."</td>
+          <td>—</td>
+          <td>
+            Only for a paid period not yet started, within 3 days of payment
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c22">
+      <h2>22. What only SmartCo can do</h2>
+      <ul>
+        <li>
+          <b>Free days or grants</b> on a business's plan: added by SmartCo
+          engineering in the database (no screen yet).
+        </li>
+        <li>
+          <b>Deleting a business's data</b>: only after it has been deactivated
+          for 365 days.
+        </li>
+        <li>
+          <b>Holding online-store payouts</b> during a dispute (manual payout):
+          coming in SmartCo's internal app.
+        </li>
+        <li>
+          <b>Complaints and disputes</b> from customers of online stores: coming
+          in SmartCo's internal app.
+        </li>
+        <li>
+          <b>Plans, prices, trial, grace and refund windows</b>: set by SmartCo
+          in the backend configuration; never per business.
+        </li>
+      </ul>
+      <div class="warn">
+        <b>Escalate to engineering</b> anything about payments not arriving, a
+        sale missing after the till synced, or a business that can't sign in at
+        all while a plan is in force.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c23">
+      <h2>23. Change log</h2>
+      <table>
+        <tr>
+          <th>Version</th>
+          <th>Date</th>
+          <th>What changed</th>
+        </tr>
+        <tr>
+          <td>2.3</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Option choices show their material's picture; the "More places"
+            button leaves a business for the home page (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.2</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store steps 7b and 7c: branch map pins (Location tab), the
+            Home page tab (suggest the store to new customers nearby), the
+            closest branch, maps and directions, the splash pages, and the new
+            home page (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.1</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Basket tick boxes: customers check out some items and leave the
+            rest for later (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.0</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store step 7a: the Branding tab (logo, banner, business
+            type); the customer app's business page, branch store, product
+            links, view-only menus, per-branch baskets with pick-up times, and
+            link previews; more reserved link words (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>1.9</td>
+          <td>22 Dec 2026</td>
+          <td>
+            Online store step 6: what customers see in a live store (menu,
+            prices, pick-up times, "pick up now") and why a store says it
+            isn't taking orders (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>1.8</td>
+          <td>22 Dec 2026</td>
+          <td>
+            The products bulk update sheet has Made to order and Ready in (min)
+            columns (chapter 8).
+          </td>
+        </tr>
+        <tr>
+          <td>1.7</td>
+          <td>21 Dec 2026</td>
+          <td>
+            "Made to order" and its ready-in time moved to the product form
+            (chapter 8), for the till and the online store alike; the till shows
+            the wait; a branch can still have its own time (chapter 20). Admins
+            now need the Transfers permission to use transfers (managers still
+            can, at their own branches).
+          </td>
+        </tr>
+        <tr>
+          <td>1.6</td>
+          <td>21 Dec 2026</td>
+          <td>
+            Online orders go to the kitchen only once paid; nothing is made
+            before payment (chapter 20). New Products permission (chapter 2).
+            The Products, Purchases, Tax and Transfers menu items now need the
+            same permission as their pages, and admins with the Transfers
+            permission can now open the Transfers page.
+          </td>
+        </tr>
+        <tr>
+          <td>1.5</td>
+          <td>21 Dec 2026</td>
+          <td>
+            Import customers (chapter 16) and suppliers (chapter 9) from a
+            spreadsheet template, with every row reviewed before anything is
+            added, and a list of recent imports.
+          </td>
+        </tr>
+        <tr>
+          <td>1.4</td>
+          <td>21 Dec 2026</td>
+          <td>
+            Stock levels by quantity left as well as days of stock, with a
+            "may have expired" note; bulk set levels from a spreadsheet
+            (chapter 7). Waste and production forms are now tables for many
+            items at once; waste has barcode scan and Approve all (chapter 10).
+          </td>
+        </tr>
+        <tr>
+          <td>1.3</td>
+          <td>21 Dec 2026</td>
+          <td>
+            Bulk update of materials (chapter 7) and products, with prices per
+            band and where they are sold (chapter 8), from a spreadsheet, with
+            a review of every change, conflict checks and a history.
+          </td>
+        </tr>
+        <tr>
+          <td>1.2</td>
+          <td>21 Dec 2026</td>
+          <td>
+            Bulk upload templates for branches, materials and users are now made
+            when downloaded, filled with the business's own lists, with locked
+            column names, dropdowns, instructions and an "Already there" tab
+            (chapter 5, Setting up a new business).
+          </td>
+        </tr>
+        <tr>
+          <td>1.1</td>
+          <td>21 Dec 2026</td>
+          <td>
+            Online store step 5: the Store settings tab (opening hours, pick-up
+            times, service fee, till pop-ups and time limits, made-to-order
+            items and the kitchen, copying to other branches). "Closed every
+            day" added to what a store still needs.
+          </td>
+        </tr>
+        <tr>
+          <td>1.0</td>
+          <td>21 Dec 2026</td>
+          <td>
+            First edition: the whole app as built, and the online store steps
+            1–4 (products listed online, preparation times, store groups, links
+            and QR codes, payout bank accounts).
+          </td>
+        </tr>
+      </table>
+    </section>
+  </body>
+</html>

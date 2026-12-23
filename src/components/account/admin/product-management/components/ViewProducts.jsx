@@ -19,6 +19,7 @@ import {
 import { getAllProductsByCompanyIdService } from '@/services/productsServices';
 import { FaFileExport, FaFilter, FaPlus, FaSearch } from 'react-icons/fa';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
+import BulkUpdate from '@/components/account/common/bulk-update/BulkUpdate';
 
 // managers (their area, utilities/accountArea.jsx) only view products and set availability at
 // their branches (product details): no create, edit, enable / disable or delete here
@@ -47,6 +48,8 @@ const ViewProducts = ({ pageDescription }) => {
     React.useState([]);
   const [productsStatus, setProductsStatus] = React.useState('');
   const [exportContent, setExportContent] = React.useState(false);
+  const [bulkUpdate, setBulkUpdate] = React.useState(false);
+  const [reload, setReload] = React.useState(0);
   const [enableOrDisableSuccess, setEnableOrDisableSuccess] =
     React.useState(false);
   const [deleteMessages, setDeleteMessages] = React.useState([]);
@@ -72,7 +75,7 @@ const ViewProducts = ({ pageDescription }) => {
       }
     };
     fetchProducts();
-  }, []);
+  }, [reload]);
 
   // Get all unique categories from products
   React.useEffect(() => {
@@ -365,6 +368,16 @@ const ViewProducts = ({ pageDescription }) => {
                       <FaPlus className="text-white" />
                       <span className="">create new product</span>
                     </Link>
+                  </button>
+                )}
+                {!manager && (
+                  <button
+                    type="button"
+                    className="h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-text-black gap-1"
+                    onClick={() => setBulkUpdate(true)}
+                    title="Change names, categories, prices and where they are sold for many products from a spreadsheet"
+                  >
+                    Bulk update
                   </button>
                 )}
                 <button
@@ -680,6 +693,18 @@ const ViewProducts = ({ pageDescription }) => {
             onClose={handleCloseAllModals}
           />
         </div>
+      )}
+
+      {bulkUpdate && (
+        <BulkUpdate
+          kind="products"
+          title="Bulk update products"
+          noun="product"
+          items={allProducts}
+          selected={selectedProduct}
+          onClose={() => setBulkUpdate(false)}
+          onSaved={() => setReload((n) => n + 1)}
+        />
       )}
 
       {/* Export Content Modal */}

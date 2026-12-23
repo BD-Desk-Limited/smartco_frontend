@@ -11,6 +11,7 @@ import ProductReview, { ProductPreview } from '../product-editor/ProductReview';
 import {
   duplicateNames,
   duplicateBarcodes,
+  prepFields,
 } from '../product-editor/productChecks';
 import { useAuth } from '@/contexts/authContext';
 import { getAllBranchBandsByCompanyId } from '@/services/branchServices';
@@ -226,6 +227,7 @@ const CreateProducts = ({ pageDescription }) => {
       name: product.name,
       description: product.description || '',
       barcode: (product.barcode || '').trim(),
+      ...prepFields(product),
       category: product.category,
 
       //Format components.

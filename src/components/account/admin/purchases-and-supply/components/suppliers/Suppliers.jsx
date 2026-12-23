@@ -1,6 +1,13 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { FaEdit, FaPlus, FaTrash, FaTruck, FaUndo } from 'react-icons/fa';
+import {
+  FaEdit,
+  FaFileImport,
+  FaPlus,
+  FaTrash,
+  FaTruck,
+  FaUndo,
+} from 'react-icons/fa';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import SubHeader from '@/components/account/admin/shell/SubHeader';
 import SideBar from '@/components/account/admin/shell/SideBar';
@@ -17,6 +24,7 @@ import {
 } from '@/services/purchaseAndSupplyServices';
 import { PURCHASES_AND_SUPPLY_SUBMENUS } from '../PurchasesAndSupplySubMenus';
 import SupplierForm from './SupplierForm';
+import BulkImport from '@/components/account/common/bulk-update/BulkImport';
 import PageDescription from '@/components/account/common/PageDescription';
 
 /*
@@ -42,6 +50,7 @@ const Suppliers = ({ pageDescription }) => {
   const [editing, setEditing] = useState(null); // {} new, or the supplier
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(null);
+  const [importing, setImporting] = useState(false);
   const [confirm, confirmModal] = useConfirm();
 
   // search a moment after typing stops
@@ -220,13 +229,22 @@ const Suppliers = ({ pageDescription }) => {
                   record a purchase.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditing({})}
-                className="h-10 px-4 rounded-md bg-brand-blue text-white text-sm flex items-center gap-2"
-              >
-                <FaPlus className="text-xs" /> Add a supplier
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setImporting(true)}
+                  className="h-10 px-4 rounded-md border border-brand-blue text-brand-blue text-sm flex items-center gap-2"
+                >
+                  <FaFileImport className="text-xs" /> Import suppliers
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditing({})}
+                  className="h-10 px-4 rounded-md bg-brand-blue text-white text-sm flex items-center gap-2"
+                >
+                  <FaPlus className="text-xs" /> Add a supplier
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -312,6 +330,18 @@ const Suppliers = ({ pageDescription }) => {
                 ? `${saved?.name || 'Supplier'} saved.`
                 : `${saved?.name || 'Supplier'} added.`
             );
+          }}
+        />
+      )}
+      {importing && (
+        <BulkImport
+          kind="suppliers"
+          title="Import suppliers"
+          noun="supplier"
+          onClose={() => setImporting(false)}
+          onSaved={() => {
+            if (status !== 'active') setStatus('active');
+            setReload((n) => n + 1);
           }}
         />
       )}

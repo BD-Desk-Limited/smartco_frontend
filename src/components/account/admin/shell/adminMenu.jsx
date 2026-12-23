@@ -67,7 +67,7 @@ export const ADMIN_MENU = [
     link: '/purchases',
     label: 'Purchases and Supply',
     shortLabel: 'Purchases',
-    requiredAccess: '',
+    requiredAccess: 'Purchases_And_Supply',
     mobileTab: true,
   },
   {
@@ -78,7 +78,7 @@ export const ADMIN_MENU = [
     label: 'Inter-Branch Transfers',
     shortLabel: 'Transfers',
     feature: 'transfers',
-    requiredAccess: '',
+    requiredAccess: 'Inter-Branch_Transfers',
     mobileTab: true,
   },
   {
@@ -105,7 +105,7 @@ export const ADMIN_MENU = [
     ActiveIcon: FaShoppingBag,
     link: '/product-management',
     label: 'My Products',
-    requiredAccess: 'Product_Management',
+    requiredAccess: 'Products_Management',
   },
   {
     name: 'materials-management',
@@ -140,6 +140,7 @@ export const ADMIN_MENU = [
     ActiveIcon: FaPercent,
     link: '/tax-management',
     label: 'Tax Management',
+    requiredAccess: 'Tax_Management',
   },
   {
     name: 'branch-management',

@@ -137,6 +137,12 @@ const CartProductList = ({
 
           <div className="flex-1 flex-col items-start gap-1">
             <p className="font-semibold text-base">{item.product?.name}</p>
+            {/* made to order: the customer waits for it (utilities/prepTime.js on the server) */}
+            {item.product?.prepMinutes > 0 && (
+              <p className="text-xs text-amber-700">
+                Made to order · ready in about {item.product.prepMinutes} min
+              </p>
+            )}
             {/* choices display until width is exhausted */}
             <p className="text-sm">
               {item.choices

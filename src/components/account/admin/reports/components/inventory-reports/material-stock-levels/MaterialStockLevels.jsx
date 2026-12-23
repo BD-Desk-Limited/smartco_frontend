@@ -7,6 +7,7 @@ import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 import { fetchStockLevelsService } from '@/services/reportServices';
 import { formatCount, rangeLabel } from '../../../reportFormat';
 import StockLevelsModal, { LevelPill } from './StockLevelsModal';
+import BulkUpdate from '@/components/account/common/bulk-update/BulkUpdate';
 import StockItemDetail from './StockItemDetail';
 
 /*
@@ -74,6 +75,7 @@ const MaterialStockLevels = ({
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState('days');
   const [configure, setConfigure] = useState(null); // { kind, item | null }
+  const [bulkLevels, setBulkLevels] = useState(false);
   const [notice, setNotice] = useState(null);
   const loading = result.key !== `${requestKey}${attempt}`;
   const error = loading ? null : result.error;
@@ -267,8 +269,18 @@ const MaterialStockLevels = ({
       header: isProducts ? 'Can make' : 'Stock level',
       align: 'center',
       cell: (r) => (
-        <span className={r.stock <= 0 ? 'text-error font-semibold' : ''}>
-          {qty(r.stock)} {r.item.unit}
+        <span className="flex flex-col items-center">
+          <span className={r.stock <= 0 ? 'text-error font-semibold' : ''}>
+            {qty(r.stock)} {r.item.unit}
+          </span>
+          {r.expired > 0 && (
+            <span
+              className="text-[11px] text-amber-700"
+              title="Still counted in stock until it is recorded as waste"
+            >
+              {qty(r.expired)} may have expired
+            </span>
+          )}
         </span>
       ),
     },
@@ -347,13 +359,15 @@ const MaterialStockLevels = ({
           onClick={() =>
             setConfigure({
               kind: r.kind,
-              item: { _id: r.item._id, name: r.item.name },
+              item: { _id: r.item._id, name: r.item.name, unit: r.item.unit },
             })
           }
           title={
             canEdit
               ? `Set the levels for ${r.item.name}`
-              : `${r.level?.name}: up to ${r.level?.stockDays} days`
+              : r.level?.measure === 'quantity'
+                ? `${r.level?.name}: up to ${r.level?.quantity} ${r.item.unit} left`
+                : `${r.level?.name}: up to ${r.level?.stockDays} days`
           }
           className="inline-flex items-center gap-1 disabled:cursor-default"
         >
@@ -435,6 +449,16 @@ const MaterialStockLevels = ({
             >
               <FaSlidersH /> Configure status levels
             </button>
+            {canEdit && shown?.rows?.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setBulkLevels(true)}
+                title="Set the levels of many items from a spreadsheet, by days of stock or by quantity left"
+                className="h-9 px-3 rounded-md border border-gray-border text-text-black text-sm hover:bg-gray-shadow10"
+              >
+                Bulk set levels
+              </button>
+            )}
           </div>
         </div>
 
@@ -525,6 +549,27 @@ const MaterialStockLevels = ({
         )}
       </section>
 
+      {bulkLevels && (
+        <BulkUpdate
+          kind={`${kind}-levels`}
+          title={`Bulk set ${isProducts ? 'product' : 'material'} stock levels`}
+          noun={isProducts ? 'product' : 'material'}
+          items={[
+            ...new Map(
+              (shown?.rows || []).map((r) => [
+                r.item._id,
+                {
+                  _id: r.item._id,
+                  name: r.item.name,
+                  category: r.item.category || '',
+                },
+              ])
+            ).values(),
+          ]}
+          onClose={() => setBulkLevels(false)}
+          onSaved={() => setAttempt((n) => n + 1)}
+        />
+      )}
       {configure && (
         <StockLevelsModal
           kind={configure.kind}

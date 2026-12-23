@@ -21,7 +21,13 @@ import {
 } from '@/services/productsServices';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import ProductDescriptionSection from './ProductDescriptionSection';
-import { FaBarcode, FaEdit, FaPowerOff, FaTrash } from 'react-icons/fa';
+import {
+  FaBarcode,
+  FaClock,
+  FaEdit,
+  FaPowerOff,
+  FaTrash,
+} from 'react-icons/fa';
 import { useAccountArea } from '@/utilities/accountArea';
 import { useAuth } from '@/contexts/authContext';
 
@@ -323,6 +329,15 @@ const ViewProductDetails = ({
                         <span className="text-text-gray">No barcode</span>
                       )}
                     </p>
+                    {productData.madeToOrder && (
+                      <p className="flex items-center gap-1.5 text-sm">
+                        <FaClock className="text-text-gray" aria-hidden />
+                        Made to order: ready in about {
+                          productData.prepMinutes
+                        }{' '}
+                        min
+                      </p>
+                    )}
                     <p className="flex flex-wrap items-center gap-2 text-sm">
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-semibold ${disabled ? 'bg-gray-shadow10 text-text-gray' : 'bg-green-100 text-green-800'}`}

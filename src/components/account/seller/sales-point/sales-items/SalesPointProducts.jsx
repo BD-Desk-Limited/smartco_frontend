@@ -251,6 +251,17 @@ const SalesPointProducts = ({
                           : product.availabilityStatus}
                       </span>
                     </p>
+                    {/* made to order: the customer waits for it */}
+                    {product?.prepMinutes > 0 && (
+                      <p
+                        className={`${mode === 'light' ? 'border-gray-shadow9' : 'border-gray-shadow1'} w-full flex flex-row justify-between text-sm py-2 border-b`}
+                      >
+                        <span>Made to order</span>
+                        <span className="font-semibold">
+                          about {product.prepMinutes} min
+                        </span>
+                      </p>
+                    )}
                     {/* Add to cart button */}
                     <div className="w-full flex justify-center mt-2">
                       <Button

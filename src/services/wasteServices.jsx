@@ -19,6 +19,7 @@ const request = async (method, path, body) => {
     if (response.ok) return { data: payload.data, message: payload.message };
     return {
       error: payload?.message || 'Something went wrong, please try again',
+      rows: payload?.rows, // the waste table: [{ index, message }]
     };
   } catch (error) {
     console.error('Waste request failed:', error);
@@ -33,6 +34,15 @@ export const fetchWasteOptionsService = () => request('GET', '/waste/options');
 
 // { branch, material, quantity, reason, note } -> { _id, status } and a message
 export const recordWasteService = (body) => request('POST', '/waste', body);
+
+// the waste table: { branch, rows: [{ material, quantity, reason, note }] }, all or nothing; on a
+// problem, rows: [{ index, message }]
+export const recordWasteBatchService = (body) =>
+  request('POST', '/waste/batch', body);
+
+// a branch manager approves several -> { approved, failed: [{ id, message }] }
+export const approveAllWasteService = (ids) =>
+  request('POST', '/waste/approve-all', { ids });
 
 // -> the latest entries (staff: their own; managers: their branches), with canReview.
 // from / to: YYYY-MM-DD days they were recorded on

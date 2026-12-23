@@ -56,6 +56,8 @@ export const toEditorShape = (productData) => {
       category: productData?.category?.name || '',
       description: productData?.description || '',
       barcode: productData?.barcode || '',
+      madeToOrder: Boolean(productData?.madeToOrder),
+      prepMinutes: productData?.prepMinutes || '',
       image: productData?.imageURL ? { url: productData.imageURL } : null,
       pricing,
       productTax,

@@ -71,10 +71,32 @@ export const productIssues = (product, ctx) => {
   const barcodeIssue = barcodeProblem(cleanBarcode(product.barcode));
   if (barcodeIssue) add('basics', barcodeIssue);
 
+  const prepIssue = prepProblem(product);
+  if (prepIssue) add('basics', prepIssue);
+
   // reminders
   if (!product.image) add('basics', 'No picture', false);
   return issues;
 };
+
+// made to order (the customer waits for it, walk-in and online): a time of 1..MAX_PREP_MINUTES.
+// The same rule as the server (utilities/prepTime.js)
+export const MAX_PREP_MINUTES = 600;
+export const prepProblem = (product) => {
+  if (!product.madeToOrder) return null;
+  const m = Number(product.prepMinutes);
+  if (product.prepMinutes === '' || product.prepMinutes == null)
+    return 'Preparation time: how many minutes it takes';
+  if (!Number.isInteger(m) || m < 1 || m > MAX_PREP_MINUTES)
+    return `Preparation time: whole minutes, 1 to ${MAX_PREP_MINUTES}`;
+  return null;
+};
+
+// what the server saves: made to order and its minutes (the minutes kept only when it is on)
+export const prepFields = (product) =>
+  product.madeToOrder
+    ? { madeToOrder: true, prepMinutes: Number(product.prepMinutes) }
+    : { madeToOrder: false };
 
 export const blockingIssues = (product, ctx) =>
   productIssues(product, ctx).filter((i) => i.blocking);

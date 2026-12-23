@@ -17,10 +17,12 @@ import {
 
 /*
   "Configure status levels": the stock levels of all materials / all products (item null), or of
-  one item (the pencil on its status). A level: a name, a colour, "up to N stock days", whether it
-  alerts (notifies the branch's managers and stock admins, and shows on the dashboard), and the
-  branches it applies to (none ticked = all). An item's own levels replace the levels for all at the
-  branches they cover. Changes are kept here until Save.
+  one item (the pencil on its status). A level: a name, a colour, "up to N stock days" (or, for one
+  item, "up to N left" in its unit: measure 'quantity', for fast movers made and sold within
+  hours), whether it alerts (notifies the branch's managers and stock admins, and shows on the
+  dashboard), and the branches it applies to (none ticked = all). The levels being edited share one
+  measure. An item's own levels replace the levels for all at the branches they cover. Changes are
+  kept here until Save.
 */
 const KIND_WORDS = {
   material: { all: 'all materials', one: 'material' },
@@ -29,12 +31,22 @@ const KIND_WORDS = {
 const EMPTY_LEVEL = {
   name: '',
   colour: '#9B1C1C',
+  measure: 'days',
   stockDays: 3,
+  quantity: '',
   alert: false,
   branches: [],
 };
+const isQuantity = (l) => l?.measure === 'quantity';
+const figureOf = (l) => Number(isQuantity(l) ? l.quantity : l.stockDays);
 const byDays = (levels) =>
-  [...levels].sort((a, b) => Number(a.stockDays) - Number(b.stockDays));
+  [...levels].sort((a, b) => figureOf(a) - figureOf(b));
+// "≤ 5 days", "14+ days", "≤ 20 trays"
+const figureText = (level, last, unit) => {
+  const n = isQuantity(level) ? level.quantity : level.stockDays;
+  const what = isQuantity(level) ? unit || 'left' : 'days';
+  return last ? `${n}+ ${what}` : `≤ ${n} ${what}`;
+};
 
 export const LevelPill = ({ level, className = '' }) => (
   <span
@@ -48,7 +60,10 @@ export const LevelPill = ({ level, className = '' }) => (
 const strip = (l) => ({
   name: l.name,
   colour: l.colour,
-  stockDays: Number(l.stockDays),
+  measure: isQuantity(l) ? 'quantity' : 'days',
+  ...(isQuantity(l)
+    ? { quantity: Number(l.quantity) }
+    : { stockDays: Number(l.stockDays) }),
   alert: Boolean(l.alert),
   branches: l.branches || [],
 });
@@ -110,6 +125,22 @@ const StockLevelsModal = ({
   const isManager = Boolean(settings?.branchScope);
   const allLabel = isManager ? 'All my branches' : 'All branches';
   const editable = canEdit && mine?.length > 0;
+  const unit = item?.unit || (kind === 'product' ? 'units' : '');
+  // the levels being edited share one measure: switching keeps each figure, now in the new measure
+  const measure = isQuantity(mine?.[0]) ? 'quantity' : 'days';
+  const switchMeasure = (next) =>
+    setMine((prev) =>
+      byDays(
+        prev.map((l) => ({
+          ...l,
+          measure: next,
+          stockDays:
+            next === 'days' ? (l.stockDays ?? l.quantity) : l.stockDays,
+          quantity:
+            next === 'quantity' ? (l.quantity ?? l.stockDays) : l.quantity,
+        }))
+      )
+    );
   // nothing of theirs yet: start from what applies now
   const start = () =>
     setMine(
@@ -150,13 +181,26 @@ const StockLevelsModal = ({
   const putLevel = () => {
     const { index, level } = editing;
     const name = level.name.trim();
-    const days = Number(level.stockDays);
+    const figure = Number(isQuantity(level) ? level.quantity : level.stockDays);
     if (!name) return setError('Give the level a name.');
-    if (!Number.isFinite(days) || days < 0) {
-      return setError('Stock days must be 0 or more.');
+    if (level[isQuantity(level) ? 'quantity' : 'stockDays'] === '') {
+      return setError(
+        isQuantity(level) ? 'Give the quantity.' : 'Give the stock days.'
+      );
+    }
+    if (!Number.isFinite(figure) || figure < 0) {
+      return setError(
+        isQuantity(level)
+          ? 'The quantity must be 0 or more.'
+          : 'Stock days must be 0 or more.'
+      );
     }
     setError(null);
-    const clean = { ...level, name, stockDays: days };
+    const clean = {
+      ...level,
+      name,
+      ...(isQuantity(level) ? { quantity: figure } : { stockDays: figure }),
+    };
     setMine((prev) =>
       byDays(
         index === -1
@@ -202,6 +246,7 @@ const StockLevelsModal = ({
         ) : editing ? (
           <LevelForm
             level={editing.level}
+            unit={unit}
             branches={branches}
             allLabel={allLabel}
             onChange={(level) => setEditing((e) => ({ ...e, level }))}
@@ -217,11 +262,14 @@ const StockLevelsModal = ({
             <p className="text-sm text-text-gray">
               Set how the stock of{' '}
               {item ? <strong>{item.name}</strong> : words.all} is described, by
-              how many days it will last at the current rate of use. Levels with{' '}
-              <FaBell className="inline text-xs" /> alert the branch&apos;s
-              managers and stock admins, and show on the dashboard. Levels set
-              for a branch take that branch over from the levels for all
-              branches.
+              how many days it will last at the current rate of use
+              {item
+                ? ', or by how much is left (for fast movers made and sold within hours; expired stock still counts until it is recorded as waste)'
+                : ''}
+              . Levels with <FaBell className="inline text-xs" /> alert the
+              branch&apos;s managers and stock admins, and show on the
+              dashboard. Levels set for a branch take that branch over from the
+              levels for all branches.
               {isManager &&
                 ' You can set levels for your own branches; the others are set by an admin.'}
             </p>
@@ -233,8 +281,31 @@ const StockLevelsModal = ({
                     Your branches&apos; levels
                   </h3>
                 )}
+                {item && (
+                  <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    <legend className="sr-only">Measure by</legend>
+                    <span className="font-medium">Measure by:</span>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        checked={measure === 'days'}
+                        onChange={() => switchMeasure('days')}
+                      />
+                      Days of stock left
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        checked={measure === 'quantity'}
+                        onChange={() => switchMeasure('quantity')}
+                      />
+                      Quantity left{unit ? ` (${unit})` : ''}
+                    </label>
+                  </fieldset>
+                )}
                 <LevelTable
                   list={mine}
+                  unit={unit}
                   branchNames={branchNames}
                   onEdit={(index, level) => {
                     setError(null);
@@ -249,7 +320,16 @@ const StockLevelsModal = ({
                     type="button"
                     onClick={() => {
                       setError(null);
-                      setEditing({ index: -1, level: { ...EMPTY_LEVEL } });
+                      setEditing({
+                        index: -1,
+                        level: {
+                          ...EMPTY_LEVEL,
+                          measure,
+                          ...(measure === 'quantity'
+                            ? { stockDays: undefined }
+                            : {}),
+                        },
+                      });
                     }}
                     aria-label="Add a level"
                     className="self-center w-9 h-9 rounded-full bg-gray-shadow5 text-white flex items-center justify-center hover:bg-gray-shadow4"
@@ -288,15 +368,16 @@ const StockLevelsModal = ({
                 </h3>
                 <LevelTable
                   list={locked.length ? locked : showing}
+                  unit={unit}
                   branchNames={branchNames}
                 />
               </div>
             )}
 
             <p className="text-xs text-text-gray">
-              An item is in the first level its days left fit under. The last
-              level also takes anything above it, and items that were not used
-              in the period.
+              An item is in the first level its days left (or, by quantity, what
+              is left) fit under. The last level also takes anything above it,
+              and, by days, items that were not used in the period.
             </p>
 
             {error && <p className="text-sm text-error">{error}</p>}
@@ -358,12 +439,14 @@ const StockLevelsModal = ({
 };
 
 // a list of levels; onEdit / onRemove given: they can be changed, else each shows a lock
-const LevelTable = ({ list, branchNames, onEdit, onRemove }) => {
+const LevelTable = ({ list, unit, branchNames, onEdit, onRemove }) => {
   const actions = Boolean(onEdit);
   return (
     <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-3">
       <span className="text-sm font-semibold">Stock level class</span>
-      <span className="text-sm font-semibold">Stock days</span>
+      <span className="text-sm font-semibold">
+        {isQuantity(list[0]) ? 'Quantity left' : 'Stock days'}
+      </span>
       <span className="text-sm font-semibold text-right">
         {actions ? 'Action' : ''}
       </span>
@@ -385,9 +468,7 @@ const LevelTable = ({ list, branchNames, onEdit, onRemove }) => {
             </span>
           </span>
           <span className="rounded-md border border-gray-border px-3 py-1.5 text-sm text-center whitespace-nowrap">
-            {index === list.length - 1
-              ? `${level.stockDays}+ days`
-              : `≤ ${level.stockDays} days`}
+            {figureText(level, index === list.length - 1, unit)}
           </span>
           <span className="flex items-center justify-end gap-1">
             {actions ? (
@@ -427,6 +508,7 @@ const LevelTable = ({ list, branchNames, onEdit, onRemove }) => {
 // one level: name, colour, stock days, alert, branches (none = all)
 const LevelForm = ({
   level,
+  unit,
   branches,
   allLabel = 'All branches',
   onChange,
@@ -470,21 +552,38 @@ const LevelForm = ({
             className="h-10 w-14 rounded-md border border-gray-border p-1 cursor-pointer"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Stock days
-          <span className="flex items-center gap-2">
-            <input
-              type="number"
-              min={0}
-              max={3650}
-              step="any"
-              value={level.stockDays}
-              onChange={(e) => set({ stockDays: e.target.value })}
-              className="h-10 w-20 rounded-md border border-gray-border px-2"
-            />
-            Days
-          </span>
-        </label>
+        {isQuantity(level) ? (
+          <label className="flex flex-col gap-1 text-sm">
+            Up to (left)
+            <span className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                step="any"
+                value={level.quantity ?? ''}
+                onChange={(e) => set({ quantity: e.target.value })}
+                className="h-10 w-24 rounded-md border border-gray-border px-2"
+              />
+              {unit}
+            </span>
+          </label>
+        ) : (
+          <label className="flex flex-col gap-1 text-sm">
+            Stock days
+            <span className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                max={3650}
+                step="any"
+                value={level.stockDays ?? ''}
+                onChange={(e) => set({ stockDays: e.target.value })}
+                className="h-10 w-20 rounded-md border border-gray-border px-2"
+              />
+              Days
+            </span>
+          </label>
+        )}
       </div>
 
       <label className="flex items-center gap-2 text-sm">

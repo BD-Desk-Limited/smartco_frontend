@@ -1,13 +1,13 @@
 'use client';
 // @search-title Online store
-// @search online store, customer app, store link, shop link, order online, online orders
-import React from 'react';
+// @search online store, customer app, store link, shop link, order online, online orders, list products online, store groups
+import React, { Suspense } from 'react';
 import Header from '@/components/account/admin/shell/AdminHeader';
 import OnlineStore from '@/components/account/common/online-store/OnlineStore';
 import FeatureGate from '@/components/account/common/FeatureGate';
 import { PageAccessRequirement } from '@/components/account/common/PageAccessRequirement';
 
-// admins with Online_Store_Management: every branch
+// admins with Online_Store_Management: every branch (?branch=<id>: one branch's store)
 const Page = () => {
   const accessCheckFailed = PageAccessRequirement(
     'admin',
@@ -20,7 +20,9 @@ const Page = () => {
         <Header />
       </div>
       <FeatureGate feature="online_store">
-        <OnlineStore side="admin" />
+        <Suspense fallback={<div className="p-6 text-sm">Loading…</div>}>
+          <OnlineStore side="admin" />
+        </Suspense>
       </FeatureGate>
     </div>
   );
