@@ -14,6 +14,7 @@ import { FaTimes } from 'react-icons/fa';
 import SubHeadbar from './SubHeadbar';
 import SalesPointNotification from './notifications/SalesPointNotification';
 import ScheduledOrdersForToday from './scheduled-orders-for-today/ScheduledOrdersForToday';
+import OnlineOrderAlerts from './scheduled-orders-for-today/OnlineOrderAlerts';
 import SalesPointWaste from './waste/SalesPointWaste';
 import SalesPointStockCount from './stock-count/SalesPointStockCount';
 import SalesPointUnsynced from './SalesPointUnsynced';
@@ -62,6 +63,16 @@ const SalesPoint = ({
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filterValue, setFilterValue] = React.useState('All Products');
   const [scanMode, setScanMode] = React.useState(true);
+  // online orders due soon (the Scheduled orders badge; OnlineOrderAlerts); attention: a "now"
+  // order to accept (a red dot)
+  const [onlineDue, setOnlineDue] = React.useState({
+    count: 0,
+    attention: false,
+  });
+  const onOnlineDue = React.useCallback(
+    (count, attention) => setOnlineDue({ count, attention }),
+    []
+  );
   const filterRef = React.useRef(null);
   const searchRef = React.useRef(null);
 
@@ -367,6 +378,15 @@ const SalesPoint = ({
         activeMenuItem={activeMenuItem}
         setActiveMenuItem={setActiveMenuItem}
         workBranch={workBranch}
+        onlineDueCount={onlineDue.count}
+        onlineAttention={onlineDue.attention}
+      />
+
+      {/* online orders due soon pop up (who sees them: OnlineOrderAlerts) */}
+      <OnlineOrderAlerts
+        workBranch={workBranch}
+        setActiveMenuItem={setActiveMenuItem}
+        onDue={onOnlineDue}
       />
 
       {/* Content area with dynamic component based on active menu item */}

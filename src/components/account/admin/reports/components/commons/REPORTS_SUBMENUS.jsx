@@ -33,6 +33,11 @@ export const REPORTS_SUBMENUS = [
     label: 'Staff Reports',
     link: `${BASE_URL}/staff`,
   },
+  {
+    name: 'online-store-reports',
+    label: 'Online Store Reports',
+    link: `${BASE_URL}/online-store`,
+  },
 ];
 
 // the menu with the links of one side ('admin' | 'manager')

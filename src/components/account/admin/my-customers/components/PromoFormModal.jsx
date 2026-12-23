@@ -159,6 +159,7 @@ const PromoFormModal = ({ promo, options, onClose, onSaved }) => {
   );
   const [validityDays, setValidityDays] = useState(promo?.validityDays || 30);
   const [isGlobal, setIsGlobal] = useState(promo ? promo.isGlobal : true);
+  const [usableAt, setUsableAt] = useState(promo?.usableAt || 'both');
   const [branchIds, setBranchIds] = useState(
     (promo?.branches || []).map((b) => String(b._id ?? b))
   );
@@ -302,6 +303,7 @@ const PromoFormModal = ({ promo, options, onClose, onSaved }) => {
         validityDays: Number(validityDays),
         isGlobal,
         branches: isGlobal ? [] : branchIds,
+        usableAt,
         limits: {
           maxPerCustomer: Number(maxPerCustomer),
           maxTotal: maxTotal === '' ? null : Number(maxTotal),
@@ -862,6 +864,35 @@ const PromoFormModal = ({ promo, options, onClose, onSaved }) => {
           Only sales at these branches count towards the rules, and the reward
           can only be used there.
         </p>
+
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-1">Where the reward can be used</legend>
+          <div className="flex flex-wrap gap-4">
+            {[
+              ['both', 'At the till and online'],
+              ['walk_in', 'At the till only'],
+              ['online', 'Online only'],
+            ].map(([value, label]) => (
+              <label
+                key={value}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                <input
+                  type="radio"
+                  name="usableAt"
+                  checked={usableAt === value}
+                  disabled={lock}
+                  onChange={() => setUsableAt(value)}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs">
+            Online: the customer picks the reward at the online store&apos;s
+            checkout. Online only: the till won&apos;t offer it.
+          </p>
+        </fieldset>
       </Section>
 
       <Section title="4. Limits">

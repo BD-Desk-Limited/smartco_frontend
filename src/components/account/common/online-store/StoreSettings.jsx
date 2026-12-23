@@ -95,6 +95,9 @@ const asDraft = (v) => ({
   daysAhead: String(v.daysAhead),
   slotCap: String(v.slotCap),
   popupMinutes: String(v.popupMinutes),
+  noShowMinutes: String(v.noShowMinutes ?? 120),
+  bigOrderQty: String(v.bigOrderQty ?? 0),
+  approveMinutes: String(v.approveMinutes ?? 30),
   acceptMinutes: String(v.acceptMinutes),
   payMinutes: String(v.payMinutes),
 });
@@ -103,6 +106,9 @@ const NUMBER_FIELDS = [
   'daysAhead',
   'slotCap',
   'popupMinutes',
+  'noShowMinutes',
+  'bigOrderQty',
+  'approveMinutes',
   'acceptMinutes',
   'payMinutes',
 ];
@@ -380,9 +386,9 @@ const StoreSettings = ({ branch, settings, confirm, onSaved }) => {
 
       <Card
         title="Online orders at the till"
-        about="How online orders reach your cashiers (used once online orders start)."
+        about="How online orders reach your cashiers, and what happens to orders nobody collects."
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <NumberField
             label="Booked orders pop up"
             unit="minutes before pick-up"
@@ -391,6 +397,33 @@ const StoreSettings = ({ branch, settings, confirm, onSaved }) => {
             min={limits.popupMinutes.min}
             max={limits.popupMinutes.max}
             onChange={(v) => set('popupMinutes', v)}
+          />
+          <NumberField
+            label="Not collected: a no-show after"
+            unit="minutes past pick-up"
+            help="A paid order nobody collects by then is marked a no-show. The customer is refunded less the service charge (they bear it), and is told. A manager can mark it sooner from the till."
+            value={draft.noShowMinutes}
+            min={limits.noShowMinutes?.min ?? 15}
+            max={limits.noShowMinutes?.max ?? 1440}
+            onChange={(v) => set('noShowMinutes', v)}
+          />
+          <NumberField
+            label="Big orders need a manager's OK above"
+            unit="of one product (0: never)"
+            help="An order with more than this of any one product goes to this branch's managers (and the admins) to accept or refuse before the customer pays. They see it in the online store's Big orders tab and the bell."
+            value={draft.bigOrderQty}
+            min={limits.bigOrderQty?.min ?? 0}
+            max={limits.bigOrderQty?.max ?? 999}
+            onChange={(v) => set('bigOrderQty', v)}
+          />
+          <NumberField
+            label="Time to answer a big order"
+            unit="minutes"
+            help="Not answered in time: the order is refused and the customer told. Give managers time to check stock and timing."
+            value={draft.approveMinutes}
+            min={limits.approveMinutes?.min ?? 5}
+            max={limits.approveMinutes?.max ?? 1440}
+            onChange={(v) => set('approveMinutes', v)}
           />
           <NumberField
             label="Time to accept a “now” order"

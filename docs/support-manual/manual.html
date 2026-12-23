@@ -170,7 +170,7 @@
       <table class="meta">
         <tr>
           <td><b>Version</b></td>
-          <td>2.3</td>
+          <td>2.12</td>
         </tr>
         <tr>
           <td><b>Date</b></td>
@@ -1612,6 +1612,12 @@
           come off stock at cost).
         </li>
         <li>
+          <b>Where a reward can be used</b> (set when the promo is drafted,
+          locked once it starts): at the till and online (the default), at the
+          till only, or online only. The till never offers an online-only
+          reward, and the online store never offers a till-only one.
+        </li>
+        <li>
           <b>Messages</b> (Plus): templates and campaigns by SMS (and email).
           SMS are counted against the plan (chapter 3). A campaign bigger than
           what is left is refused before it starts.
@@ -1783,6 +1789,40 @@
           Refunds are not counted against cashiers: managers issue refunds.
         </li>
       </ul>
+      <h3>Online store reports — Pro</h3>
+      <ul>
+        <li>
+          <b>Online sales:</b> orders customers paid for in the SmartCo app,
+          counted on the day they paid. What customers paid (with the service
+          fee, when the branch passes Paystack's fee on), Paystack's fee, what
+          goes to the store's bank; collected, still to collect, refunded (and
+          why), checkouts started but never paid, problems reported. By
+          branch, day, product and the pick-up hours customers choose, and the
+          order list (exportable).
+        </li>
+        <li>
+          <b>Rewards used online:</b> money off (already taken off what was
+          paid) and free items (valued at the menu price), by reward; "Used"
+          is on collected orders, "Held" on orders still to collect. Each
+          order in the list shows the reward it used.
+        </li>
+        <li>
+          Refunded orders are left out of the money: they were paid but could
+          not be booked, and the customer got all of it back.
+        </li>
+        <li>
+          <b>Payment type "Online (paid in the app)"</b> shows in the sales
+          reports once an online order is collected and tilled at the branch
+          (the till's Online tab). It is never in the cash drawer: cash-ups,
+          spot checks and bank declarations leave it out.
+        </li>
+        <li>
+          <b>Not collected (no-shows)</b> have their own figure: how many, what
+          was refunded, and the service charges the customers bore. Like
+          refunds, they are left out of the money, and so are orders the
+          customer cancelled after paying.
+        </li>
+      </ul>
       <h3>Comparing periods — Pro</h3>
       <p>The Compare button on reports needs Pro; it shows a lock otherwise.</p>
     </section>
@@ -1816,7 +1856,7 @@
       <div class="note">
         <b>Status (23 December 2026):</b> being built step by step. The business
         side is built, and customers can open stores in the customer app, look
-        at the menu and fill a basket. Customers can't sign in, pay or send an
+        at the menu, fill a basket and sign in. Customers can't pay or send an
         order yet.
       </div>
       <h3>What it will do</h3>
@@ -2009,28 +2049,34 @@
         </li>
         <li>
           <b>Baskets:</b> each branch has its own basket, kept on the
-          customer's phone (not their account, until sign-in comes). When the
+          customer's phone (and, once they sign in, with their account). When the
           basket is opened it is checked against the menu as it is now: changed
           prices are updated and pointed out, sold-out and removed items are
           marked and not counted. Each item has a tick box (all ticked at
           first, with "Select all"): only ticked items go to checkout and count
           in the total and the pick-up times; unticked items stay in the basket
           for later. The ticks are kept on the phone. The customer chooses "Pick up now" or a later
-          day and time. Checkout says "Sign-in and payment are coming soon."
+          day and time. Checkout asks them to sign in (and to add a phone
+          number if they signed in by email), then says "Payment is coming
+          soon."
         </li>
         <li>
           <b>First visit:</b> three short splash pages: what SmartCo is for,
           "What do you like?" (business types, any number), and "Find places
           near you" (the phone's location, or choose an area, or not now). All
-          can be skipped. The answers stay on the phone.
+          can be skipped, and "I have an account: sign in" skips them. The
+          answers stay on the phone (and go with the account once they sign
+          in).
         </li>
         <li>
           <b>Home page:</b> a search (places, food, areas), "For you" (the
           types they like) or any type, "Your baskets", "Places you visited"
           (with whether each is open and how far), and "Places near you"
           (closest first, as a list or a map). Without a location it asks for
-          one, or a town. After sign-in (coming), places bought from at the
-          till will join the visited list.
+          one, or a town. Signed in, places they bought from at a business's
+          till join the visited list (see Customer sign-in below). The top
+          right shows "Sign in", or the first letter of their name (their
+          account).
         </li>
         <li>
           <b>Business page:</b> with the customer's location, the closest
@@ -2045,7 +2091,9 @@
         </li>
         <li>
           Location is asked only when the customer taps a button, never on
-          opening the app. It stays on the phone; SmartCo doesn't keep it.
+          opening the app. It stays on the phone, and with the account once
+          they sign in (so their other phones know it). "Forget my location"
+          removes it from both.
         </li>
         <li>
           <b>Sharing:</b> stores and products have a share button. Shared links
@@ -2053,6 +2101,75 @@
           the name and a line about it.
         </li>
         <li>Built for phones first; it also works on tablets and computers.</li>
+      </ul>
+      <h3>Customer sign-in (the customer app)</h3>
+      <ul>
+        <li>
+          <b>Signed in,</b> every page has a slim bar at the top with
+          <b>Home</b> and <b>Account</b> (not on the home page, which has both).
+        </li>
+        <li>
+          <b>One SmartCo account per person</b>, used with every business on
+          SmartCo. It is not the same as a business's own customer list (the
+          Customers page): that belongs to the business; the account belongs
+          to the customer.
+        </li>
+        <li>
+          <b>No password.</b> The customer types a mobile number or an email
+          and gets a 6-digit code by SMS or email. The code works for 10
+          minutes and 5 tries. A new code can be asked for after a minute, and
+          at most 5 an hour for one number or email. A number or email SmartCo
+          hasn't seen makes a new account, then asks for their name ("Skip
+          for now" is fine; they can add it on the account page). Someone
+          already signed in who opens the sign-in page goes straight back.
+        </li>
+        <li>
+          <b>SmartCo pays for these texts.</b> They don't come out of any
+          business's SMS allowance (unlike staff sign-in codes).
+        </li>
+        <li>
+          <b>Staying signed in:</b> 180 days from the last use on that phone.
+          Account page: Sign out (this phone), Sign out of all devices.
+        </li>
+        <li>
+          <b>The account page</b> (tap the letter at the top right of the
+          home page): name, phone and email. Adding or changing either sends a
+          code to the new one. One of them must stay (it's how they sign in).
+        </li>
+        <li>
+          <b>Two accounts, one person</b> (one made by phone, one by email):
+          adding the other account's phone or email and typing its code proves
+          both are theirs, so the app offers "Join into this account". The
+          other account's baskets, places, interests and name (if this one has
+          none) come across; they can sign in with either; the other account
+          is closed, and its phones stay signed in to the joined one. If both
+          accounts already had a phone (or both an email), this account keeps
+          its own and the app says which one can't come.
+        </li>
+        <li>
+          <b>Checkout needs a phone number</b> (the branch may need to call).
+          Customers who signed in by email are asked to add one.
+        </li>
+        <li>
+          <b>What goes with the account:</b> baskets, places visited, the
+          kinds of places they like, and their location. Signing in on another
+          phone brings them there too. The newer change wins; a basket emptied
+          on one phone doesn't come back from another.
+        </li>
+        <li>
+          <b>Places bought from at the till:</b> if a business's customer
+          record (Customers page) has the same phone number or email, that
+          business shows in the customer's "Places you visited", at the branch
+          they registered at. Only that customer sees it, and nothing changes
+          in the business's records. The business needs an online store link
+          for it to show.
+        </li>
+        <li>
+          <b>Deleting the account</b> (account page, "Delete my account")
+          removes it for good: name, phone, email, and the baskets and places
+          kept with it, and signs out everywhere. Businesses keep their own
+          customer records and sales.
+        </li>
       </ul>
       <div class="tip">
         <b>Support tip:</b> what a customer sees depends on why a branch isn't
@@ -2065,6 +2182,206 @@
         on) no shift with sales open. A wrong or missing logo or banner: an
         admin sets it on the Branding tab; shared links can take a while to
         update in WhatsApp because WhatsApp keeps its own copy.
+      </div>
+      <h3>Online orders: checkout and paying</h3>
+      <ul>
+        <li>
+          <b>"Pick up now" orders</b> (when the branch offers it: open, before
+          the cut-off, someone on the till) go to the till first. The customer
+          pays nothing until someone at the till accepts it, within "Time to
+          accept a 'now' order" (5 minutes unless changed). Accepted: they pay
+          within the "pay within" time, and the order is ready the preparation
+          time after paying (at once for items not made to order). Declined, or
+          not answered in time: the customer is told (with the till's reason,
+          if given), nothing is charged, and the branch's managers and the
+          admins get a bell notice linking to the branch's store, so they can
+          switch the store or a product off if the branch can't take orders. A
+          big order can't be "now": the customer is asked to choose a time.
+          "Now" orders don't use up a pick-up time slot.
+        </li>
+        <li>
+          <b>The customer's phone number and email are private.</b> The shop
+          sees the name the customer gives, never their phone or email: not at
+          the till, not in Big orders, not in reports. The first online order
+          adds the customer to the business's Customers page (linked to their
+          SmartCo account); their phone and email are kept on that record, but
+          like every customer's they are never shown in the console, only used
+          to send the business's messages (Customer messaging). If the business
+          already had them as a customer with the same phone or email, the order
+          is linked to that record instead.
+        </li>
+        <li>
+          <b>Waiting:</b> while the shop decides, or while a payment is being
+          checked, the order page shows a moving "waiting" picture with the
+          time left.
+        </li>
+        <li>
+          <b>An order that didn't go through</b> (declined, refused, not paid
+          in time, cancelled, refunded or not collected) has a "Put these items
+          back in my basket" button. Prices and stock are checked again in the
+          basket.
+        </li>
+        <li>
+          <b>Quantities:</b> up to 99,999 of an item on one basket line (the
+          customer can type the number), for things sold by the piece such as
+          toothpicks or food packs.
+        </li>
+        <li>
+          <b>Checkout</b> (from the basket; signed in with a phone number):
+          the ticked items priced by the store as it is now, the pick-up time,
+          the service fee (when the branch passes it on), the total, and the
+          name the shop will see. If a price changed, an item sold out or the
+          time filled up, checkout says so before anyone pays.
+        </li>
+        <li>
+          <b>Paying:</b> on Paystack, straight into the store's bank account
+          (the branch's own, else the business's). The pick-up time is held
+          for the branch's "pay within" minutes while they pay. A customer can
+          have at most 3 orders waiting for payment at once; unpaid ones lapse
+          ("Not paid") and the items stay in the basket.
+        </li>
+        <li>
+          <b>Booked:</b> once Paystack confirms the payment, the order gets a
+          <b>6-digit collection code</b>, shown with a QR code and a barcode
+          on the order page, for that one order. The customer gets an app
+          notification (if they turned them on) and an email (if the account
+          has one). No SMS. The paid items leave the basket.
+        </li>
+        <li>
+          <b>Refunded automatically</b> if the payment arrives but the order
+          can't be booked: the store stopped taking orders, the pick-up time
+          filled up or passed meanwhile, or the amount didn't match. The whole
+          amount goes back to how they paid (banks can take a few working
+          days) and the customer is told why.
+        </li>
+        <li>
+          <b>The business's customer list:</b> the first booked order links
+          to the business's customer with the same phone (else the same
+          email), or adds a new customer marked as from the online store (no
+          staff member credited; left out of the customer registrations
+          report). Records are never merged automatically; when the phone and
+          the email match two different customers, the order notes both.
+        </li>
+        <li>
+          <b>Your orders</b> (account page): Current, Past and Disputes tabs.
+        </li>
+        <li>
+          <b>A note for the shop</b> (optional, up to 200 characters) can be
+          added at checkout. The till, and managers answering a big order,
+          see it.
+        </li>
+        <li>
+          <b>Cancelling:</b> before paying (or while the shop decides on a big
+          order), free. After paying, until the order is collected, the
+          customer gets the payment back <b>less the service charge</b>
+          (Paystack keeps its fee on a refund; the customer bears it, since it
+          is their choice). For made-to-order items it stops once preparation
+          would start: the pick-up time less the longest preparation time.
+          The customer is told the terms at checkout, before paying, and again
+          in the cancel box. After collection, only reporting a problem.
+        </li>
+        <li>
+          <b>Big orders:</b> when a branch sets "Big orders need a manager's
+          OK above" (store settings), an order with more than that of one
+          product goes to the branch's managers and the admins (the bell, and
+          the online store's <b>Big orders</b> tab) before the customer pays.
+          They accept or refuse, with an optional note the customer sees,
+          within "Time to answer a big order" (30 minutes unless changed). No
+          answer in time: refused, and the customer told. Accepted: the
+          customer is asked to pay within the branch's "pay within" time, then
+          it is booked like any order. Nothing is ever charged for a refused
+          order. The pick-up time is held while the shop decides.
+        </li>
+        <li>
+          <b>Reporting a problem:</b> for 48 hours after an order is
+          collected, cancelled after paying, or refunded, the customer can
+          report a problem (didn't get it, wrong or missing items, quality,
+          charged wrongly, other), once per order. It goes to SmartCo customer
+          care as "open" (care's screen comes later; no emails are sent for
+          these). The customer sees where it stands on the order.
+        </li>
+        <li>
+          Until it is collected, a paid order is money held for the customer,
+          not a sale.
+        </li>
+      </ul>
+      <h3>Online orders at the till</h3>
+      <ul>
+        <li>
+          <b>Scheduled orders</b> at the sales point has two tabs:
+          <b>In-store</b> (orders scheduled at the till, as before) and
+          <b>Online</b> (with the online store on the plan).
+        </li>
+        <li>
+          The Online tab has four lists: <b>Waiting</b> (paid, soonest
+          pick-up first; those past their pick-up time are marked red),
+          <b>To accept</b> ("pick up now" orders waiting for an answer),
+          <b>Collected</b> and <b>No-shows</b>. A cashier sees today; managers
+          and admins can pick dates. The customer's note, if any, shows on the
+          order.
+        </li>
+        <li>
+          <b>Pop-ups:</b> a paid order pops up when its pick-up time is within
+          the branch's "Booked orders pop up" minutes (store settings), once
+          per till. With shifts off, every till at the branch sees it; with
+          shifts on, only someone on a shift whose sales are open (not
+          ending). The Scheduled orders button shows how many are due.
+        </li>
+        <li>
+          <b>"Pick up now" orders</b> open a drawer on the right of every till
+          at the branch (anyone signed in at the sales point, managers and
+          admins with their PIN too, shifts or not), with a chime that repeats
+          every 20 seconds and a red dot on <b>Scheduled orders for today</b>.
+          The drawer shows the items, the note and the time left. It can be
+          tucked to the edge but not dismissed, and opens again for a new
+          order; the sound can be turned off on that till (speaker button). It
+          stays until someone presses <b>Accept</b> or <b>Decline</b> (an
+          optional reason the customer sees). They can also be answered from the To accept list. Accept only
+          if the branch can have it ready. Once the customer pays, it moves to
+          Waiting like any order. Anyone at the till can answer;
+          <b>production staff can't</b>. Whoever isn't sure asks the kitchen
+          first. There is nothing to collect until
+          it is paid.
+        </li>
+        <li>
+          <b>Mark ready:</b> the customer gets an app notification that it's
+          ready.
+        </li>
+        <li>
+          <b>Collect:</b> the customer shows the 6-digit code in their app
+          (QR or barcode for a scanner, or typed). It is checked by the server,
+          so collecting needs the internet. The till is never shown the code.
+          Collecting records the sale on whoever is logged in and their shift:
+          paid in full by "Online", the items only (the service fee is not the
+          store's sales), the stock taken off by the recipes, the customer's
+          visit and rewards as for any sale. An order can be collected once.
+        </li>
+        <li>
+          <b>No-shows:</b> a paid order nobody collects within the branch's
+          grace time after its pick-up time (store settings, "Not collected: a
+          no-show after", 2 hours unless changed) is marked a no-show by
+          itself. A manager or admin can mark it sooner, once the pick-up time
+          has passed. The customer is refunded <b>less the service charge</b>
+          (Paystack keeps its fee on a refund; the customer bears it, never the
+          business or SmartCo) and told by app notification and email. No
+          stock comes off and it is not a sale. They can still report a problem
+          for 48 hours.
+        </li>
+      </ul>
+      <div class="tip">
+        <b>Support tip:</b> "The code doesn't work": check the customer is at
+        the branch on their order, and that the order isn't already collected
+        or a no-show (the Online tab's lists). A no-show can't be collected; if
+        the customer came after all, they pay at the till as a normal sale and
+        SmartCo care handles any complaint about the no-show.
+      </div>
+      <div class="tip">
+        <b>Support tip:</b> "I paid but have no code": ask them to open Your
+        orders; the page checks with Paystack again. If it says Refunded, the
+        reason is on the order and the money is on its way back. If it still
+        says Waiting for payment long after paying, pass the order number
+        (W-…) to the SmartCo team. Paystack's own receipt email comes from
+        Paystack, not SmartCo.
       </div>
       <h3>A branch's page</h3>
       <ul>
@@ -2162,6 +2479,27 @@
             When a booked order appears at the till. "Now" orders appear at
             once.
           </td>
+        </tr>
+        <tr>
+          <td>Not collected: a no-show after</td>
+          <td>120 minutes past pick-up</td>
+          <td>
+            A paid order nobody collects by then is a no-show: refunded less
+            the service charge, which the customer bears (15 to 1440 minutes).
+          </td>
+        </tr>
+        <tr>
+          <td>Big orders need a manager's OK above</td>
+          <td>0 (never)</td>
+          <td>
+            An order with more than this of one product waits for a manager to
+            accept it before the customer pays.
+          </td>
+        </tr>
+        <tr>
+          <td>Time to answer a big order</td>
+          <td>30 minutes</td>
+          <td>Not answered in time: refused, and the customer told.</td>
         </tr>
         <tr>
           <td>Time to accept a "now" order</td>
@@ -2285,6 +2623,54 @@
           on hold by SmartCo support".
         </li>
       </ul>
+      <h3>Membership cards and rewards online</h3>
+      <ul>
+        <li>
+          <b>The card:</b> every signed-in customer gets one card number, shown
+          in the customer app (Account &gt; Your cards) once for every business
+          they are a customer of. The card shows a QR code and barcode that
+          change every minute, so a screenshot stops working after a few
+          minutes. Cards come with the online store (Pro); a business needs a
+          store link for its card to show.
+        </li>
+        <li>
+          <b>At the till:</b> scan the card in the customer search. It finds the
+          customer's record and offers their rewards (not the online-only
+          ones). If the business doesn't have them yet, a customer record is
+          made at that branch. The till never sees their phone or email.
+          "This code has changed" means the code is old: ask them to open the
+          card again.
+        </li>
+        <li>
+          <b>The card lists their rewards</b> there: what each is, where it can
+          be used, which branches, and until when. A reward being used on an
+          online order that isn't finished says so.
+        </li>
+        <li>
+          <b>Switching cards off:</b> Online store &gt; Cards (admins). Cards
+          then disappear from the customer app for that business and the till
+          refuses them. Rewards still work by phone or customer number.
+        </li>
+        <li>
+          <b>Rewards at checkout:</b> the customer can use one reward an order
+          (rewards set up for "online" or "till and online", at that branch).
+          Money off comes off the items before the service fee. Free items come
+          with the order at no charge, with the choices the reward allows.
+        </li>
+        <li>
+          <b>Held, then used:</b> the reward is held while the order is waiting
+          to be accepted, paid or collected (the till won't offer it
+          meanwhile). It is only used up when the order is collected at the
+          till. If the order is declined, refused, not paid, cancelled,
+          refunded or not collected, the reward is free again (if it hasn't
+          expired).
+        </li>
+        <li>
+          <b>The till's Online tab</b> shows the reward on the order: the money
+          off, or the free items to hand over. The "pick up now" drawer and Big
+          orders also list the free items, so the kitchen knows.
+        </li>
+      </ul>
       <h3>Paystack fees (for reference)</h3>
       <p>
         1.5% + ₦100 a payment; the ₦100 is waived under ₦2,500; never more than
@@ -2292,9 +2678,7 @@
       </p>
       <h3>Coming next</h3>
       <ol>
-        <li>
-          Customer sign-in (a code by SMS or email), checkout and payment.
-        </li>
+        <li>Checkout and payment.</li>
         <li>
           Online orders at the branch: pop-ups at the till, accept or decline,
           the Online tab in scheduled orders.
@@ -2342,6 +2726,33 @@
             (Home page tab), and the branch needs a map pin and must be live.
             Customers more than about 25 km away, or who filtered by other
             kinds of places, won't see it.
+          </td>
+        </tr>
+        <tr>
+          <td>"A customer says the sign-in code never came."</td>
+          <td>
+            Check the number or email they typed (shown on the code page,
+            partly hidden). Texts can take a minute; emails may be in spam.
+            They can ask for a new code after a minute (at most 5 an hour), or
+            switch to the other way (Phone / Email tabs). SmartCo pays for
+            these texts, so a business's SMS balance doesn't matter.
+          </td>
+        </tr>
+        <tr>
+          <td>"A customer has two accounts (phone and email)."</td>
+          <td>
+            On the account page they add the other account's phone or email,
+            type the code, and choose "Join into this account". Everything
+            moves into one account. Support can't join accounts for them: the
+            codes prove both are theirs.
+          </td>
+        </tr>
+        <tr>
+          <td>"A customer's visited places show a shop they bought from in person."</td>
+          <td>
+            Expected: the shop's customer record has their phone number or
+            email. Only that customer sees it. To stop it, the business removes
+            or changes the number on its Customers page.
           </td>
         </tr>
         <tr>
@@ -2513,6 +2924,99 @@
           <th>Version</th>
           <th>Date</th>
           <th>What changed</th>
+        </tr>
+        <tr>
+          <td>2.12</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Membership cards in the customer app (scan at the till; admins can
+            switch them off), rewards usable online (one an order, held until
+            collected), "where a reward can be used" on promos, and Rewards used
+            online in the Online sales report (chapters 16, 18, 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.11</td>
+          <td>23 Dec 2026</td>
+          <td>
+            "Pick up now" orders: a drawer with a chime and a red dot on
+            Scheduled orders at every till; anyone at the till answers except
+            production staff. Online customers' phone and email are kept for
+            messages, never shown. The customer app has Home and Account at the
+            top of every page once signed in (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.10</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store: the shop never sees the customer's phone or email (new
+            online customers join the Customers page by name only); only
+            cashiers accept or decline "pick up now" orders; a moving waiting
+            picture on the customer's order; unsuccessful orders can go back in
+            the basket (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.9</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store step 10c: "pick up now" orders, accepted or declined at
+            the till before the customer pays (pop-ups, the To accept list,
+            managers told of declined ones); up to 99,999 of an item on one
+            basket line (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.8</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store step 10b: a note for the shop at checkout; customers
+            can cancel after paying (refunded less the service charge, until
+            preparation would start); big orders need a manager's OK before
+            paying (the Big orders tab, the bell); the Online sales report
+            leaves cancelled-after-paying orders out of the money (chapters 18
+            and 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.7</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store step 10a: the till's Online tab (waiting, collected,
+            no-shows), pop-ups, marking ready, collecting with the code (the
+            "Online" sale, stock off), no-shows refunded less the service charge
+            with a branch grace time; Online sales report counts no-shows
+            (chapters 18 and 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.6</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store step 9: checkout and paying on Paystack (later pick-up
+            only), collection codes with QR and barcode, automatic refunds,
+            Your orders, reporting a problem, app notifications; Online Store
+            Reports &gt; Online sales; the "Online" payment type, kept out of
+            the cash drawer (chapters 18 and 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.5</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Customer sign-in: the name can be skipped, and two accounts of one
+            person (phone and email) can be joined into one (chapter 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.4</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store step 8: customer sign-in by SMS or email code, the
+            account page, baskets and places kept with the account, places
+            bought from at the till, checkout needs a phone (chapter 20).
+          </td>
         </tr>
         <tr>
           <td>2.3</td>

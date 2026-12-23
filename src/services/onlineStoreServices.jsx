@@ -179,5 +179,65 @@ export const setBranchLocationService = (branch, body) =>
     body
   );
 // show the business to new customers nearby (admins) -> the overview
+// membership cards in the customer app on or off (admins) -> the overview
+export const setStoreCardsService = (enabled) =>
+  request('PUT', '/online-store/cards', { enabled });
 export const setStoreDiscoveryService = (showNearby) =>
   request('PUT', '/online-store/discovery', { showNearby });
+
+/* ---- online orders at the till (the sales point's Online tab) ---- */
+
+// view: 'open' | 'collected' | 'no_show'; from / to: ISO, the till's local day(s)
+// -> { orders, counts: { open, collected, no_show }, noShowMinutes }
+export const fetchTillOnlineOrdersService = (branch, { view, from, to }) =>
+  request(
+    'GET',
+    `/online-store/till/${encodeURIComponent(branch)}/orders?${new URLSearchParams({ view, from, to })}`
+  );
+// open orders due within the branch's pop-up time (and past due) -> { due, popupMinutes, noShowMinutes }
+export const fetchTillDueOrdersService = (branch) =>
+  request('GET', `/online-store/till/${encodeURIComponent(branch)}/due`);
+export const findOnlineOrderByCodeService = (branch, code) =>
+  request(
+    'GET',
+    `/online-store/till/${encodeURIComponent(branch)}/code/${encodeURIComponent(code)}`
+  );
+export const markOnlineOrderReadyService = (id) =>
+  request('POST', `/online-store/till/orders/${encodeURIComponent(id)}/ready`);
+// -> { order, sale: { orderId, total } }
+export const collectOnlineOrderService = (id, code, shift) =>
+  request(
+    'POST',
+    `/online-store/till/orders/${encodeURIComponent(id)}/collect`,
+    {
+      code,
+      ...(shift ? { shift } : {}),
+    }
+  );
+// managers and admins
+export const markOnlineOrderNoShowService = (id, note) =>
+  request(
+    'POST',
+    `/online-store/till/orders/${encodeURIComponent(id)}/no-show`,
+    { note }
+  );
+
+// a "pick up now" order: accept (the customer pays) or decline (reason: shown to the customer)
+export const answerNowOrderService = (id, accept, reason) =>
+  request(
+    'POST',
+    `/online-store/till/orders/${encodeURIComponent(id)}/accept`,
+    { accept, reason }
+  );
+
+/* ---- big online orders waiting for a manager's OK ---- */
+
+// -> { waiting, answered (the last 7 days), counts: { waiting } }
+export const fetchOrderApprovalsService = () =>
+  request('GET', '/online-store/approvals');
+// accept: true | false; note: shown to the customer (optional)
+export const answerOrderApprovalService = (id, accept, note) =>
+  request('POST', `/online-store/approvals/${encodeURIComponent(id)}`, {
+    accept,
+    note,
+  });

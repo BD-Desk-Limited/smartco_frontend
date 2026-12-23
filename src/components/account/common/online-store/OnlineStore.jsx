@@ -17,6 +17,9 @@ import { CompanyPayout, accountText } from './Payouts';
 import StoreTabs, { currentTab, useStoredTab } from './StoreTabs';
 import StoreBranding from './StoreBranding';
 import StoreDiscovery from './StoreDiscovery';
+import StoreCards from './StoreCards';
+import StoreApprovals from './StoreApprovals';
+import { fetchOrderApprovalsService } from '@/services/onlineStoreServices';
 
 /*
   Online store (Pro: 'online_store'). Admins: every branch (Online_Store_Management); managers:
@@ -24,6 +27,8 @@ import StoreDiscovery from './StoreDiscovery';
     the overview   the general switch (every branch at once) by the title, then tabs:
                      Branches    each branch's store (off, not ready with what is missing, live);
                                  click one to work on it
+                     Big orders  online orders over a branch's limit, waiting for an OK before the
+                                 customer pays (StoreApprovals; ?tab=approvals opens it, the bell's link)
                      Store link  the business's part of the links, and every branch's link to export
                      Branding    the logo, banner and business type customers see (admins change it)
                      Payouts     the company bank account (admins)
@@ -84,18 +89,28 @@ const BranchRow = ({ b, showBank, onOpen }) => (
   </tr>
 );
 
-const Overview = ({ side, onOpen }) => {
+const Overview = ({ side, onOpen, askedTab }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
   const [exporting, setExporting] = useState(false);
-  const [tab, pickTab] = useStoredTab(TAB_KEY, 'branches');
+  const [storedTab, storeTab] = useStoredTab(TAB_KEY, 'branches');
+  const [asked, setAsked] = useState(askedTab || null); // ?tab= wins until a tab is picked
+  const tab = asked || storedTab;
+  const pickTab = (id) => {
+    setAsked(null);
+    storeTab(id);
+  };
+  const [waiting, setWaiting] = useState(null); // big orders waiting for an OK
   const [confirm, confirmModal] = useConfirm();
   const every = side === 'manager' ? 'all your branches' : 'every branch';
 
   useEffect(() => {
     let alive = true;
+    fetchOrderApprovalsService().then((r) => {
+      if (alive && !r.error) setWaiting(r.data.counts.waiting);
+    });
     fetchOnlineStoreService().then((response) => {
       if (!alive) return;
       if (response.error) setError(response.error);
@@ -169,6 +184,11 @@ const Overview = ({ side, onOpen }) => {
       note: `${s.live} live · ${s.notReady} not ready · ${s.off} off`,
     },
     {
+      id: 'approvals',
+      label: waiting ? `Big orders (${waiting})` : 'Big orders',
+      note: waiting ? `${waiting} waiting for your OK` : 'None waiting',
+    },
+    {
       id: 'link',
       label: 'Store link',
       note: data.link.company
@@ -191,6 +211,11 @@ const Overview = ({ side, onOpen }) => {
       id: 'discovery',
       label: 'Home page',
       note: `${data.discovery.showNearby ? 'Shown' : 'Not shown'} to new customers · ${data.discovery.pinned} of ${total} on the map`,
+    },
+    {
+      id: 'cards',
+      label: 'Cards',
+      note: data.cards?.on === false ? 'Off' : 'On',
     },
     ...(data.canManagePayouts
       ? [
@@ -290,6 +315,8 @@ const Overview = ({ side, onOpen }) => {
           </div>
         )}
 
+        {current === 'approvals' && <StoreApprovals onCount={setWaiting} />}
+
         {current === 'link' && (
           <div className="p-3 flex flex-col gap-3">
             <p className="text-xs text-text-gray">
@@ -355,6 +382,17 @@ const Overview = ({ side, onOpen }) => {
           />
         )}
 
+        {current === 'cards' && (
+          <StoreCards
+            data={data}
+            confirm={confirm}
+            onSaved={(next, text) => {
+              setData(next);
+              setMessage({ error: false, text });
+            }}
+          />
+        )}
+
         {current === 'payouts' && (
           <CompanyPayout
             payout={data.companyPayout}
@@ -391,7 +429,9 @@ const PageTitle = ({ side, children }) => (
 const OnlineStore = ({ side = 'admin' }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const branch = useSearchParams().get('branch');
+  const params = useSearchParams();
+  const branch = params.get('branch');
+  const askedTab = params.get('tab');
   const open = useCallback(
     (id) =>
       router.push(
@@ -412,7 +452,7 @@ const OnlineStore = ({ side = 'admin' }) => {
           />
         </>
       ) : (
-        <Overview side={side} onOpen={open} />
+        <Overview side={side} onOpen={open} askedTab={askedTab} />
       )}
     </div>
   );

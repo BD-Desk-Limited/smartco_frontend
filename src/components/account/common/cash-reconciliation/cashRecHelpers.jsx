@@ -46,15 +46,17 @@ export const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 export { methodLabel };
 
 // methods to show: every method still taken, plus any other with money on the day
+// (never Online: paid in the app, it is not in the drawer)
 export const visibleMethods = (lines) =>
   METHODS.filter(
     (m) =>
-      OFFERED_METHODS.includes(m) ||
-      lines.some(
-        (l) =>
-          l.method === m.value &&
-          (l.expected || l.deductions || l.banked || l.takenIn)
-      )
+      m.inDrawer !== false &&
+      (OFFERED_METHODS.includes(m) ||
+        lines.some(
+          (l) =>
+            l.method === m.value &&
+            (l.expected || l.deductions || l.banked || l.takenIn)
+        ))
   ).map((m) => m.value);
 
 /*
