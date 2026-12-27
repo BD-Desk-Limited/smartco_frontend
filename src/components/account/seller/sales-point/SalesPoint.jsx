@@ -360,6 +360,7 @@ const SalesPoint = ({
         activeMenuItem={activeMenuItem}
         setActiveMenuItem={setActiveMenuItem}
         style={mode === 'light' ? lightThemeStyle : darkThemeStyle}
+        workBranch={workBranch}
       />
 
       {/* Top search and filter bar */}

@@ -10,6 +10,8 @@ import {
   confirmCompanyContactChangeService,
 } from '@/services/companyServices';
 import ContactCodes from './ContactCodes';
+import CompanyLogo from './CompanyLogo';
+import CompanyBrands from './CompanyBrands';
 import {
   verifyEmail,
   verifyInputText,
@@ -397,6 +399,12 @@ const CompanyInformation = () => {
           />
         </div>
       )}
+
+      <CompanyLogo
+        logo={company.logo || null}
+        onSaved={(logo) => setCompany((prev) => ({ ...prev, logo }))}
+      />
+      <CompanyBrands />
 
       <section className="flex flex-col gap-2 border-t border-gray-border pt-5">
         <h3 className="text-sm font-semibold text-text-black">

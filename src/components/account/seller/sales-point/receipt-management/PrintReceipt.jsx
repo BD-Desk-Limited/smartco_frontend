@@ -8,7 +8,9 @@ const formatPrice = (price) =>
 /**
  * Prints a formatted receipt to a thermal printer or standard printer
  * @param {Object} metaData - Receipt header information
- * @param {string} metaData.storeName - Name of the store
+ * @param {string} [metaData.businessName] - The business's name, above the branch's
+ * @param {string} [metaData.businessLogo] - The business's logo (an https url), above its name
+ * @param {string} metaData.storeName - Name of the store (the branch)
  * @param {string} metaData.address - Store address
  * @param {string} metaData.phone - Store phone number
  * @param {string} metaData.date - Transaction date
@@ -33,6 +35,13 @@ const footerHtml = (text) =>
     .replace(/"/g, '&quot;')
     .replace(/\n/g, '<br />');
 
+const textHtml = (text) =>
+  String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
 const printReceipt = ({
   currency = '',
   metaData,
@@ -41,6 +50,9 @@ const printReceipt = ({
   endNotes,
   footer,
 }) => {
+  const logo = /^https:\/\//.test(metaData?.businessLogo || '')
+    ? textHtml(metaData.businessLogo)
+    : '';
   // print receipt with metadata, in receipt format, with list of items, end notes and footer and receipt paper size of 80mm width and dynamic length based on content
   const receiptContent = `
       <html>
@@ -90,7 +102,9 @@ const printReceipt = ({
         </head>
         <body>
           <div class="receipt-header">
-            <span style="font-weight: bold; font-size: 16px;">${metaData?.storeName || 'Store Name'}</span>
+            ${logo ? `<img id="receipt-logo" src="${logo}" alt="" style="max-width: 40mm; max-height: 20mm; object-fit: contain; margin: 0 auto 4px; display: block;" />` : ''}
+            ${metaData?.businessName ? `<span style="font-weight: bold; font-size: 18px;">${textHtml(metaData.businessName)}</span>` : ''}
+            <span style="font-weight: bold; font-size: ${metaData?.businessName ? '14px' : '16px'};">${metaData?.storeName || 'Store Name'}</span>
             <span>${metaData?.address || 'Store Address'}</span>
             <span>${metaData?.phone || 'Store Phone'}</span>
             <span>${metaData?.date || new Date().toLocaleString()}</span>
@@ -180,7 +194,25 @@ const printReceipt = ({
   const printWindow = window.open('', '', 'width=400,height=600');
   printWindow.document.write(receiptContent);
   printWindow.document.close();
-  printWindow.print();
+  // the logo is a picture from the internet: print once it has loaded (or failed, e.g. offline,
+  // then without it), never waiting more than 1.5 seconds
+  const img = printWindow.document.getElementById('receipt-logo');
+  if (!img || img.complete) {
+    printWindow.print();
+    return;
+  }
+  let printed = false;
+  const print = () => {
+    if (printed) return;
+    printed = true;
+    printWindow.print();
+  };
+  img.onload = print;
+  img.onerror = () => {
+    img.remove();
+    print();
+  };
+  setTimeout(print, 1500);
 };
 
 export default printReceipt;

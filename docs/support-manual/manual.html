@@ -170,7 +170,7 @@
       <table class="meta">
         <tr>
           <td><b>Version</b></td>
-          <td>2.12</td>
+          <td>2.15</td>
         </tr>
         <tr>
           <td><b>Date</b></td>
@@ -931,6 +931,27 @@
         Company details: My profile &gt; Company information. Only the super
         admin edits them; the currency is read-only.
       </p>
+      <p>
+        <b>Business logo</b> (same page, every plan): any admin adds, changes or
+        removes it. JPEG, PNG or WebP, up to 2 MB; square works best. It is the
+        one logo for the business: the till's header, printed and emailed
+        receipts, and the online store (Online store &gt; Branding changes the
+        same picture). With no logo the till shows its usual icon.
+      </p>
+      <p>
+        <b>Brands</b> (same page, Plus and up, admins): for a business with more
+        than one brand. Each brand has a name and a logo; tick the branches that
+        show it (a branch shows one brand at most; branches not ticked show the
+        business). A branch that shows a brand uses its name and logo on the
+        till's header and on receipts, and its logo and banner in the online
+        store (banners: Online store &gt; Branding, which has a button per
+        brand). Store links stay under the business. A brand shows only its own
+        pictures, never the business's. Reports' branch picker has a Brand
+        shortcut that picks all of a brand's branches. A brand still shown by a
+        branch can't be removed: untick its branches first. If the plan drops
+        below Plus, every branch shows the business again and the brands are
+        kept for when it comes back.
+      </p>
     </section>
 
     <!-- ============================================================ -->
@@ -1362,9 +1383,17 @@
           is shown.
         </li>
         <li>
-          A receipt is printed. Businesses add their own text at the foot
-          (Customers &gt; Receipt notes; one for sales, one for scheduled
-          orders).
+          A receipt is printed. At the top: the business logo and name (My
+          profile &gt; Company information), or the branch's brand when it shows
+          one (Plus and up), then the branch's name, address and phone. Businesses add their own text at the foot (Customers &gt;
+          Receipt notes; one for sales, one for scheduled orders). Emailed
+          receipts show the same; the email's subject carries the business
+          name.
+        </li>
+        <li>
+          The till's header shows the business logo beside the SmartCo logo.
+          Offline, a till shows the name and logo it last saw online; if the
+          logo picture can't load, the receipt prints without it.
         </li>
       </ul>
       <h3>Parked (pending) orders</h3>
@@ -1673,6 +1702,12 @@
         see their own branches. Locked tabs need a higher plan. Most reports
         export to Excel, PDF or print.
       </p>
+      <p>
+        <b>By brand</b> (Plus and up, with brands set up): the branch picker has
+        a Brand row; one click picks all of a brand's branches ("No brand": the
+        branches that show the business). Each branch in the list shows its
+        brand.
+      </p>
       <h3>Sales reports</h3>
       <table>
         <tr>
@@ -1852,19 +1887,45 @@
 
     <!-- ============================================================ -->
     <section class="chapter" id="c20">
-      <h2>20. Online store — Pro (being built)</h2>
-      <div class="note">
-        <b>Status (23 December 2026):</b> being built step by step. The business
-        side is built, and customers can open stores in the customer app, look
-        at the menu, fill a basket and sign in. Customers can't pay or send an
-        order yet.
-      </div>
-      <h3>What it will do</h3>
+      <h2>20. Online store — Pro</h2>
+      <h3>What it does</h3>
       <p>
         Each branch gets a store in the SmartCo customer app. Customers open the
-        branch's link (or scan its QR code), choose products, schedule a pick-up
-        and pay online. The money goes to the business's own bank account
-        through Paystack; SmartCo never holds it.
+        branch's link (or scan its QR code), choose products, pick a pick-up
+        time (or "now"), use a reward if they have one, and pay online. The
+        money goes to the business's own bank account through Paystack;
+        SmartCo never holds it. The branch gets the order at the till
+        (scheduled orders, Online tab), and the customer collects it with a
+        6-digit code, which turns it into a sale.
+      </p>
+      <ul>
+        <li>
+          Big orders are accepted by a manager before the customer pays;
+          "pick up now" orders are accepted at the till.
+        </li>
+        <li>
+          Customers can add a note, cancel after paying (until preparation
+          would start), and report a problem after collecting.
+        </li>
+        <li>
+          Orders not collected in time are no-shows, refunded less the
+          service charge.
+        </li>
+        <li>
+          Membership cards and rewards work online and at the till.
+        </li>
+      </ul>
+      <h3>On time, even when nobody is looking</h3>
+      <p>
+        The server checks every 2 minutes. A "pick up now" order not answered in
+        time is declined, and a big order not answered in time is refused. A
+        checkout left unpaid is checked with Paystack (in case the customer paid
+        but never came back to the app), then closed. A paid order not
+        collected within the branch's grace time becomes a no-show and is
+        refunded. The customer is told each time. So a closed till or an
+        unopened console never leaves a customer waiting or unrefunded. The
+        same checks also happen straight away when the till or the order page
+        is opened.
       </p>
       <h3>Where it is</h3>
       <p>
@@ -1903,6 +1964,13 @@
       <h3>Branding (logo, banner, business type)</h3>
       <ul>
         <li>
+          <b>Brands</b> (Plus and up): with brands set up in Company
+          information, the tab has a button for the business and one per brand.
+          Each brand has its own logo and banner, shown on the stores of the
+          branches that show it; customers see the brand's name with "by" the
+          business under it. The business type is the business's.
+        </li>
+        <li>
           Set once for the whole business; every branch's store shows it, and
           so do shared links (WhatsApp, Instagram…).
         </li>
@@ -1910,7 +1978,9 @@
           Only admins change it. Managers see it read-only.
         </li>
         <li>
-          <b>Logo:</b> a square picture works best, up to 2 MB.
+          <b>Logo:</b> a square picture works best, up to 2 MB. It is the
+          business logo: the till and receipts show it too, and Company
+          information changes the same one.
           <b>Banner:</b> a wide picture, up to 5 MB. JPG, PNG or WebP. Either
           can be removed.
         </li>
@@ -2678,14 +2748,16 @@
       </p>
       <h3>Coming next</h3>
       <ol>
-        <li>Checkout and payment.</li>
         <li>
-          Online orders at the branch: pop-ups at the till, accept or decline,
-          the Online tab in scheduled orders.
+          SmartCo's internal app: SmartCo care handles customers' reported
+          problems (disputes) and refunds there, and can put a store's payouts
+          on hold or switch them to manual. Until then, problems reported by
+          customers are recorded and counted in the Online sales report, but
+          are answered by SmartCo outside the app.
         </li>
         <li>
-          Cancellations, refunds and disputes (in SmartCo's internal app), and
-          the reports.
+          Going live with real payments (SmartCo's own setup: live Paystack
+          keys and the webhook).
         </li>
       </ol>
       <h3>Questions businesses ask</h3>
@@ -2924,6 +2996,35 @@
           <th>Version</th>
           <th>Date</th>
           <th>What changed</th>
+        </tr>
+        <tr>
+          <td>2.15</td>
+          <td>27 Dec 2026</td>
+          <td>
+            Brands (Plus and up): a name and logo per brand, chosen per branch,
+            on the till, receipts and the online store (each brand's own logo and
+            banner in Branding); a Brand shortcut in the reports' branch picker
+            (chapters 5, 12, 18, 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.14</td>
+          <td>27 Dec 2026</td>
+          <td>
+            Business logo in Company information (one logo for the till's header,
+            receipts and the online store); receipts now show the business name
+            and logo above the branch (chapters 5, 12, 20).
+          </td>
+        </tr>
+        <tr>
+          <td>2.13</td>
+          <td>23 Dec 2026</td>
+          <td>
+            Online store chapter brought up to date (no longer "being built";
+            what's still to come). The server now checks online orders every 2
+            minutes: unanswered "now" and big orders, unpaid checkouts and
+            no-shows are handled on time even with no till open (chapter 20).
+          </td>
         </tr>
         <tr>
           <td>2.12</td>

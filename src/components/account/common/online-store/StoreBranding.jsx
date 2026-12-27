@@ -10,6 +10,8 @@ import { setStoreBrandingService } from '@/services/onlineStoreServices';
     banner         wide (about 3:1), up to 5 MB
     business type  from SmartCo's list (backend configs/BUSINESS_TYPES.js), or Other with its words
   A preview shows the banner with the logo on it, as the customer app does.
+  Brands (Plus and up, My profile > Company information > Brands): each has its own logo and
+  banner, shown on its branches' stores; the business type stays the business's.
 */
 const LIMITS = { logo: 2, banner: 5 }; // MB, as the server
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -78,8 +80,9 @@ const PicturePicker = ({
   );
 };
 
-const StoreBranding = ({ data, onSaved }) => {
-  const saved = data.branding || {};
+// brand: one of data.brands, or null for the business itself
+const BrandingEditor = ({ data, onSaved, brand }) => {
+  const saved = brand || data.branding || {};
   const canEdit = Boolean(data.canEditBranding);
   const [type, setType] = useState(saved.businessType || '');
   const [other, setOther] = useState(saved.businessTypeOther || '');
@@ -122,8 +125,9 @@ const StoreBranding = ({ data, onSaved }) => {
   const currentOf = (field) => (removed[field] ? null : saved[field]);
 
   const typeChanged =
-    type !== (saved.businessType || '') ||
-    (type === 'other' && other.trim() !== (saved.businessTypeOther || ''));
+    !brand &&
+    (type !== (saved.businessType || '') ||
+      (type === 'other' && other.trim() !== (saved.businessTypeOther || '')));
   const changed =
     typeChanged ||
     Object.keys(picked).length > 0 ||
@@ -134,6 +138,7 @@ const StoreBranding = ({ data, onSaved }) => {
     setBusy(true);
     setError(null);
     const form = new FormData();
+    if (brand) form.append('brand', brand._id);
     if (typeChanged) {
       form.append('businessType', type);
       if (type === 'other') form.append('businessTypeOther', other.trim());
@@ -156,16 +161,24 @@ const StoreBranding = ({ data, onSaved }) => {
 
   const logo = picked.logo?.url || currentOf('logo');
   const banner = picked.banner?.url || currentOf('banner');
-  const typeLabel =
-    type === 'other'
+  const businessType = data.branding || {};
+  const typeLabel = brand
+    ? businessType.businessType === 'other'
+      ? businessType.businessTypeOther || ''
+      : data.businessTypes?.find((t) => t.key === businessType.businessType)
+          ?.label || ''
+    : type === 'other'
       ? other.trim()
       : data.businessTypes?.find((t) => t.key === type)?.label || '';
 
   return (
     <div className="p-3 flex flex-col gap-4">
       <p className="text-xs text-text-gray">
-        What customers see at the top of every branch’s store in the customer
-        app, and on links shared.
+        {brand
+          ? `What customers see at the top of the stores of the branches that show ${brand.name}, and on their links shared.`
+          : data.brands?.length
+            ? 'What customers see at the top of the stores of branches that show the business (no brand), and on links shared.'
+            : 'What customers see at the top of every branch’s store in the customer app, and on links shared.'}
         {!canEdit && ' An admin sets these.'}
       </p>
 
@@ -193,7 +206,7 @@ const StoreBranding = ({ data, onSaved }) => {
             </span>
             <span className="flex flex-col pb-0.5">
               <span className="font-semibold">
-                {data.companyName || 'Your business'}
+                {brand?.name || data.companyName || 'Your business'}
               </span>
               <span className="text-xs text-text-gray">
                 {typeLabel || 'Business type not set'}
@@ -206,7 +219,11 @@ const StoreBranding = ({ data, onSaved }) => {
       <div className="grid gap-4 sm:grid-cols-[auto_1fr]">
         <PicturePicker
           label="Logo"
-          help="Square works best. JPEG, PNG or WebP, up to 2 MB."
+          help={
+            brand
+              ? `Square works best. JPEG, PNG or WebP, up to 2 MB. ${brand.name}'s logo: its branches' tills and receipts show it too.`
+              : 'Square works best. JPEG, PNG or WebP, up to 2 MB. Your business logo: the till and receipts show it too (also in My profile › Company information).'
+          }
           shape="h-24 w-24"
           current={currentOf('logo')}
           picked={picked.logo}
@@ -228,37 +245,47 @@ const StoreBranding = ({ data, onSaved }) => {
         />
       </div>
 
-      <label className="flex flex-col gap-1 text-sm max-w-sm">
-        <span className="font-medium">Business type</span>
-        <select
-          value={type}
-          disabled={!canEdit || busy}
-          onChange={(e) => setType(e.target.value)}
-          className="h-10 rounded-md border border-gray-border bg-white px-2"
-        >
-          <option value="">Not set</option>
-          {(data.businessTypes || []).map((t) => (
-            <option key={t.key} value={t.key}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        <span className="text-xs text-text-gray">
-          Helps customers find you. Not on the list? Choose Other and type it.
-        </span>
-      </label>
-      {type === 'other' && (
-        <label className="flex flex-col gap-1 text-sm max-w-sm">
-          <span className="font-medium">What kind of business?</span>
-          <input
-            value={other}
-            maxLength={40}
-            disabled={!canEdit || busy}
-            onChange={(e) => setOther(e.target.value)}
-            placeholder="e.g. Suya spot"
-            className={`h-10 rounded-md border px-3 ${otherMissing ? 'border-error' : 'border-gray-border'}`}
-          />
-        </label>
+      {brand ? (
+        <p className="text-xs text-text-gray">
+          The business type is the business&apos;s: choose The business above to
+          change it.
+        </p>
+      ) : (
+        <>
+          <label className="flex flex-col gap-1 text-sm max-w-sm">
+            <span className="font-medium">Business type</span>
+            <select
+              value={type}
+              disabled={!canEdit || busy}
+              onChange={(e) => setType(e.target.value)}
+              className="h-10 rounded-md border border-gray-border bg-white px-2"
+            >
+              <option value="">Not set</option>
+              {(data.businessTypes || []).map((t) => (
+                <option key={t.key} value={t.key}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs text-text-gray">
+              Helps customers find you. Not on the list? Choose Other and type
+              it.
+            </span>
+          </label>
+          {type === 'other' && (
+            <label className="flex flex-col gap-1 text-sm max-w-sm">
+              <span className="font-medium">What kind of business?</span>
+              <input
+                value={other}
+                maxLength={40}
+                disabled={!canEdit || busy}
+                onChange={(e) => setOther(e.target.value)}
+                placeholder="e.g. Suya spot"
+                className={`h-10 rounded-md border px-3 ${otherMissing ? 'border-error' : 'border-gray-border'}`}
+              />
+            </label>
+          )}
+        </>
       )}
 
       {error && <p className="text-sm text-red-700">{error}</p>}
@@ -270,10 +297,51 @@ const StoreBranding = ({ data, onSaved }) => {
             onClick={save}
             className="rounded-lg bg-brand-blue px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {busy ? 'Saving…' : 'Save branding'}
+            {busy ? 'Saving…' : brand ? `Save ${brand.name}` : 'Save branding'}
           </button>
         </div>
       )}
+    </div>
+  );
+};
+
+// the business, and each brand (its own logo and banner)
+const StoreBranding = ({ data, onSaved }) => {
+  const brands = data.brands || [];
+  const [target, setTarget] = useState('');
+  const brand = brands.find((b) => b._id === target) || null;
+  return (
+    <div className="flex flex-col">
+      {brands.length > 0 && (
+        <div
+          role="tablist"
+          aria-label="Whose branding"
+          className="px-3 pt-3 flex flex-wrap gap-2"
+        >
+          {[{ _id: '', name: 'The business' }, ...brands].map((b) => (
+            <button
+              key={b._id || 'business'}
+              type="button"
+              role="tab"
+              aria-selected={target === b._id}
+              onClick={() => setTarget(b._id)}
+              className={`rounded-full px-3 py-1.5 text-sm border ${
+                target === b._id
+                  ? 'bg-brand-blue text-white border-brand-blue'
+                  : 'border-gray-border hover:bg-background-1'
+              }`}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <BrandingEditor
+        key={target || 'business'}
+        data={data}
+        brand={brand}
+        onSaved={onSaved}
+      />
     </div>
   );
 };
