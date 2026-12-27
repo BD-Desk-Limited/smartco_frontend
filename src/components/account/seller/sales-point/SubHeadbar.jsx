@@ -25,6 +25,8 @@ const SubHeadbar = ({
   setActiveMenuItem,
   activeMenuItem,
   workBranch,
+  onlineDueCount = 0,
+  onlineAttention = false,
 }) => {
   // unread messages on this person's stock counts (a manager's reply, a count sent back): shown on
   // the Stock menu and its Count stock item; checked every minute, on coming back to the tab, and
@@ -116,8 +118,11 @@ const SubHeadbar = ({
       onClick: () => {
         setActiveMenuItem('scheduled-orders-for-today');
       },
-      showBadge: scheduledOrdersForToday?.length > 0,
-      badgeContent: scheduledOrdersForToday?.length,
+      // in-store orders for today (when passed) and online orders due soon
+      showBadge: (scheduledOrdersForToday?.length || 0) + onlineDueCount > 0,
+      badgeContent: (scheduledOrdersForToday?.length || 0) + onlineDueCount,
+      // an online order to accept now: a pulsing red dot
+      attention: onlineAttention,
       badgeStyle:
         'absolute -top-1 -right-2 bg-error text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center',
     },
@@ -278,6 +283,15 @@ const SubHeadbar = ({
               onClick={button.onClick}
             >
               <span>{button.label}</span>
+              {button.attention && (
+                <span
+                  className="absolute -top-1.5 -left-1.5 flex h-4 w-4"
+                  aria-label="Needs attention"
+                >
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-4 w-4 rounded-full bg-red-600 border-2 border-white" />
+                </span>
+              )}
               {/* Badge */}
               {button.showBadge && (
                 <motion.div

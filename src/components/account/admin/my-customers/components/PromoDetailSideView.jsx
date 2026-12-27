@@ -285,6 +285,16 @@ const PromoDetailSideView = ({
                     )}
               </p>
               <p>
+                Can be used:{' '}
+                {
+                  {
+                    both: 'at the till and online',
+                    walk_in: 'at the till only',
+                    online: 'online only',
+                  }[promo.usableAt || 'both']
+                }
+              </p>
+              <p>
                 Limits: {promo.limits.maxPerCustomer} per customer
                 {promo.limits.maxTotal
                   ? `, ${promo.limits.maxTotal} in total`

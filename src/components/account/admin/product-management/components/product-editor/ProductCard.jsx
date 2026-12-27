@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fa';
 import {
   componentLines,
+  MAX_PREP_MINUTES,
   moneyFormatter,
   productIssues,
   validBands,
@@ -20,7 +21,8 @@ import BarcodeField from '@/components/account/common/BarcodeField';
 
 /*
   One product, the same on the create and edit pages:
-    basics (picture, name, category, description), then a one-line summary of the components and
+    basics (picture, name, category, description, made to order + preparation time), then a
+    one-line summary of the components and
     of the price & tax, each with an Edit button (opens SelectComponents / SetPrices), then a
     checklist of what is still missing.
   Folded (create page, the cards not being worked on): one line with the name and the checklist status.
@@ -243,6 +245,12 @@ const ProductCard = ({
               className={`w-full rounded-md border px-3 py-2 text-text-black resize-y ${missing('description') ? 'border-error' : 'border-gray-border'}`}
             />
           </label>
+          <MadeToOrder
+            product={product}
+            onChange={onChange}
+            issue={issues.find((i) => i.label.startsWith('Preparation'))}
+            showErrors={showErrors}
+          />
         </div>
       </section>
 
@@ -395,6 +403,52 @@ export const PriceSummary = ({ product, bands, taxBands, money }) => {
         <p className="text-xs text-text-gray leading-snug">
           {taxes.join(' · ')}
         </p>
+      )}
+    </div>
+  );
+};
+
+// made to order: the customer waits for it (walk-in and online), and how long it takes. A branch
+// can have its own time (Online store > Products).
+const MadeToOrder = ({ product, onChange, issue, showErrors }) => {
+  const on = Boolean(product.madeToOrder);
+  const id = React.useId();
+  return (
+    <div className="sm:col-span-2 rounded-md border border-gray-border px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <label className="flex items-start gap-2 text-sm cursor-pointer flex-1 min-w-[14rem]">
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(e) => onChange({ madeToOrder: e.target.checked })}
+          className="mt-1 h-4 w-4 accent-brand-blue"
+        />
+        <span>
+          <span className="font-medium">Made to order</span>
+          <span className="block text-xs text-text-gray">
+            The customer waits while it is made, at the till and online. It is
+            made only once paid.
+          </span>
+        </span>
+      </label>
+      {on && (
+        <label htmlFor={id} className="flex flex-col gap-1 text-sm">
+          <span className="font-medium">Ready in (minutes)</span>
+          <input
+            id={id}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_PREP_MINUTES}
+            step={1}
+            value={product.prepMinutes ?? ''}
+            onChange={(e) => onChange({ prepMinutes: e.target.value })}
+            placeholder="e.g. 15"
+            className={`w-28 h-10 rounded-md border px-3 text-text-black bg-white ${showErrors && issue ? 'border-error' : 'border-gray-border'}`}
+          />
+          {showErrors && issue && (
+            <span className="text-xs text-error">{issue.label}</span>
+          )}
+        </label>
       )}
     </div>
   );

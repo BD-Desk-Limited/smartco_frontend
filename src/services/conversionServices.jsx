@@ -17,6 +17,8 @@ const request = async (method, path, body) => {
     if (response.ok) return { data: payload.data, message: payload.message };
     return {
       error: payload?.message || 'Something went wrong, please try again',
+      // the table: each wrong row [{ index, message }]
+      rows: payload?.rows || null,
     };
   } catch (error) {
     console.error('Conversion request failed:', error);
@@ -41,6 +43,11 @@ export const fetchConversionRecipeService = ({ material, branch, quantity }) =>
 // { branch, material, quantity, inputs: [{ material, quantity }], expiryDate, note }
 export const recordConversionService = (body) =>
   request('POST', '/conversions', body);
+
+// several from one table: { branch, rows: [{ material, quantity, inputs, expiryDate, note,
+// wasteNote }] }. Any wrong row: nothing is saved, and `rows` says which and why
+export const recordConversionsService = (body) =>
+  request('POST', '/conversions/batch', body);
 
 // -> the latest conversions at the user's branches (production staff: their own).
 // from / to: YYYY-MM-DD days they were recorded on

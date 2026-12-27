@@ -17,6 +17,11 @@ export const allAccess = [
     allowedGrantOthers: true,
   },
   {
+    accessName: 'Products_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
     accessName: 'Tax_Management',
     accessGranted: true,
     allowedGrantOthers: true,
@@ -75,6 +80,13 @@ export const allAccess = [
     // shifts: My shifts (set-up, open / close, stock issues, counts) at any branch. Managers run
     // shifts at their own branches without it (managers have no access levels).
     accessName: 'Shift_Management',
+    accessGranted: true,
+    allowedGrantOthers: true,
+  },
+  {
+    // online store: what is listed in the customer app, and the links to each branch's store.
+    // Managers see their own branches without it (managers have no access levels).
+    accessName: 'Online_Store_Management',
     accessGranted: true,
     allowedGrantOthers: true,
   },

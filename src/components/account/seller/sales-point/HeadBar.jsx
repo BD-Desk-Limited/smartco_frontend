@@ -13,6 +13,7 @@ import { consoleHome } from './consoleHome';
 import { useSalesPoint } from '@/contexts/salesPointContext';
 import { flushTillEvents, logTillEvent } from '@/utilities/tillEventLog';
 import LogoutOrdersModal from './pending-order/LogoutOrdersModal';
+import { tillIdentityOf } from '@/utilities/receiptNotes';
 
 const HeadBar = ({
   style,
@@ -28,10 +29,18 @@ const HeadBar = ({
   pendingOrders,
   setPendingOrders,
   mode,
+  workBranch,
 }) => {
   const { user, logOutSalesPoint } = useAuth();
   const { handleUpdateSalesPointState } = useSalesPoint();
   const [askLogout, setAskLogout] = useState(false);
+  // the business's logo (Company information); the till's own icon when there is none, or it
+  // can't load (offline)
+  const [logoFailed, setLogoFailed] = useState(null);
+  // the branch's brand, or the business (tillIdentityOf)
+  const identity = tillIdentityOf(user, workBranch?._id);
+  const logo =
+    identity.logo && logoFailed !== identity.logo ? identity.logo : null;
   const [loggingOut, setLoggingOut] = useState(false);
 
   // send the till's log before the token goes (at most a few seconds), then log out
@@ -121,13 +130,24 @@ const HeadBar = ({
 
   return (
     <div className="bg-brand-green flex items-center justify-between p-3 flex-row w-full px-10">
-      <Image
-        src="/assets/pos.png"
-        alt="pos Logo"
-        width={20}
-        height={20}
-        className="h-5 w-5 object-contain"
-      />
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={logo}
+          alt={identity.name ? `${identity.name} logo` : 'Business logo'}
+          title={identity.name || undefined}
+          onError={() => setLogoFailed(logo)}
+          className="h-12 w-12 rounded-md bg-white object-contain p-0.5"
+        />
+      ) : (
+        <Image
+          src="/assets/pos.png"
+          alt="pos Logo"
+          width={12}
+          height={12}
+          className="h-5 w-5 object-contain"
+        />
+      )}
 
       <div className="flex items-center space-x-2 text-lg">
         <Image

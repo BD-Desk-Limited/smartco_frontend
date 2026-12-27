@@ -142,3 +142,63 @@ export const fetchReceiptNotesService = () =>
 // { sale?, scheduled? } ('' goes back to the plain thank-you)
 export const saveReceiptNotesService = (notes) =>
   notesRequest('PUT', notes, 'Could not save the receipt notes.');
+
+// admins: the business's one logo (the till's header, receipts, the online store).
+// file: a picture to save, or null to remove it. -> { data: { logo: url | null }, message } | { error }
+export const setCompanyLogoService = async (file) => {
+  const form = new FormData();
+  if (file) form.append('logo', file);
+  else form.append('remove', 'true');
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/companies/logo`,
+      {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: form,
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return { error: payload.message || 'Could not save the logo.' };
+  } catch {
+    return { error: 'Could not save the logo. Check your connection.' };
+  }
+};
+
+// brands (Plus and up; admins). -> { data: { on, canEdit, brands, branches }, message } | { error }
+const brandsRequest = async (path, method, form) => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/companies/brands${path}`,
+      {
+        method,
+        headers: { Authorization: `Bearer ${getToken()}` },
+        ...(form ? { body: form } : {}),
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) return { data: payload.data, message: payload.message };
+    return { error: payload.message || 'Could not save the brand.' };
+  } catch {
+    return { error: 'Could not reach the server. Check your connection.' };
+  }
+};
+const brandForm = ({ name, logo, banner, removeLogo, branches }) => {
+  const form = new FormData();
+  if (name !== undefined) form.append('name', name);
+  if (logo) form.append('logo', logo);
+  if (banner) form.append('banner', banner);
+  if (removeLogo) form.append('removeLogo', 'true');
+  if (branches) form.append('branches', JSON.stringify(branches));
+  return form;
+};
+export const fetchBrandsService = () => brandsRequest('', 'GET');
+// brand: { name, logo? (File), branches? ([ids]) }
+export const createBrandService = (brand) =>
+  brandsRequest('', 'POST', brandForm(brand));
+// changes: { name?, logo? (File), removeLogo?, branches? }
+export const updateBrandService = (id, changes) =>
+  brandsRequest(`/${encodeURIComponent(id)}`, 'PUT', brandForm(changes));
+export const deleteBrandService = (id) =>
+  brandsRequest(`/${encodeURIComponent(id)}`, 'DELETE');

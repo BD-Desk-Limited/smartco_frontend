@@ -15,6 +15,7 @@ import SuccessfulPaymentDisplay from './SuccessfulPaymentDisplay';
 import { useAuth } from '@/contexts/authContext';
 import { useNotification } from '@/contexts/notificationContext';
 import printReceipt from '../receipt-management/PrintReceipt';
+import { tillIdentityOf } from '@/utilities/receiptNotes';
 import SendReceipt from '../receipt-management/SendReceipt';
 import { sendReceiptService } from '@/services/transactionServices';
 import { useNewCustomerRegistration } from '@/contexts/newCustomerRegistrationContect';
@@ -171,6 +172,11 @@ const SuccessfullPaymentCard = ({
       title: isScheduled
         ? `Advanced order note for - ${orderDateString(paymentData?.orderScheduledDateTime)}, ${orderTime(paymentData?.orderScheduledDateTime)}`
         : 'Sales Receipt',
+      // the business, or the branch's brand (Company information), then the branch
+      businessName: tillIdentityOf(user, workBranch?._id).name,
+      businessLogo: tillIdentityOf(user, workBranch?._id).logo || '',
+      // the server takes the name and logo for emailed receipts from this branch's records
+      branchId: workBranch?._id || null,
       storeName: workBranch?.name || 'Store Name',
       address: workBranch?.address || 'Store Address',
       phone: workBranch?.phoneNumber || 'Store Phone',
@@ -277,6 +283,9 @@ const SuccessfullPaymentCard = ({
 
     return [
       receiptData.metaData.title,
+      ...(receiptData.metaData.businessName
+        ? [receiptData.metaData.businessName]
+        : []),
       receiptData.metaData.storeName,
       receiptData.metaData.address,
       receiptData.metaData.phone,

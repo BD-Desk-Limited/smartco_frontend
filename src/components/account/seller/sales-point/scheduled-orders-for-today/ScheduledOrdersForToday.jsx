@@ -23,6 +23,11 @@ import {
 import Spinner from '@/components/account/common/Spinner';
 import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { methodLabel } from '@/utilities/paymentMethods';
+import { usePlan } from '@/utilities/planFeatures';
+import OnlineOrdersTab from './OnlineOrdersTab';
+
+// the tab to open on (an online order pop-up asks for 'online'); read once
+export const SCHEDULED_TAB_KEY = 'smartco.till.scheduledTab';
 
 const MAX_RANGE_DAYS = 93; // the server allows the same
 const daysBetween = (fromYmd, toYmd) =>
@@ -48,7 +53,7 @@ const paymentHistory = (order) =>
     })),
   ].sort((a, b) => new Date(a.at) - new Date(b.at));
 
-const ScheduledOrdersForToday = ({
+const InStoreScheduledOrders = ({
   setActiveMenuItem,
   workBranch,
   cart,
@@ -249,16 +254,6 @@ const ScheduledOrdersForToday = ({
 
   return (
     <div className="h-full w-full p-1 flex flex-row justify-between relative">
-      {/* back button */}
-      <button
-        className="p-1 absolute top-1 left-1 z-10 text-brand-green hover:scale-105 transition-transform rounded-md"
-        onClick={() => setActiveMenuItem('sales-items')}
-      >
-        <FaChevronLeft className="inline-block" />
-        <FaChevronLeft className="inline-block mr-1" />
-        Back
-      </button>
-
       <div
         className={` w-3/5 h-full p-5 rounded-lg overflow-y-auto no-scrollbar ${mode === 'light' ? lightThemeStyle : darkThemeStyle}`}
       >
@@ -530,6 +525,72 @@ const ScheduledOrdersForToday = ({
               darkThemeStyle={darkThemeStyle}
             />
           </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/*
+  Scheduled orders at the till: In-store (orders scheduled at the till) and, with the online store
+  (Pro), Online (paid online orders waiting to be collected; OnlineOrdersTab).
+*/
+const ScheduledOrdersForToday = (props) => {
+  const { setActiveMenuItem } = props;
+  const plan = usePlan();
+  const online = !plan.name || plan.has('online_store');
+  const [tab, setTab] = React.useState(() => {
+    if (typeof window === 'undefined') return 'in-store';
+    const asked = sessionStorage.getItem(SCHEDULED_TAB_KEY);
+    sessionStorage.removeItem(SCHEDULED_TAB_KEY);
+    return asked === 'online' ? 'online' : 'in-store';
+  });
+  const shown = online ? tab : 'in-store';
+  const tabClass = (key) =>
+    `px-4 py-1.5 rounded-t-md text-sm font-semibold border-b-2 ${
+      shown === key
+        ? 'border-brand-green text-brand-green'
+        : 'border-transparent opacity-70 hover:opacity-100'
+    }`;
+  return (
+    <div className="h-full w-full flex flex-col">
+      <div className="flex items-center gap-2 px-1 pt-1">
+        <button
+          className="p-1 text-brand-green hover:scale-105 transition-transform rounded-md"
+          onClick={() => setActiveMenuItem('sales-items')}
+        >
+          <FaChevronLeft className="inline-block" />
+          <FaChevronLeft className="inline-block mr-1" />
+          Back
+        </button>
+        {online && (
+          <div role="tablist" className="flex gap-1 ml-4">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={shown === 'in-store'}
+              className={tabClass('in-store')}
+              onClick={() => setTab('in-store')}
+            >
+              In-store
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={shown === 'online'}
+              className={tabClass('online')}
+              onClick={() => setTab('online')}
+            >
+              Online
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="flex-1 min-h-0 p-1">
+        {shown === 'online' ? (
+          <OnlineOrdersTab {...props} />
+        ) : (
+          <InStoreScheduledOrders {...props} />
         )}
       </div>
     </div>

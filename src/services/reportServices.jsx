@@ -738,3 +738,10 @@ export const saveStaffSettingsService = (settings) =>
 // -> { status: 'ready' | 'pending', computedAt, stale, from, to, cashiers, branches, flagged: [{ key,
 //      seller, name, branch, branchName, score, flags }] }
 export const fetchStaffFlagsService = () => post('/reports/staff/flags', {});
+
+// Online Store Reports > Online sales: orders paid in the customer app in the period (by when
+// paid), money as Paystack settled it, status now, by branch, day, product and pick-up hour, and
+// disputes. -> { summary, byBranch, byDay, products, pickupHours, orders, ... }
+// (controllers/onlineStoreReportController.js)
+export const fetchOnlineSalesService = (filters) =>
+  post('/reports/online/orders', toBody(filters));

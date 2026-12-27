@@ -71,6 +71,8 @@ export const ProductPreview = ({
           <p className="text-xs text-text-gray">
             {product?.category || 'No category'}
             {product?.barcode && ` · Barcode ${product.barcode}`}
+            {product?.madeToOrder &&
+              ` · Made to order, ${product.prepMinutes || '?'} min`}
           </p>
           {product?.description && !compact && (
             <p className="text-sm text-text-gray leading-snug mt-1 line-clamp-3">

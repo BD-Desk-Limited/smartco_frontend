@@ -1,6 +1,7 @@
 import {
   FaCashRegister,
   FaCreditCard,
+  FaGlobe,
   FaMobile,
   FaMoneyBillAlt,
 } from 'react-icons/fa';
@@ -21,6 +22,8 @@ import {
                   'cash'        enter the amount received, shows the change
                   'terminal'    take the money on another device (POS terminal...), then confirm
                   'unavailable' listed, but cannot be used yet
+    inDrawer    false = never in the cash drawer or the bank declarations (cash-ups, spot checks
+                count only the others). Default true.
     icon, image the till's method button.
     style       Tailwind classes for the till's payment screen.
 */
@@ -78,10 +81,29 @@ export const METHODS = [
       spinnerColor: 'yellow-500',
     },
   },
+  {
+    // paid in the customer app (online store) before collection: the sale is made when the order
+    // is collected and tilled; the money goes to the store's bank account through Paystack
+    value: 'online',
+    label: 'Online (paid in the app)',
+    offered: false,
+    inDrawer: false,
+    tillScreen: 'unavailable',
+    icon: FaGlobe,
+    image: '/assets/card_payment_method.png',
+    style: {
+      overlay: 'border-2 border-purple-500',
+      button: 'bg-purple-500 text-white',
+      spinnerColor: 'purple-500',
+    },
+  },
 ];
 
 // the methods that can be used now (the till's buttons, the refund form)
 export const OFFERED_METHODS = METHODS.filter((m) => m.offered);
+
+// the methods that end up in the drawer or banked by the branch (cash-ups, spot checks)
+export const DRAWER_METHODS = METHODS.filter((m) => m.inDrawer !== false);
 
 // the name to show for a saved method value
 export const methodLabel = (value) =>

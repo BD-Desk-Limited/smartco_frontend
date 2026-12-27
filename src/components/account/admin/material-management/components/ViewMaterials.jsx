@@ -14,6 +14,7 @@ import DeleteModal from '@/components/account/common/DeleteModal';
 import SubMenuQuickLinks from './SubMenuQuicklinks';
 import { useAccountArea } from '@/utilities/accountArea';
 import BulkPacks from './BulkPacks';
+import BulkUpdate from '@/components/account/common/bulk-update/BulkUpdate';
 import { usePlan } from '@/utilities/planFeatures';
 
 // admins manage materials here; managers (My materials) only view them and open their details
@@ -32,6 +33,8 @@ const ViewMaterial = ({ pageDescription }) => {
   const [selectedMaterialType, setSelectedMaterialType] = React.useState('');
   const [exportContent, setExportContent] = React.useState(false);
   const [bulkPacks, setBulkPacks] = React.useState(false);
+  const [bulkUpdate, setBulkUpdate] = React.useState(false);
+  const [reload, setReload] = React.useState(0);
   const plan = usePlan();
   const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -57,7 +60,7 @@ const ViewMaterial = ({ pageDescription }) => {
       }
     };
     fetchAllMaterials();
-  }, []);
+  }, [reload]);
 
   React.useEffect(() => {
     const filtered =
@@ -282,6 +285,16 @@ const ViewMaterial = ({ pageDescription }) => {
                     </Link>
                   </button>
                 )}
+                {!manager && (
+                  <button
+                    type="button"
+                    className="h-8 px-2 border border-gray-border rounded-md flex flex-row items-center text-text-black gap-1"
+                    onClick={() => setBulkUpdate(true)}
+                    title="Change names, categories, units, descriptions and barcodes of many materials from a spreadsheet"
+                  >
+                    Bulk update
+                  </button>
+                )}
                 {(!plan.name || plan.has('pack_sizes')) && (
                   <button
                     type="button"
@@ -434,6 +447,17 @@ const ViewMaterial = ({ pageDescription }) => {
         </div>
       </div>
 
+      {bulkUpdate && (
+        <BulkUpdate
+          kind="materials"
+          title="Bulk update materials"
+          noun="material"
+          items={allMaterials}
+          selected={selectedMaterials}
+          onClose={() => setBulkUpdate(false)}
+          onSaved={() => setReload((n) => n + 1)}
+        />
+      )}
       {bulkPacks && (
         <BulkPacks
           materials={allMaterials}

@@ -13,6 +13,7 @@ import {
   FaMoneyCheckAlt,
   FaUserClock,
   FaReceipt,
+  FaStore,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -66,7 +67,7 @@ export const ADMIN_MENU = [
     link: '/purchases',
     label: 'Purchases and Supply',
     shortLabel: 'Purchases',
-    requiredAccess: '',
+    requiredAccess: 'Purchases_And_Supply',
     mobileTab: true,
   },
   {
@@ -77,7 +78,7 @@ export const ADMIN_MENU = [
     label: 'Inter-Branch Transfers',
     shortLabel: 'Transfers',
     feature: 'transfers',
-    requiredAccess: '',
+    requiredAccess: 'Inter-Branch_Transfers',
     mobileTab: true,
   },
   {
@@ -104,7 +105,7 @@ export const ADMIN_MENU = [
     ActiveIcon: FaShoppingBag,
     link: '/product-management',
     label: 'My Products',
-    requiredAccess: 'Product_Management',
+    requiredAccess: 'Products_Management',
   },
   {
     name: 'materials-management',
@@ -123,11 +124,23 @@ export const ADMIN_MENU = [
     requiredAccess: 'Users_Management',
   },
   {
+    // the store in the customer app: what is listed, and the links to each branch (Pro)
+    name: 'online-store',
+    Icon: FaStore,
+    ActiveIcon: FaStore,
+    link: '/online-store',
+    label: 'Online Store',
+    shortLabel: 'Store',
+    feature: 'online_store',
+    requiredAccess: 'Online_Store_Management',
+  },
+  {
     name: 'tax-management',
     Icon: FaPercent,
     ActiveIcon: FaPercent,
     link: '/tax-management',
     label: 'Tax Management',
+    requiredAccess: 'Tax_Management',
   },
   {
     name: 'branch-management',

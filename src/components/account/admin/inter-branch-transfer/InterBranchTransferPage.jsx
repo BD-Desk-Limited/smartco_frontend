@@ -7,7 +7,7 @@ const InterBranchTransferPage = () => {
   const pageDescription = ' ';
 
   // Check if the user has access to this page
-  const accessCheckFailed = useAreaAccess('Inter_Branch_Transfers'); // admins: this access; managers: the manager role
+  const accessCheckFailed = useAreaAccess('Inter-Branch_Transfers'); // admins: this access; managers: the manager role
 
   if (accessCheckFailed) {
     return accessCheckFailed;

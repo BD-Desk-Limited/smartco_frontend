@@ -2,7 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import Spinner from '@/components/account/common/Spinner';
 import DayFilter, { todayRange } from '@/components/account/common/DayFilter';
+import { useConfirm } from '@/components/account/common/ConfirmModal';
 import {
+  approveAllWasteService,
   approveWasteService,
   fetchWasteEntriesService,
   rejectWasteService,
@@ -10,7 +12,8 @@ import {
 
 /*
   The latest waste entries (staff: what they recorded; managers: their branches). A branch manager
-  approves (the stock comes off) or rejects (with a reason) what staff recorded, right here.
+  approves (the stock comes off) or rejects (with a reason) what staff recorded, right here; with
+  several waiting, "Approve all" approves every one shown.
   version: bump it to reload (after recording one). detailLink(entry): where an entry opens, if any.
   byDay: a date filter, today at first (staff: so the list does not grow without end).
 */
@@ -41,6 +44,7 @@ const WasteEntryList = ({
   const [busy, setBusy] = useState(null);
   const [rejecting, setRejecting] = useState(null); // { id, note }
   const [message, setMessage] = useState(null);
+  const [confirm, confirmModal] = useConfirm();
 
   const key = `${version}_${reload}_${byDay ? `${range.from}_${range.to}` : ''}`;
   useEffect(() => {
@@ -74,6 +78,26 @@ const WasteEntryList = ({
     }
   };
 
+  const waiting = (rows || []).filter((w) => w.canReview);
+  const approveAll = async () => {
+    const ok = await confirm({
+      title: 'Approve all',
+      message: `Approve ${waiting.length} waste entries? Each comes off the stock now.`,
+      confirmText: `Approve ${waiting.length}`,
+      cancelText: 'Cancel',
+    });
+    if (!ok) return;
+    setBusy('all');
+    setMessage(null);
+    const response = await approveAllWasteService(waiting.map((w) => w._id));
+    setBusy(null);
+    setMessage({
+      error: Boolean(response.error || response.data?.failed?.length),
+      text: response.error || response.message,
+    });
+    setReload((n) => n + 1);
+  };
+
   const filter = byDay && (
     <DayFilter value={range} onChange={setRange} dark={dark} />
   );
@@ -100,7 +124,18 @@ const WasteEntryList = ({
 
   return (
     <div className="flex flex-col gap-2">
+      {confirmModal}
       {filter}
+      {waiting.length > 1 && (
+        <button
+          type="button"
+          onClick={approveAll}
+          disabled={busy !== null}
+          className="self-start h-9 px-4 rounded-md bg-brand-green text-white text-sm disabled:opacity-50"
+        >
+          {busy === 'all' ? 'Approving…' : `Approve all (${waiting.length})`}
+        </button>
+      )}
       {message && (
         <p
           role="status"

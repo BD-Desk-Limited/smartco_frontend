@@ -16,6 +16,7 @@ import UsersManagementSidebar from '../UsersManagementSidebar';
 import ErrorModal from '@/components/account/common/ErrorModal';
 import SuccessModal from '@/components/account/common/SuccessModal';
 import Image from 'next/image';
+import TemplateDownloadButton from '@/components/account/common/TemplateDownloadButton';
 import PageDescription from '@/components/account/common/PageDescription';
 
 const BulkUserUpload = ({ pageDescription }) => {
@@ -404,23 +405,13 @@ const BulkUserUpload = ({ pageDescription }) => {
                 </button>
               ) : (
                 <div className="w-full flex flex-row flex-wrap justify-center gap-3 md:gap-5 text-sm">
-                  <a
-                    onClick={() => {
+                  <TemplateDownloadButton
+                    kind="users"
+                    onDone={() => {
                       setFile(null);
                       setError('');
                     }}
-                    href="/documents/smartco_users_upload_sheet.xlsx"
-                    download
-                    className="bg-brand-blue text-text-white rounded-md px-5 py-2 flex flex-row justify-center items-center gap-2 hover:bg-blue-shadow5"
-                  >
-                    <Image
-                      src="/assets/download.png"
-                      width={15}
-                      height={15}
-                      alt="Download"
-                    />
-                    Download Template
-                  </a>
+                  />
                   <button
                     onClick={() => {
                       setFile(null);

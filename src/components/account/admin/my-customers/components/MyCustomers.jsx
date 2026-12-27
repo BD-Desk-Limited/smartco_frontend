@@ -1,6 +1,12 @@
 import Header from '@/components/account/admin/shell/AdminHeader';
 import React, { useState, useEffect } from 'react';
-import { FaSearch, FaFilter, FaHome, FaSort } from 'react-icons/fa';
+import {
+  FaSearch,
+  FaFilter,
+  FaHome,
+  FaSort,
+  FaFileImport,
+} from 'react-icons/fa';
 import SubHeader from '../../shell/SubHeader';
 import SideBar from '../../shell/SideBar';
 import MY_CUSTOMER_SUBMENUS from './MY_CUSTOMER_SUBMENUS';
@@ -18,6 +24,7 @@ import { useRouter } from 'next/navigation';
 import FilterSheet from '@/components/account/admin/ui/FilterSheet';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 import { useAccountArea } from '@/utilities/accountArea';
+import BulkImport from '@/components/account/common/bulk-update/BulkImport';
 
 const SORT_OPTIONS = [
   { value: 'name', label: 'Name (A-Z)' },
@@ -46,6 +53,7 @@ const MyCustomers = ({ pageDescription }) => {
   const [loading, setLoading] = useState(true);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [importing, setImporting] = useState(false);
   const Router = useRouter();
 
   const onChangeFilter = (field, value) =>
@@ -141,6 +149,17 @@ const MyCustomers = ({ pageDescription }) => {
         </div>
         <div className="flex flex-col h-full w-full relative">
           <div className="bg-white p-3 md:p-5 mx-2 md:mx-5 mt-2 mb-6 rounded-md h-full flex flex-col gap-5">
+            {userBranches.length > 0 && (
+              <div className="flex justify-end -mb-2">
+                <button
+                  type="button"
+                  onClick={() => setImporting(true)}
+                  className="h-9 px-4 rounded-md border border-brand-blue text-brand-blue text-sm flex items-center gap-2"
+                >
+                  <FaFileImport className="text-xs" /> Import customers
+                </button>
+              </div>
+            )}
             {/* filters: inline from md up, a bottom sheet on phones */}
             <FilterSheet
               activeCount={
@@ -347,6 +366,17 @@ const MyCustomers = ({ pageDescription }) => {
             onClose={() => setSelectedCustomer(null)}
           />
         </div>
+      )}
+
+      {importing && (
+        <BulkImport
+          kind="customers"
+          title="Import customers"
+          noun="customer"
+          branches={userBranches}
+          onClose={() => setImporting(false)}
+          onSaved={() => setSelectedFilters((f) => ({ ...f }))}
+        />
       )}
     </div>
   );
