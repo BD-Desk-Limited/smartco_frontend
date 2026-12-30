@@ -25,6 +25,8 @@ import { commaNumberFormat } from '@/utilities/numbersUtils';
 import { methodLabel } from '@/utilities/paymentMethods';
 import { usePlan } from '@/utilities/planFeatures';
 import OnlineOrdersTab from './OnlineOrdersTab';
+import KitchenTicketsTab from './KitchenTicketsTab';
+import { kitchenTicketsService } from '@/services/screenServices';
 
 // the tab to open on (an online order pop-up asks for 'online'); read once
 export const SCHEDULED_TAB_KEY = 'smartco.till.scheduledTab';
@@ -61,6 +63,7 @@ const InStoreScheduledOrders = ({
   lightThemeStyle,
   darkThemeStyle,
   mode,
+  onCount,
 }) => {
   const { showNotification } = useNotification();
   const { user } = useAuth();
@@ -100,6 +103,9 @@ const InStoreScheduledOrders = ({
           );
           if (response.data) {
             setScheduledOrdersForToday(response.data);
+            // today's: the In-store tab's count
+            if (shownFrom === today && shownTo === today)
+              onCount?.(response.data.length || 0);
           } else if (response.error) {
             showNotification('error', 'Error', response.error, 4000);
           }
@@ -118,7 +124,7 @@ const InStoreScheduledOrders = ({
     };
 
     fetchScheduledOrders();
-  }, [workBranch?._id, shownFrom, shownTo, showNotification]);
+  }, [workBranch?._id, shownFrom, shownTo, today, onCount, showNotification]);
 
   const filteredOrders = scheduledOrdersForToday?.filter((order) => {
     const lowerSearchTerm = searchTerm.toLowerCase();
@@ -531,21 +537,68 @@ const InStoreScheduledOrders = ({
   );
 };
 
+// a tab's count (red when something needs answering now)
+const TabCount = ({ n, urgent = false }) =>
+  n > 0 ? (
+    <span
+      className={`ml-1.5 inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white ${urgent ? 'bg-error animate-pulse' : 'bg-error'}`}
+    >
+      {n}
+    </span>
+  ) : null;
+
 /*
   Scheduled orders at the till: In-store (orders scheduled at the till) and, with the online store
-  (Pro), Online (paid online orders waiting to be collected; OnlineOrdersTab).
+  (Pro), Online (paid online orders waiting to be collected; OnlineOrdersTab). Each tab shows its
+  count: In-store today's orders (from its list, once it has loaded at the till; then kept), Online
+  the same number as the button's badge (OnlineOrderAlerts: due soon, to accept, at the counter).
+  With self-service screens (Premium), Kitchen: till sales sent to the kitchen screen
+  (KitchenTicketsTab), its count the tickets ready to hand over.
 */
 const ScheduledOrdersForToday = (props) => {
-  const { setActiveMenuItem } = props;
+  const {
+    setActiveMenuItem,
+    workBranch,
+    onlineDueCount = 0,
+    onlineAttention,
+  } = props;
   const plan = usePlan();
+  // today's in-store orders: fetched here too, so the count shows on the Online tab as well
+  const [inStoreCount, setInStoreCount] = React.useState(0);
+  React.useEffect(() => {
+    let alive = true;
+    const day = localYmd();
+    if (!workBranch?._id) return undefined;
+    getOrdersForTodayByBranchIdService(workBranch._id, { from: day, to: day })
+      .then((r) => alive && r?.data && setInStoreCount(r.data.length || 0))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [workBranch?._id]);
   const online = !plan.name || plan.has('online_store');
+  const kitchen = Boolean(plan.name) && plan.has('self_service');
+  const [kitchenReady, setKitchenReady] = React.useState(0);
+  React.useEffect(() => {
+    let alive = true;
+    if (!kitchen || !workBranch?._id) return undefined;
+    kitchenTicketsService(workBranch._id)
+      .then((r) => alive && r?.data && setKitchenReady(r.data.ready.length))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [kitchen, workBranch?._id]);
   const [tab, setTab] = React.useState(() => {
     if (typeof window === 'undefined') return 'in-store';
     const asked = sessionStorage.getItem(SCHEDULED_TAB_KEY);
     sessionStorage.removeItem(SCHEDULED_TAB_KEY);
     return asked === 'online' ? 'online' : 'in-store';
   });
-  const shown = online ? tab : 'in-store';
+  const shown =
+    (tab === 'online' && online) || (tab === 'kitchen' && kitchen)
+      ? tab
+      : 'in-store';
   const tabClass = (key) =>
     `px-4 py-1.5 rounded-t-md text-sm font-semibold border-b-2 ${
       shown === key
@@ -563,7 +616,7 @@ const ScheduledOrdersForToday = (props) => {
           <FaChevronLeft className="inline-block mr-1" />
           Back
         </button>
-        {online && (
+        {(online || kitchen) && (
           <div role="tablist" className="flex gap-1 ml-4">
             <button
               type="button"
@@ -573,24 +626,45 @@ const ScheduledOrdersForToday = (props) => {
               onClick={() => setTab('in-store')}
             >
               In-store
+              <TabCount n={inStoreCount} />
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={shown === 'online'}
-              className={tabClass('online')}
-              onClick={() => setTab('online')}
-            >
-              Online
-            </button>
+            {online && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={shown === 'online'}
+                className={tabClass('online')}
+                onClick={() => setTab('online')}
+              >
+                Online
+                <TabCount n={onlineDueCount} urgent={onlineAttention} />
+              </button>
+            )}
+            {kitchen && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={shown === 'kitchen'}
+                className={tabClass('kitchen')}
+                onClick={() => setTab('kitchen')}
+              >
+                Kitchen
+                <TabCount n={kitchenReady} />
+              </button>
+            )}
           </div>
         )}
       </div>
       <div className="flex-1 min-h-0 p-1">
         {shown === 'online' ? (
           <OnlineOrdersTab {...props} />
+        ) : shown === 'kitchen' ? (
+          <KitchenTicketsTab
+            workBranch={workBranch}
+            onCount={setKitchenReady}
+          />
         ) : (
-          <InStoreScheduledOrders {...props} />
+          <InStoreScheduledOrders {...props} onCount={setInStoreCount} />
         )}
       </div>
     </div>

@@ -170,11 +170,11 @@
       <table class="meta">
         <tr>
           <td><b>Version</b></td>
-          <td>2.15</td>
+          <td>2.42</td>
         </tr>
         <tr>
           <td><b>Date</b></td>
-          <td>23 December 2026</td>
+          <td>30 December 2026</td>
         </tr>
         <tr>
           <td><b>Covers</b></td>
@@ -221,7 +221,8 @@
         <li><a href="#c20">Online store</a></li>
         <li><a href="#c21">Troubleshooting: quick answers</a></li>
         <li><a href="#c22">What only SmartCo can do</a></li>
-        <li><a href="#c23">Change log</a></li>
+        <li><a href="#c23">Screens: kitchen, kiosk and waiting</a></li>
+        <li><a href="#c24">Change log</a></li>
       </ol>
       <div class="note">
         <b>How to use this booklet.</b> Each chapter says what a feature does,
@@ -283,7 +284,8 @@
           <td>SmartCo internal app</td>
           <td>SmartCo staff</td>
           <td>
-            Being built: complaints, disputes and holding online-store payouts
+            Complaints (customers' and businesses'), conversations, ratings,
+            refunds and holding online-store payouts
           </td>
         </tr>
       </table>
@@ -667,8 +669,9 @@
           <td>
             Onboarding and priority support; menu engineering and profit
             forecasting (Menu Engineering, Price-change Impact, Margin Forecast,
-            Product Comparison, Pricing Check); customer behaviour and
-            forecasting (coming)
+            Product Comparison, Pricing Check); SmartCo Supplier, an app
+            for suppliers (coming); the kitchen screen, self-service kiosk and
+            waiting screen (chapter 23)
           </td>
         </tr>
       </table>
@@ -1810,7 +1813,9 @@
           <b>Cashier scorecard:</b> sales per hour, basket, margin, service,
           voids, discounts, customers registered, cash accuracy; an overall
           score where 50 is the branch's middle, with flags. Admins set the
-          weights, the minimum orders and the cash flag amount.
+          weights, the minimum orders and the cash flag amount. Kiosk orders
+          handed over without a code are listed apart (not scored; chapter
+          23).
         </li>
         <li>
           <b>Production scorecard:</b> yield against the recipe, rejections,
@@ -1831,9 +1836,18 @@
           counted on the day they paid. What customers paid (with the service
           fee, when the branch passes Paystack's fee on), Paystack's fee, what
           goes to the store's bank; collected, still to collect, refunded (and
-          why), checkouts started but never paid, problems reported. By
-          branch, day, product and the pick-up hours customers choose, and the
-          order list (exportable).
+          why), checkouts started but never paid, how many problems were
+          reported. By branch, day, product and the pick-up hours customers
+          choose, and the order list (exportable).
+        </li>
+        <li>
+          <b>Customer problems:</b> problems customers reported to SmartCo
+          customer care about online orders, counted on the day reported. How
+          many were reported, open, resolved and closed as not upheld; what
+          went wrong; by branch; and the list (order, branch, when, problem,
+          where it stands, SmartCo's reply once closed; exportable, the newest
+          500). Never the customer's own words or contact details. Managers see
+          their own branches.
         </li>
         <li>
           <b>Rewards used online:</b> money off (already taken off what was
@@ -1879,8 +1893,63 @@
           production staff have no bell: they get pop-ups at the till.
         </li>
         <li>
+          Customer problems on online orders (Pro) go to the branch's managers
+          only: when one is reported and when SmartCo closes it.
+        </li>
+        <li>
           @tags in messages (stock issues, stock count sheets, transfers, cash
           declarations) notify the person tagged.
+        </li>
+      </ul>
+      <h3>Help: the Chatbox (complaints to SmartCo)</h3>
+      <ul>
+        <li>
+          Businesses tell SmartCo about a problem in the <b>Chatbox</b>: the
+          headset button at the top of every admin and manager page
+          (<b>Help</b>), or the chat button on the welcome page. Home shows
+          <b>Resolved</b> and <b>Pending</b> complaints (with counts) and
+          <b>New Complaint</b>.
+        </li>
+        <li>
+          A new complaint has the branch (an admin may choose "the whole
+          business"), what it is about (the till, stock, reports, plans and
+          billing, signing in, online store, something else), a title, what
+          happened, and up to 5 photos or PDFs of 5MB each.
+        </li>
+        <li>
+          <b>Signed in:</b> admins see all of the business's complaints;
+          managers see their own branches' and the ones they sent. SmartCo's
+          replies come on the bell and by email.
+        </li>
+        <li>
+          <b>On the welcome page, without signing in</b> (only on a device the
+          business trusts): the sender gives their name and an email or phone.
+          The complaint reaches SmartCo marked <b>unverified</b>, and every
+          admin of the business is asked on the bell to confirm it: "Yes, it's
+          ours" or "Not from us" (then nobody can write on it). The device
+          keeps its own complaints; SmartCo's replies come by email with a
+          private link that opens the conversation on any device.
+          <b>Clear chat history</b> only takes it off that device.
+        </li>
+        <li>
+          The conversation shows SmartCo care's agent by name, read ticks,
+          "Typing…", and whether someone in care is online now (otherwise "we
+          usually reply within a few hours"). It is not live chat.
+        </li>
+        <li>
+          A closed complaint shows SmartCo's answer. Writing on it within 7
+          days opens it again; after that, start a new one.
+        </li>
+        <li>
+          <b>Rating:</b> once a complaint is closed, the business is asked "How
+          did SmartCo care do?" (1 to 5 stars and an optional comment), once,
+          for 7 days. The close email says so. Opening it again clears the
+          rating, and it is asked again when closed. A complaint the admin said
+          was "Not from us" can't be rated. The business never sees averages.
+        </li>
+        <li>
+          Help stays open with no plan in force and before setup is finished,
+          so billing and setup problems can always be sent.
         </li>
       </ul>
     </section>
@@ -2366,9 +2435,37 @@
           <b>Reporting a problem:</b> for 48 hours after an order is
           collected, cancelled after paying, or refunded, the customer can
           report a problem (didn't get it, wrong or missing items, quality,
-          charged wrongly, other), once per order. It goes to SmartCo customer
-          care as "open" (care's screen comes later; no emails are sent for
-          these). The customer sees where it stands on the order.
+          charged wrongly, other), once per order. It becomes a case in
+          SmartCo's internal app (chapter 22). The customer sees where it stands
+          on the order ("sent to SmartCo customer care", "looking into it",
+          then resolved or closed with SmartCo's reply). The business sees it
+          in <b>Reports › Online store › Customer problems</b>: the order, the
+          problem, where it stands and SmartCo's reply, never the customer's
+          own words.
+        </li>
+        <li>
+          <b>The conversation with care:</b> under the problem on the order,
+          the customer writes with SmartCo care (their problem shows first,
+          then the agent's name on each reply). Photos and PDFs, up to 5 a
+          message of 5MB each; "Read" or "Sent" under their own messages;
+          "Typing…" when care is writing. A reply comes as a phone notification
+          that opens the order, and the order list shows "New reply" until they
+          read it. They can keep writing while it is open; for 48 hours after
+          it is closed, writing opens it again (they see "looking into it"),
+          after that it is closed for good. The business never sees the
+          conversation.
+        </li>
+        <li>
+          <b>Rating:</b> once the problem is closed, the customer can rate
+          SmartCo care on the order (1 to 5 stars and an optional comment),
+          once, for 7 days. Writing again after closing clears it, and it is
+          asked again when closed. The business never sees ratings.
+        </li>
+        <li>
+          The <b>branch's managers</b> (not admins) get a bell notification when
+          a customer reports a problem and when SmartCo closes it (resolved or
+          not upheld, with the reply). It opens the Customer problems report
+          for that branch.
         </li>
         <li>
           Until it is collected, a paid order is money held for the customer,
@@ -2380,7 +2477,10 @@
         <li>
           <b>Scheduled orders</b> at the sales point has two tabs:
           <b>In-store</b> (orders scheduled at the till, as before) and
-          <b>Online</b> (with the online store on the plan).
+          <b>Online</b> (with the online store on the plan). Each tab shows its
+          own count: In-store today's open orders, Online the same number as
+          the button's badge (due soon, to accept, at the counter), pulsing
+          red when an order is waiting for an answer.
         </li>
         <li>
           The Online tab has four lists: <b>Waiting</b> (paid, soonest
@@ -2684,13 +2784,50 @@
         </li>
         <li>
           Payouts are automatic: Paystack pays the account, less the service fee
-          when the store pays it (Store settings). SmartCo's own cut is 0%.
+          when the store pays it (Store settings), and less SmartCo's fee when
+          SmartCo charges one (none today). The Payouts tab says which ("SmartCo
+          takes no fee", or the percentage), and Online sales shows SmartCo's
+          fee beside the service charge only when there is one. SmartCo earns
+          only on orders that go through: it gives its fee back on anything
+          refunded, whoever was at fault.
         </li>
         <li>
           <b>Payouts on hold:</b> SmartCo can hold a store's payouts (for a
           dispute). A held account keeps its hold if changed, and a held branch
           can't switch back to the company account. The page says "Payouts are
-          on hold by SmartCo support".
+          on hold by SmartCo support". The business is not told on the bell.
+          Holding the company account holds every branch without an account of
+          its own.
+        </li>
+        <li>
+          <b>Refunded by SmartCo:</b> money SmartCo care gives back from a
+          reported problem goes to how the customer paid (Paystack; banks can
+          take a few working days). The customer is told on their phone and
+          sees it under the problem on the order. The business sees it on the
+          problem's row in <b>Customer problems</b>, and the total for the
+          period. It does not change the sale in the business's sales reports.
+        </li>
+        <li>
+          <b>Refunds owed to SmartCo:</b> Paystack takes every refund on an
+          online order (couldn't book, no-show, cancelled, and care refunds)
+          from SmartCo's Paystack account, never from the store's. So the
+          business owes SmartCo what was refunded, and SmartCo takes it back by
+          itself out of the business's next online payments (up to the whole of
+          the business's share of each one) until it is paid. Nothing is taken
+          from its bank directly. Admins see it on the Online store page,
+          <b>Payouts tab</b>: Owed, Taken back, Still due and the history. The
+          <b>Online sales</b> report shows "To your bank" already less what was
+          taken back, with the amount and what is still due.
+        </li>
+        <li>
+          <b>Paystack keeps its charge on a refund.</b> Who bears it: the
+          customer when they cancelled or didn't collect (they get it back less
+          the charge); the business when the order couldn't be served (closed,
+          time full or passed); on a care refund, care decides from the outcome
+          of the case. Whoever is at fault pays only Paystack's charge, never
+          SmartCo's cut. The checkout says so in one line, and it is in the terms
+          and conditions. If a business asks why less reached its bank, point
+          them to the Payouts tab.
         </li>
       </ul>
       <h3>Membership cards and rewards online</h3>
@@ -2748,13 +2885,6 @@
       </p>
       <h3>Coming next</h3>
       <ol>
-        <li>
-          SmartCo's internal app: SmartCo care handles customers' reported
-          problems (disputes) and refunds there, and can put a store's payouts
-          on hold or switch them to manual. Until then, problems reported by
-          customers are recorded and counted in the Online sales report, but
-          are answered by SmartCo outside the app.
-        </li>
         <li>
           Going live with real payments (SmartCo's own setup: live Paystack
           keys and the webhook).
@@ -2970,11 +3100,12 @@
         </li>
         <li>
           <b>Holding online-store payouts</b> during a dispute (manual payout):
-          coming in SmartCo's internal app.
+          coming in SmartCo's internal app (below).
         </li>
         <li>
           <b>Complaints and disputes</b> from customers of online stores: coming
-          in SmartCo's internal app.
+          in SmartCo's internal app, where a lead gives each case to a care
+          staff member.
         </li>
         <li>
           <b>Plans, prices, trial, grace and refund windows</b>: set by SmartCo
@@ -2986,16 +3117,1003 @@
         sale missing after the till synced, or a business that can't sign in at
         all while a plan is in force.
       </div>
+
+      <h3>SmartCo's internal app</h3>
+      <p>
+        The app SmartCo's own staff use (never businesses or customers). It has
+        its own address and its own sign-in: a business's console account never
+        works there, and a staff account never works in the console. It can be
+        installed on a computer or phone like an app (<b>Install app</b> in its
+        menu), but it never keeps staff, customer or business information on the
+        device: without a connection it shows "You're offline".
+      </p>
+      <table>
+        <tr>
+          <th>Role</th>
+          <th>Can</th>
+        </tr>
+        <tr>
+          <td>Head</td>
+          <td>
+            One person only. Manages everyone, adds leads, places a lead under
+            another lead (levels), makes a lead care staff again, and gives or
+            takes back the leads' permissions. The head can't be switched off or
+            reset in the app (engineering does that).
+          </td>
+        </tr>
+        <tr>
+          <td>Lead</td>
+          <td>
+            Runs a named team: everyone below them. Adds care staff to their
+            team, renames them, resets a sign-in, switches them off, names their
+            team, sees their team's activity. With cases, gives each case to a
+            care member.
+          </td>
+        </tr>
+        <tr>
+          <td>Care</td>
+          <td>
+            Handles the cases given to them, customers' and businesses' (the
+            <b>Business inbox</b> in the menu lists the business cases).
+          </td>
+        </tr>
+      </table>
+      <ul>
+        <li>
+          <b>Levels</b>: a lead with leads below them is a level 2 lead (and so
+          on). Only the head places a lead under another lead, so that someone can
+          look after other leads while the head is away.
+        </li>
+        <li>
+          <b>Permissions</b> (given only by the head, and only for the people
+          below the lead): <b>Make leads</b> turns a care member into a lead with
+          an empty team, placed directly under the lead one level above their
+          lead; <b>Move staff</b> moves care staff between the teams below them.
+          A lead can't give permissions to anyone.
+        </li>
+        <li>
+          <b>A lead made care staff or switched off</b>: their people move up to
+          the lead above them (or to No team / under the head) and keep their own
+          level.
+        </li>
+        <li>
+          <b>Staff › Organogram</b> shows the head, the leads in their levels with
+          their team names, care staff under their lead and No team. People can be
+          dragged onto a lead to move them, or tapped and moved with
+          <b>Move to…</b>.
+        </li>
+        <li>
+          <b>Signing in</b> takes the email, the password and a 6-digit code
+          from an authenticator app on the staff member's phone (Google or
+          Microsoft Authenticator, 1Password…). The authenticator is set up at
+          the first sign-in by scanning a QR code.
+        </li>
+        <li>
+          <b>A new staff member</b> gets a one-time password, shown once. Pass it
+          on privately, never by email. At the first sign-in they set up the
+          authenticator and choose their own password (at least 12 characters,
+          letters and numbers).
+        </li>
+        <li>
+          <b>Five wrong passwords</b> lock the account for 15 minutes. Five wrong
+          codes and the sign-in starts again.
+        </li>
+        <li>
+          <b>Sessions</b> last for that browser tab only: closing the tab signs
+          out, and so do 2 hours without use or 12 hours after signing in.
+          Changing the password signs out everywhere else.
+        </li>
+        <li>
+          <b>A lost phone or forgotten password</b>: their lead (or the head) uses
+          <b>Reset sign-in</b> with a reason. They get a new one-time password and
+          set up the authenticator again.
+        </li>
+        <li>
+          <b>Someone leaving</b>: <b>Switch off</b>. They are signed out at once
+          and can't sign in. Staff are never deleted, so the activity record
+          keeps their name.
+        </li>
+        <li>
+          <b>The activity record</b> lists every sign-in, failed sign-in, staff
+          change, move and permission change, with who, when and from which
+          address. The head sees all of it; a lead sees their team's.
+        </li>
+      </ul>
+
+      <h4>Cases (customers' problems and businesses' complaints)</h4>
+      <ul>
+        <li>
+          Every problem a customer reports on an online order becomes a
+          <b>case</b> with a number, a priority and a status: <b>Open</b> (nobody
+          has it), <b>Pending</b> (being worked on), <b>Escalated</b>,
+          <b>Resolved</b>, <b>Rejected</b>.
+        </li>
+        <li>
+          <b>Priority</b> is set by itself: <b>High</b> for "charged wrongly" or
+          "didn't get it" on an order of 50,000 or more; <b>Medium</b> for those
+          below it, wrong or missing items and quality; <b>Low</b> for anything
+          else. Leads can change it.
+        </li>
+        <li>
+          New cases wait in <b>New</b>. A lead takes a case for their team or
+          gives it straight to one of their care staff; the head can give a case
+          to anyone and move it to any team. A care member can <b>pick up</b> an
+          unassigned case in their own lead's team.
+        </li>
+        <li>
+          <b>New-case notices:</b> the moment a customer reports a problem or a
+          business sends a complaint, its case is made and every lead and the
+          head who is online is told on the bell (the case number, the reason
+          or the business's subject, and the business; never the customer's
+          details). High-priority cases are emailed too. Once someone takes or
+          assigns the case, the others' notices about it are marked read.
+        </li>
+        <li>
+          <b>Online / Offline</b> (everyone's own switch, in the top bar beside
+          the bell, on computers and phones): offline, you aren't told about
+          new cases and no notice is emailed to you, though notices still wait
+          on your bell. Going offline asks first. Every switch is in the
+          activity record ("Went offline", "Went online"), and the Staff page
+          shows who is offline. If every lead is offline, new cases just wait in
+          New.
+        </li>
+        <li>
+          <b>The menu:</b> the Cases list (All cases, Mine, New and the rest)
+          folds in with the arrow beside Cases; the browser remembers it. On a
+          computer, a folded menu opens over the page when the pointer rests on
+          it and folds back when it leaves; the arrow at its top keeps it open.
+        </li>
+        <li>
+          <b>A case's page</b> (on a computer): the top (case number, the
+          customer and business, and the buttons) stays put, and the two
+          columns scroll on their own, so "Who has it" stays in view while you
+          read the problem, the conversation or the order. The Cases list (and
+          the Business inbox) works the same way: the title, search and filters
+          stay put, and the rows scroll under the column headings. On Payouts
+          the title and any message stay put and the sections scroll under
+          them. Ratings, Staff and Activity do the same: the title, dates,
+          filters or tabs stay put and the rest scrolls.
+        </li>
+        <li>
+          <b>Escalate</b> (with a reason) sends a case to the person's own lead
+          (or the head). Being given a case and having one escalated to you both
+          show on the bell and come by email.
+        </li>
+        <li>
+          <b>Resolve</b> or <b>Reject</b> needs the reply the customer will see
+          on their order; the branch's managers are told on their bell (they
+          see the reply, not the customer's words). A lead can <b>reopen</b> a
+          closed case. <b>Notes</b> on a
+          case are for staff only.
+        </li>
+        <li>
+          The case shows the customer's problem in their words, the order as they
+          paid for it (items, amounts, refund, times) and who has it. Care staff
+          see the customer's name only, never their phone or email.
+        </li>
+        <li>
+          The <b>Dashboard</b> shows Mine, Open, Pending, Resolved this month and
+          Escalated, and the latest cases. <b>Cases</b> has search, filters
+          (customer or business, priority, status, dates) and <b>Export</b> (a
+          spreadsheet of the cases shown). A blue dot marks a case with a new
+          message from them.
+        </li>
+        <li>
+          <b>Business cases</b> are complaints from businesses using SmartCo,
+          sent from the console's Chatbox (Help, or the welcome page; chapter
+          19). Till, signing in and billing complaints come in as High; other
+          topics Medium; "something else" Low.
+          They show who wrote (name, email, phone: the business's own staff),
+          the topic and whether they were signed in. One sent without signing
+          in is marked <b>Unverified</b> and the business's admin is told:
+          don't change their account, plan or billing until an admin confirms
+          it. When the admin answers, the case gets a note ("confirmed" or
+          "said it did NOT come from the business") and whoever has it is told.
+          Your messages reach the business on its bell (when sent signed in)
+          and by email with its private link.
+        </li>
+        <li>
+          <b>The conversation</b> on each case is with the person who
+          complained (the customer, or the business). Only the person working
+          the case, a lead above them, the lead it is escalated to and the head
+          can write, and only while it is open. Photos (JPG, PNG, WebP) and
+          PDFs can be attached, up to 5 a message of 5MB each; files are
+          checked for what they really are and are never public. Ticks show
+          sent (one) and read (two, green); "typing…" shows when they are
+          writing. The newest message is checked every few seconds. A new
+          message from them shows on the bell of whoever has the case (and
+          comes by email), once until they have read it. Notes stay staff only.
+          "Start with a greeting" fills in the usual opening with your name.
+        </li>
+        <li>
+          On a <b>customer</b> case the customer writes from the order in the
+          customer app. Your messages reach them as a phone notification, and
+          the order shows "New reply". Closing sends them the outcome and your
+          reply the same way. They can write again up to 48 hours after it is
+          closed, which reopens the case (with a note); a business can reopen
+          within 7 days.
+        </li>
+        <li>
+          <b>Ratings:</b> after a case is closed, the customer or business may
+          rate it once within 7 days (1 to 5 stars, optional comment). The case
+          shows its rating and who it was for (the person who had it). A rating
+          of 1 or 2 stars goes on the bell (and by email) of that person's lead,
+          or the head. Reopening a case clears its rating. <b>Ratings</b> in the
+          menu (leads and the head only) shows the average, the stars given,
+          each person's count and average, and the latest comments for chosen
+          dates: a lead sees themselves and everyone below them, the head
+          everyone. Care members see only each case's own rating, never
+          averages. Businesses never see averages.
+        </li>
+        <li>
+          <b>Refunds and payouts</b> (customer cases, beside the case): what was
+          paid, refunded with the order, refunded by SmartCo, and what is left.
+          <b>Refund</b> sends part or all of what is left (quick buttons: all
+          that is left, an item, one of an item) through Paystack, with a reason
+          kept for staff; the customer is told. A care member refunds up to
+          ₦5,000 (INTERNAL_CARE_REFUND_LIMIT) themselves; more goes to their
+          lead to approve or decline (both sides are told on the bell). Each
+          refund shows its state (waiting for a lead, sent, failed, declined)
+          and Paystack's progress. If the order's own refund failed, it counts as
+          left to refund. Refunds stop when the case is closed (reopen it).
+        </li>
+        <li>
+          <b>Who pays Paystack's charge</b> (you choose on every refund, from
+          the outcome of the case; Paystack keeps its charge on refunds):
+          <b>The business</b> (its fault; the default): the customer gets it
+          all, the business pays it all back. <b>The customer</b> (partly
+          theirs): they get it less the charge on that amount; the business pays
+          back what they got. <b>SmartCo</b> (our mistake): the customer gets
+          it all; the business pays back all but the charge. The dialog shows
+          what the customer gets and what the business pays back before you
+          send. SmartCo's own cut on the refunded amount (0% today) is always
+          given back, so it comes off what the business pays back. The case shows the choice on each refund, and how much the
+          business already owes SmartCo for refunds.
+        </li>
+        <li>
+          <b>Refunds owed</b> (Payouts page, leads and the head): every business
+          that owes SmartCo for refunds, with Owed, Taken back, Let go and Still
+          due, and its history. It comes back by itself out of the business's
+          next online orders. Only the head can <b>Let go</b> part or all of a
+          debt, with a note (kept for staff; the business sees only "Let go by
+          SmartCo"). SmartCo must keep enough in its own Paystack balance to pay
+          refunds before they come back.
+        </li>
+        <li>
+          <b>Holding payouts:</b> leads and the head hold the payout account the
+          branch is paid through (its own, or the company's: then every branch
+          without its own too). Paystack then pays it only by hand until it is
+          released. Care members ask their lead instead. Closing a case that holds
+          payouts reminds you they are still held. <b>Payouts</b> in the menu
+          (leads and the head) lists every held account with its case and the
+          refunds and holds waiting for you to approve. The head releases any
+          hold; a lead the ones held from cases they look after. Every refund
+          and hold is in the activity record.
+        </li>
+      </ul>
     </section>
 
     <!-- ============================================================ -->
     <section class="chapter" id="c23">
-      <h2>23. Change log</h2>
+      <h2>23. Screens: kitchen, kiosk and waiting — Premium</h2>
+      <h3>What it does</h3>
+      <p>
+        A branch can run three kinds of screen. None of them uses a person's
+        account: each device is signed in once as that branch's screen, with
+        the business name and a code a manager makes, and it stays signed in
+        until a manager signs it out.
+      </p>
+      <table>
+        <tr>
+          <th>Screen</th>
+          <th>Who looks at it</th>
+          <th>Where it opens</th>
+          <th>Where it sits</th>
+        </tr>
+        <tr>
+          <td><b>Kitchen screen</b></td>
+          <td>Kitchen staff</td>
+          <td>The SmartCo console, at <b>/screen</b></td>
+          <td>A tablet or monitor at the kitchen pass</td>
+        </tr>
+        <tr>
+          <td><b>Self-service kiosk</b></td>
+          <td>Customers (touch)</td>
+          <td>The customer app, at <b>/screen</b></td>
+          <td>A touch screen or tablet near the door or counter</td>
+        </tr>
+        <tr>
+          <td><b>Waiting screen</b></td>
+          <td>Customers (to look at)</td>
+          <td>The customer app, at <b>/screen</b></td>
+          <td>A TV in the waiting area (its browser, or a stick or laptop)</td>
+        </tr>
+      </table>
+      <p>
+        Built so far: the codes, signing screens in and out, the Screens page,
+        ordering on the kiosk, the kitchen screen's orders and the waiting
+        board (below). The till's made-to-order sales on the kitchen screen
+        come in the next stage. The kiosk and the waiting screen have a
+        <b>Full screen</b> button (top right): tap it once after signing in.
+      </p>
+      <h3>Signing a screen in</h3>
+      <ol>
+        <li>
+          In the console: <b>Screens</b> in the menu (managers: their branch;
+          admins need Branch management and choose a branch).
+        </li>
+        <li>
+          Press <b>Make a code</b> on the kind of screen and name it if you
+          like ("Front kiosk"). The code is shown once, with the address to
+          open on the device and the business name to type.
+        </li>
+        <li>
+          On the device, open the address, type the business name and the
+          code, and press Sign in. The screen opens and keeps itself awake.
+        </li>
+      </ol>
+      <ul>
+        <li>
+          A code is 8 letters and digits (like DQG6-U33N), works once, for 30
+          minutes, for one screen. Spaces, dashes and small letters are fine;
+          the business name is checked without capitals or extra spaces.
+        </li>
+        <li>
+          A kitchen code only works in the console, and a kiosk or waiting
+          code only in the customer app. The screen says which app to use.
+        </li>
+        <li>
+          A lost code can't be shown again: cancel it on the Screens page and
+          make another.
+        </li>
+        <li>
+          Up to 20 screens a branch (signed in, and codes not used yet).
+        </li>
+      </ul>
+      <h3>The Screens page</h3>
+      <ul>
+        <li>
+          Each screen shows <b>Online</b> (heard from in the last 2 minutes;
+          the screen checks in every minute), <b>Not heard from</b> (signed in,
+          but switched off or offline), <b>Waiting for sign-in</b> (a code not
+          used yet, with when it runs out), <b>Code ran out</b> or
+          <b>Signed out</b>, with the device ("Chrome on Android") and when it
+          was last heard from.
+        </li>
+        <li>
+          <b>Rename</b>, <b>Sign out</b> (the screen goes back to its sign-in
+          page within a minute) and <b>Cancel code</b>.
+        </li>
+        <li>
+          <b>Log</b>: who made the code, when it was signed in and from what,
+          renamed, signed out. Signed-out screens stay listed for 30 days
+          ("Show signed out").
+        </li>
+        <li>
+          The kitchen screen can also be signed out on the screen itself. The
+          kiosk and the waiting screen can't (customers use them): sign them
+          out from the Screens page.
+        </li>
+      </ul>
+      <h3>Ordering on the kiosk</h3>
+      <p>
+        The kiosk shows the branch's <b>online store menu</b>: the same
+        products, groups, prices, options and "sold out" as the store in the
+        customer app. The branch needs an online store link and products
+        listed online (Online store page); it does not have to be open for
+        online orders. It takes orders while the branch is open (its online
+        store opening hours) and, when shifts are on, while a shift is open
+        with sales open. Otherwise it says it is closed or paused.
+      </p>
+      <p>
+        <b>Kiosk ordering</b> has its own switch on the branch's Online store
+        page (next to the store switch, Premium only). It is on unless turned
+        off, and works whether the online store is on or off: a business can
+        take kiosk orders with its online store off. Off: the kiosk shows
+        "Ordering here is off" over a blurred menu (within 2 minutes), so no
+        one starts an order; it opens again by itself within 30 seconds of
+        being turned back on. Someone already ordering when it was turned off
+        is stopped when they send the order, with the same message.
+      </p>
+      <ol>
+        <li>The customer taps products, picks options, and taps Continue.</li>
+        <li>
+          They type a <b>name</b> (called out and shown when it is ready). A
+          member can type their <b>phone number</b> and tap Find me: they are
+          greeted by first name only, and the order is linked to their
+          customer record (their visit and rewards count). Nothing else about
+          them is shown.
+        </li>
+        <li>
+          They choose how to pay, with both prices shown:
+          <ul>
+            <li>
+              <b>Pay here</b>: card or transfer through Paystack, in a pop-up
+              on the kiosk. The service charge (Paystack's fee) is added and
+              shown. Made as soon as it is paid. Needs the store's payout
+              account (Online store › Payouts); without it the kiosk shows
+              only "Please pay at the counter" (Place my order).
+            </li>
+            <li>
+              <b>Pay at the counter</b>: no service charge. The kiosk says the
+              order is made only after they pay. Not paid within
+              <b>30 minutes</b>: the order runs out (it leaves the till's
+              list). If a till that was offline sends the sale for it later,
+              the order comes back as paid and is made. A day after running
+              out it is deleted.
+            </li>
+          </ul>
+        </li>
+        <li>
+          The end screen shows the <b>order number</b> (K-1234), its
+          6-digit <b>collection code</b> (pay at the counter: at once; pay
+          here: once paid), what to do next, <b>Print receipt</b>,
+          <b>Start a new order</b> and <b>Finish</b>. It asks the customer to
+          tap Finish before leaving, so the next person can't see their
+          number and code (Finish clears the screen). The receipt is sized for an 80 mm till-roll
+          printer (an ordinary printer prints it as a narrow slip) and shows
+          the code. Under the code it says "Take a photo of this code, in case
+          the receipt doesn’t print", and (where SmartCo texts are set up)
+          <b>Text me my code</b>: the customer types a phone number and gets
+          the order number and code by SMS. At most 2 texts an order; each
+          counts against the plan's SMS allowance; the number isn't kept. If
+          the text can't be sent, the screen says to take a photo instead.
+          While the payment is still coming through or the code is still
+          being made, Print receipt and Start a new order are blurred and
+          can't be tapped ("Please wait, this takes a moment"), and the screen
+          doesn't start over; after 5 minutes it lets go anyway. It finishes
+          by itself a minute after that, untouched. A basket left untouched asks
+          "Still ordering?" and is cleared 20 seconds later.
+        </li>
+      </ol>
+      <h3>At the till</h3>
+      <ul>
+        <li>
+          Kiosk orders to pay here are under <b>Scheduled orders › Online ›
+          At the counter</b> (with the time they must be paid by), and count
+          on the Scheduled orders badge. Scanning or typing the customer's
+          code in the code box finds one too.
+        </li>
+        <li>
+          <b>Take payment</b> puts the order in the cart; the cashier takes
+          the money the usual way (cash, card, transfer…). That sale is the
+          sale: the kiosk order is then paid and made. A kiosk order in the
+          cart can't be changed (the kitchen makes what was ordered); to
+          change it, <b>Put back</b> and let the customer order again.
+          Production staff can't take payments.
+        </li>
+        <li>
+          Paid kiosk orders are under <b>Waiting</b> like online orders, with
+          a tablet icon. Call out the number, then hand over with the
+          customer's <b>collection code</b> (on their kiosk receipt or end
+          screen), the same way as an online order. Paid on the kiosk: the sale is
+          made then (paid "Online", like an online order). Paid at the
+          counter: the sale was made when it was paid, and the till receipt
+          shows the kiosk order number and collection code too.
+        </li>
+        <li>
+          <b>No code?</b> (on a ready order, Waiting): for a customer whose
+          receipt was lost or didn't print, or whose phone is off. The till
+          first tells the cashier to ask the customer's name and what they
+          ordered, then shows them to check. The cashier picks why (Receipt
+          or code lost, The receipt didn’t print, Their phone is off, Other
+          with a note) and a <b>manager or admin approves</b> with their
+          staff ID and sales point PIN (a manager at that branch, or any
+          admin). A manager or admin at the till approves it themselves.
+          Five wrong PINs lock that approver out of this for 15 minutes.
+          The order shows "Handed over without a code" with the reason and
+          approver.
+        </li>
+        <li>
+          A code already used: typing it at the till says when and by whom
+          the order was collected, or, if it went without a code, who
+          approved it and why, and to ask a manager to look into it (a
+          customer who comes back with their code after someone else took
+          the order).
+        </li>
+        <li>
+          The Cashier scorecard (chapter 18) counts each
+          cashier's hand-overs without a code, with a table (when, order,
+          why, approved by, value). They aren't scored; they are there to
+          look into.
+        </li>
+        <li>
+          A kiosk order paid on the kiosk and never collected becomes a
+          no-show like an online order (refunded less the service charge).
+          One paid at the counter never does (and can't be marked one): after
+          the grace time it is closed as collected (the money is in the
+          drawer).
+        </li>
+        <li>
+          Reports: kiosk orders paid on the kiosk are in the online store
+          reports and payouts (Paystack money). Those paid at the counter are
+          ordinary till sales and are not counted as online sales.
+        </li>
+      </ul>
+
+      <h3>The kitchen screen's orders</h3>
+      <p>
+        The kitchen screen shows the branch's <b>paid online and kiosk
+        orders that have made-to-order products</b> (Products: Made to order,
+        with its preparation time). An order with none doesn't come here: the
+        till hands it over as usual. A kiosk order to pay at the counter comes
+        once it is paid.
+      </p>
+      <ul>
+        <li>
+          <b>Make now</b>: orders due to start within 10 minutes (the pick-up
+          time less the longest preparation time), the earliest first. Each
+          card shows the order number, the customer's name, Online or Kiosk,
+          how long ago it was paid, when it should be ready (red once late),
+          the made-to-order items only with their options, the customer's
+          note, and how many other items the counter hands over. Tapping an
+          item ticks it off on that screen only.
+        </li>
+        <li>
+          <b>Ready</b>: the order is ready at the till (Waiting, "Marked ready
+          … on the kitchen screen"), and an app customer gets a notification.
+          It is logged as the kitchen screen, not a person. Hand-over is still
+          at the till, with the code.
+        </li>
+        <li>
+          <b>Coming up</b> (bottom): later today's orders with the time to
+          start. Orders for another day wait for their day.
+        </li>
+        <li>
+          <b>Just ready</b> (bottom): the last 10 minutes' Ready, each with
+          <b>Recall</b> to put an order back if Ready was tapped by mistake.
+          (An app customer already told it is ready isn't told again.)
+        </li>
+        <li>
+          <b>Sound</b>: new orders chime once "Turn on sound for new orders"
+          is tapped. Browsers need a tap for sound, so after the page reloads
+          it may ask again.
+        </li>
+        <li>
+          The customer's phone, email and collection code are never shown on
+          the kitchen screen.
+        </li>
+      </ul>
+      <h3>The waiting board</h3>
+      <p>
+        The waiting screen shows the branch's paid online and kiosk orders in
+        two columns, by <b>order number and first name only</b> (it is in a
+        public place; nothing else about the order or the customer is shown):
+      </p>
+      <ul>
+        <li>
+          <b>Preparing</b>: paid and due now (the same timing as the kitchen
+          screen's Make now), the whole order whether or not it has
+          made-to-order products.
+        </li>
+        <li>
+          <b>Ready for collection</b>: marked ready on the kitchen screen or at
+          the till, until handed over. A newly ready order shows big at the top
+          for about 45 seconds and chimes (once "Turn on sound" is tapped on
+          the screen).
+        </li>
+        <li>
+          It updates every few seconds. A long list shows "+ N more".
+        </li>
+        <li>
+          At the top: the branch's <b>brand</b> name and logo (Plus and up,
+          chapter 20, Branding), or the business's own name
+          and logo when the branch has no brand. The kiosk and the kitchen
+          screen show the same.
+        </li>
+      </ul>
+      <h3>Till sales to the kitchen</h3>
+      <p>
+        A till sale with <b>made-to-order products</b> goes to the kitchen
+        screen <b>only while a kitchen screen is on</b> at the branch (signed
+        in and heard from in the last 2 minutes). With no kitchen screen on,
+        the sale finishes as it always has.
+      </p>
+      <ul>
+        <li>
+          The payment screen shows <b>"Sent to the kitchen. Give the customer
+          number T-12"</b>, and the receipt says "Your order number: T-12".
+          The numbers start again at T-1 each day, per branch.
+        </li>
+        <li>
+          The kitchen screen shows it in Make now at once, marked
+          <b>Till</b>, with only the made-to-order items (the branch's own
+          preparation time) and how many other items the counter hands over.
+          Ready and Recall work as for online orders.
+        </li>
+        <li>
+          The waiting board shows it under Preparing, then Ready, by number
+          and the linked customer's first name (none if no customer was
+          linked).
+        </li>
+        <li>
+          At the till: <b>Scheduled orders › Kitchen</b> (Premium) lists
+          Ready to hand over and Being made, its count the ready ones. Call
+          the number, hand it over, tap <b>Handed over</b> (it leaves the
+          waiting board). Handed over also works while still being made, if
+          the kitchen forgot Ready. A ready one nobody hands over leaves
+          after 30 minutes.
+        </li>
+        <li>
+          Not sent: scheduled orders (made ahead), online and kiosk orders
+          (already on the kitchen screen), and a sale from a till that was
+          offline reaching SmartCo over 10 minutes late (the customer was
+          served long ago). A sale sent twice keeps one ticket.
+        </li>
+      </ul>
+      <h3>If the business leaves Premium</h3>
+      <p>
+        No new codes can be made, and every screen shows "This screen needs
+        the Premium plan" but stays signed in, so it works again as soon as
+        the plan is back. Managers can still see and sign out screens.
+      </p>
+      <h3>Quick answers</h3>
+      <table>
+        <tr>
+          <td>"The code doesn't work."</td>
+          <td>
+            Check the business name is the business's name in SmartCo, the
+            code is typed in full, and it was made less than 30 minutes ago
+            and not used. A kitchen code must be typed in the console, a kiosk
+            or waiting code in the customer app. Otherwise make a new one.
+          </td>
+        </tr>
+        <tr>
+          <td>"Too many tries."</td>
+          <td>
+            After 20 sign-in tries in 15 minutes from one place, wait a few
+            minutes.
+          </td>
+        </tr>
+        <tr>
+          <td>"The screen shows Not heard from."</td>
+          <td>
+            The device is off, asleep, offline or the page was closed. Open the
+            page again on the device: it is still signed in.
+          </td>
+        </tr>
+        <tr>
+          <td>"The screen went back to sign in."</td>
+          <td>
+            Someone signed it out (the log on the Screens page says who), or
+            the browser's data was cleared. Make a new code.
+          </td>
+        </tr>
+        <tr>
+          <td>"The kiosk says the menu isn't set up."</td>
+          <td>
+            The branch needs an online store link and products listed online
+            (Online store page). Online ordering itself can stay off.
+          </td>
+        </tr>
+        <tr>
+          <td>"A kiosk order disappeared from At the counter."</td>
+          <td>
+            It wasn't paid within 30 minutes of being placed, so it ran out.
+            The customer orders again (or the cashier rings it up). If the
+            cashier had already pressed Take payment, it is kept at least 15
+            minutes more. If the payment was taken on a till that was offline,
+            the order comes back (paid, to be made) once that till is online
+            again.
+          </td>
+        </tr>
+        <tr>
+          <td>"The kiosk only offers Pay at the counter."</td>
+          <td>
+            The store has no payout account (Online store › Payouts), so it
+            can't take payment on the kiosk. Set one up to offer Pay here.
+          </td>
+        </tr>
+        <tr>
+          <td>"The kiosk says ordering is turned off."</td>
+          <td>
+            Kiosk ordering is off for the branch: turn it on with the Kiosk
+            ordering switch on the branch's Online store page.
+          </td>
+        </tr>
+        <tr>
+          <td>"Take payment says an item isn't on this till."</td>
+          <td>
+            The till's product list is out of date (or the product was taken
+            off the till). Refresh the till, or ring the order up by hand.
+          </td>
+        </tr>
+        <tr>
+          <td>"The customer typed their number but no name came up."</td>
+          <td>
+            The number isn't on the business's customer list (or is saved
+            differently). They can still order; the business can add them as
+            a customer at the till.
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="c24">
+      <h2>24. Change log</h2>
       <table>
         <tr>
           <th>Version</th>
           <th>Date</th>
           <th>What changed</th>
+        </tr>
+        <tr>
+          <td>2.42</td>
+          <td>30 Dec 2026</td>
+          <td>
+            Plans (chapter 3): Premium no longer lists "customer behaviour and
+            forecasting (coming)"; it lists SmartCo Supplier, an app for
+            suppliers (coming), instead.
+          </td>
+        </tr>
+        <tr>
+          <td>2.41</td>
+          <td>30 Dec 2026</td>
+          <td>
+            Till sales to the kitchen (chapter 23): a sale with made-to-order
+            products, while a kitchen screen is on, gets a T- number (payment
+            screen and receipt), shows on the kitchen screen (Till) and the
+            waiting board; the till's new Kitchen tab hands it over. The
+            screens show the branch's brand name and logo, else the
+            business's. The kiosk end screen blurs Print receipt and Start a
+            new order until the payment and the code are through (at most 5
+            minutes), and has a Finish button the customer is asked to tap
+            before leaving.
+          </td>
+        </tr>
+        <tr>
+          <td>2.40</td>
+          <td>30 Dec 2026</td>
+          <td>
+            Lost kiosk codes (chapter 23): the end screen says to photograph
+            the code and can text it (at most 2, metered SMS); the till
+            receipt of a counter-paid kiosk order shows the code; "No code?"
+            hand-over after checking name and items, with a reason and a
+            manager's or admin's PIN; a used code at the till says who
+            collected it; the Cashier scorecard lists hand-overs without a
+            code.
+          </td>
+        </tr>
+        <tr>
+          <td>2.39</td>
+          <td>30 Dec 2026</td>
+          <td>
+            The waiting board: Preparing and Ready for collection by number
+            and first name, a newly ready order big with a chime (chapter 23).
+            Kiosk ordering off: "Ordering here is off" over a blurred menu.
+            Scheduled orders at the till: each tab (In-store, Online) shows its
+            own count. The kiosk ordering switch is checked for Premium on the
+            server too.
+          </td>
+        </tr>
+        <tr>
+          <td>2.38</td>
+          <td>30 Dec 2026</td>
+          <td>
+            The kitchen screen's orders: Make now cards (made-to-order items
+            only, notes, late in red, tick items off), Ready (the customer is
+            told; logged as the kitchen screen), Coming up, Just ready with
+            Recall, a chime for new orders (chapter 23). The side menus show a
+            scroll bar when there are more items.
+          </td>
+        </tr>
+        <tr>
+          <td>2.37</td>
+          <td>29 Dec 2026</td>
+          <td>
+            Kiosk orders have a collection code (end screen, receipt; found
+            by the till's code box; asked for at hand-over). No payout
+            account: the kiosk offers only Pay at the counter. Receipt sized
+            for 80 mm till rolls. Unpaid counter orders run out after 30
+            minutes and come back if a late (offline) till sale arrives;
+            deleted a day later. Kiosk ordering switch per branch, apart from
+            the online store switch (chapter 23). Admin and manager side
+            menus: the logo and Logout stay put and the list scrolls; the
+            manager phone menu's More sheet scrolls.
+          </td>
+        </tr>
+        <tr>
+          <td>2.36</td>
+          <td>29 Dec 2026</td>
+          <td>
+            Screens: ordering on the self-service kiosk (the online store
+            menu; a name, members by phone; pay here with the service charge,
+            or at the counter, deleted if not paid in 30 minutes; order
+            number, print, Start a new order). At the till: Online › At the
+            counter and Take payment; kiosk orders handed over by number.
+            Full-screen button on the kiosk and waiting screen (chapter 23).
+          </td>
+        </tr>
+        <tr>
+          <td>2.35</td>
+          <td>29 Dec 2026</td>
+          <td>
+            Screens (Premium): a kitchen screen in the console and a
+            self-service kiosk and waiting screen in the customer app, each
+            signed in with the business name and a code from the new Screens
+            page, signed out from there; every step logged (chapter 23, new;
+            the change log is now chapter 24).
+          </td>
+        </tr>
+        <tr>
+          <td>2.34</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: on Ratings, Staff and Activity the top (title, dates,
+            filters, tabs) stays put and the rest scrolls under it (computers)
+            (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.33</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: on Payouts the title and messages stay put and the
+            sections scroll under them (computers) (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.32</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: on the Cases list the title, search and filters stay
+            put and the rows scroll under the column headings (computers)
+            (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.31</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: on a case's page the top stays put and the two
+            columns scroll on their own (computers) (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.30</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: on computers the folded menu opens when the pointer
+            rests on it (no click), and its top arrow keeps it open (chapter
+            22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.29</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: the Online / Offline switch moved to the top bar
+            beside the bell, and the Cases list in the menu folds in with the
+            arrow beside it (remembered on that browser) (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.28</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: leads and the head are told on the bell about every
+            new case (high priority by email too). Staff can go offline (no
+            new-case notices, no notice emails), logged in the activity record
+            (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.27</td>
+          <td>28 Dec 2026</td>
+          <td>
+            SmartCo earns only on orders that go through: on every refund it
+            gives back its own cut (0% today), and whoever is at fault pays only
+            Paystack's charge. No-shows and cancellations refund the customer
+            less Paystack's charge only. The Payouts tab and Online sales say
+            whether SmartCo takes a fee, and show it when it does (chapters 20,
+            22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.26</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Refunds owed: SmartCo pays refunds on online orders from its own
+            Paystack balance and takes them back from the business's next
+            online orders. Care chooses who pays Paystack's charge on each
+            refund. Refunds owed on the internal Payouts page (head can let a
+            debt go), on the business's Payouts tab and in Online sales; a note
+            at checkout (chapters 20, 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.25</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: Business inbox in the menu opens the business cases
+            (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.24</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Refunds from a customer case (care up to ₦5,000, more approved by a
+            lead), holding and releasing a store's payouts, and the internal
+            app's Payouts page. The customer and the business's Customer
+            problems report show "Refunded by SmartCo" (chapters 20, 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.23</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Star ratings (1 to 5, 7 days after closing) by customers in the
+            customer app and businesses in the Chatbox; low ratings tell the
+            lead; Ratings page for leads and the head (chapters 19, 20, 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.22</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Customer app: the conversation with SmartCo care on a reported
+            problem, with photos and PDFs, phone notifications, "New reply" on
+            the order list and reopening within 48 hours (chapters 20, 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.21</td>
+          <td>28 Dec 2026</td>
+          <td>
+            The console's Chatbox: Help for admins and managers and the welcome
+            page (trusted devices, unverified until an admin confirms), photos
+            and PDFs, emailed private links, reopening within 7 days (chapters
+            19, 22). Internal app: the menu folds to icons.
+          </td>
+        </tr>
+        <tr>
+          <td>2.20</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: a conversation on each case with the person who
+            complained, with photos and PDFs, read ticks and typing; business
+            cases (customer or business filter, unverified when sent without
+            signing in) (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.19</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Customer problems is its own Online store report (out of Online
+            sales). Branch managers only are notified when a customer reports a
+            problem and when SmartCo closes it (chapters 18, 19, 20, 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.18</td>
+          <td>28 Dec 2026</td>
+          <td>
+            Internal app: cases for customers' problems (priority, New queue,
+            assigning, picking up, escalating, resolving with a reply, notes,
+            bell and email notices, dashboard, export). Businesses see reported
+            problems in Online sales (chapters 20, 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.17</td>
+          <td>27 Dec 2026</td>
+          <td>
+            Internal app: the head, levels of leads, team names, the Make leads
+            and Move staff permissions, Staff › Organogram, the green look and
+            installing it as an app (chapter 22).
+          </td>
+        </tr>
+        <tr>
+          <td>2.16</td>
+          <td>27 Dec 2026</td>
+          <td>
+            SmartCo's internal app: staff sign-in with an authenticator app, care
+            and lead roles, adding staff, switching off, resetting a sign-in, the
+            activity record (chapter 22).
+          </td>
         </tr>
         <tr>
           <td>2.15</td>

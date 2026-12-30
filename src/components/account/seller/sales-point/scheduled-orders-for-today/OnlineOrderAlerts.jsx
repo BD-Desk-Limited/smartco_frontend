@@ -42,6 +42,7 @@ const OnlineOrderAlerts = ({ workBranch, setActiveMenuItem, onDue }) => {
     branch: null,
     list: [],
     toAccept: [],
+    counter: 0, // kiosk orders waiting to be paid at the counter
     at: 0,
   });
   const [clock, setClock] = React.useState(0);
@@ -53,6 +54,7 @@ const OnlineOrderAlerts = ({ workBranch, setActiveMenuItem, onDue }) => {
 
   const list = due.branch === branch ? due.list : [];
   const toAccept = due.branch === branch ? due.toAccept : [];
+  const counter = due.branch === branch ? due.counter : 0;
   const fast = toAccept.length > 0;
 
   React.useEffect(() => {
@@ -67,6 +69,7 @@ const OnlineOrderAlerts = ({ workBranch, setActiveMenuItem, onDue }) => {
           branch,
           list: r.data?.due || [],
           toAccept: r.data?.toAccept || [],
+          counter: r.data?.counter?.length || 0,
           at,
         });
         setClock(at);
@@ -84,8 +87,8 @@ const OnlineOrderAlerts = ({ workBranch, setActiveMenuItem, onDue }) => {
   }, [branch, on, fast, nonce]);
 
   React.useEffect(() => {
-    onDue?.(list.length + toAccept.length, toAccept.length > 0);
-  }, [list.length, toAccept.length, onDue]);
+    onDue?.(list.length + toAccept.length + counter, toAccept.length > 0);
+  }, [list.length, toAccept.length, counter, onDue]);
 
   // the countdown on "now" orders
   React.useEffect(() => {

@@ -15,6 +15,9 @@ import {
   Where online payments are paid out (backend: controllers/onlineStorePayoutController.js).
     CompanyPayout  the overview: the company account, used by every branch without its own
     BranchPayout   a branch's page: the account it is paid into, and (admins) its own account
+    RefundsOwed    (in CompanyPayout) what the business owes SmartCo for refunds: Paystack takes
+                   refunds on online orders from SmartCo's balance, so SmartCo takes them back out of
+                   the business's next online orders (backend: utilities/refundRecovery.js)
   Admins only change accounts: pick the bank, type the number, the bank gives the name, the admin
   confirms it and only then is it saved (the server checks it with the bank again). Managers see
   only where their branch is paid, never the account.
@@ -352,11 +355,100 @@ const AccountCard = ({ payout }) => (
   </div>
 );
 
-const PAYOUT_NOTE =
-  'Payments go into this account automatically, after fee deductions. Only the last 4 digits are stored.';
+const naira = (v) =>
+  `₦${Number(v || 0).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`;
+const ENTRY = {
+  owed: 'Refunded by SmartCo',
+  reversed: 'Refund failed: no longer owed',
+  recovered: 'Taken back from an order',
+  waived: 'Let go by SmartCo',
+};
+const SOURCE = {
+  no_show: 'no-show',
+  cancelled: 'customer cancelled',
+  refunded: 'order could not be booked',
+  case: 'support refund',
+};
+
+// what the business owes SmartCo for refunds, and its history
+const RefundsOwed = ({ refunds }) => {
+  const [open, setOpen] = useState(false);
+  if (!refunds || !refunds.entries?.length) return null;
+  return (
+    <div className="rounded-lg border border-gray-border p-3 text-sm">
+      <p className="font-semibold">Refunds owed to SmartCo</p>
+      <p className="mt-1 text-xs leading-snug text-text-gray">
+        When an online order is refunded, Paystack takes the refund from
+        SmartCo’s account, not yours. SmartCo takes it back out of your next
+        online orders, so it comes off what reaches your bank. Paystack keeps
+        its charge on a refunded payment; who pays it depends on why it was
+        refunded (see the terms).
+      </p>
+      <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-lg bg-background-1 p-2">
+          <p className="text-xs text-text-gray">Owed</p>
+          <p className="font-semibold">{naira(refunds.owed)}</p>
+        </div>
+        <div className="rounded-lg bg-background-1 p-2">
+          <p className="text-xs text-text-gray">Taken back</p>
+          <p className="font-semibold">
+            {naira(refunds.recovered + refunds.waived)}
+          </p>
+        </div>
+        <div className="rounded-lg bg-background-1 p-2">
+          <p className="text-xs text-text-gray">Still due</p>
+          <p className="font-semibold">{naira(refunds.due)}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        className="mt-2 text-xs text-brand-blue hover:underline"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? 'Hide history' : 'Show history'}
+      </button>
+      {open && (
+        <ul className="mt-2 flex flex-col divide-y divide-gray-border text-xs">
+          {refunds.entries.map((e, i) => (
+            <li key={i} className="flex gap-2 py-1.5">
+              <span className="flex-1">
+                <span className="font-medium">{ENTRY[e.kind] || e.kind}</span>
+                {e.orderNumber ? ` · order ${e.orderNumber}` : ''}
+                {e.kind === 'owed' && SOURCE[e.source]
+                  ? ` · ${SOURCE[e.source]}`
+                  : ''}
+                <span className="block text-text-gray">{when(e.at)}</span>
+              </span>
+              <span className="font-semibold">
+                {e.kind === 'owed' ? '' : '−'}
+                {naira(e.amount)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+// what comes off each payment: Paystack's service charge, and SmartCo's fee when it has one
+// (smartcoFeePercent from the server; 0 today)
+const payoutNote = (feePercent) =>
+  `Payments go into this account automatically, less Paystack’s service charge${
+    feePercent > 0
+      ? ` and SmartCo’s ${feePercent}% fee (given back on anything refunded)`
+      : '. SmartCo takes no fee'
+  }. Only the last 4 digits are stored.`;
 
 // the overview's Payouts tab: the company account (admins)
-export const CompanyPayout = ({ payout, confirm, onSaved }) => {
+export const CompanyPayout = ({
+  payout,
+  refunds,
+  feePercent = 0,
+  confirm,
+  onSaved,
+}) => {
   const [editing, setEditing] = useState(false);
   const [version, setVersion] = useState(0);
   const open = async () => {
@@ -377,7 +469,7 @@ export const CompanyPayout = ({ payout, confirm, onSaved }) => {
         <p className="text-xs text-text-gray">
           The company account is used by every branch that doesn’t bank
           separately. A branch can have its own account on its page.{' '}
-          {PAYOUT_NOTE}
+          {payoutNote(feePercent)}
         </p>
         {payout ? (
           <AccountCard payout={payout} />
@@ -392,13 +484,14 @@ export const CompanyPayout = ({ payout, confirm, onSaved }) => {
           </button>
         </div>
         <PayoutHistory version={version} />
+        <RefundsOwed refunds={refunds} />
       </div>
       {editing && (
         <AccountModal
           title={
             payout ? 'Change the company account' : 'Add the company account'
           }
-          note={PAYOUT_NOTE}
+          note={payoutNote(feePercent)}
           onClose={() => setEditing(false)}
           onSave={async (body) => {
             const response = await setCompanyPayoutService(body);
@@ -419,6 +512,7 @@ export const BranchPayout = ({
   branch,
   canManage,
   companyHasPayout,
+  feePercent = 0,
   confirm,
   onSaved,
 }) => {
@@ -520,7 +614,7 @@ export const BranchPayout = ({
               ? `Change ${branch.name}’s account`
               : `An account for ${branch.name}`
           }
-          note={`${branch.name}’s online orders will be paid here instead of the company account. ${PAYOUT_NOTE}`}
+          note={`${branch.name}’s online orders will be paid here instead of the company account. ${payoutNote(feePercent)}`}
           onClose={() => setEditing(false)}
           onSave={async (body) => {
             const response = await setBranchPayoutService(branch._id, body);

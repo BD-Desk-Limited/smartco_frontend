@@ -409,6 +409,9 @@ const Payment = ({
       successfullyPaidOrderStatus.order.persistenceStatus = persistenceStatus;
       successfullyPaidOrderStatus.customerRegToken =
         persistSalesResult?.customerRegToken || null;
+      // sent to the kitchen screen (made-to-order items, a kitchen screen on): its number
+      successfullyPaidOrderStatus.order.kitchenTicket =
+        persistSalesResult?.kitchenTicket || null;
 
       setShowReceipt(successfullyPaidOrderStatus); // Set the paid order details in state to trigger the display of the receipt with the correct order details after payment confirmation
 

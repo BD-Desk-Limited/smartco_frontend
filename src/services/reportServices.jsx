@@ -745,3 +745,9 @@ export const fetchStaffFlagsService = () => post('/reports/staff/flags', {});
 // (controllers/onlineStoreReportController.js)
 export const fetchOnlineSalesService = (filters) =>
   post('/reports/online/orders', toBody(filters));
+
+// Online Store Reports > Customer problems: problems customers reported to SmartCo customer care
+// about online orders in the period (by when reported), where each stands, SmartCo's reply once
+// closed. Never the customer's words. -> { summary, byBranch, rows, shownAll, ... }
+export const fetchCustomerProblemsService = (filters) =>
+  post('/reports/online/problems', toBody(filters));

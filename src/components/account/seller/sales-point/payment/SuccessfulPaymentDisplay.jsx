@@ -76,6 +76,20 @@ const SuccessfulPaymentDisplay = ({
           <div className="text-center text-sm text-success font-semibold ">
             {paymentData?.paymentStatus?.label || 'Payment confirmed!!!'}
           </div>
+          {/* made-to-order items sent to the kitchen screen: the number to call out */}
+          {paidOrderDetails?.kitchenTicket?.number && (
+            <div className="mt-3 w-full rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-2 text-center text-amber-900">
+              <div className="text-sm">
+                Sent to the kitchen. Give the customer number
+              </div>
+              <div className="text-3xl font-black tracking-tight">
+                {paidOrderDetails.kitchenTicket.number}
+              </div>
+              <div className="text-xs">
+                It shows on the waiting screen when it’s ready.
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="font-mono">

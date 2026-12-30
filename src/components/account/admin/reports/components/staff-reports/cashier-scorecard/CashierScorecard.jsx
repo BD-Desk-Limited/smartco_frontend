@@ -50,6 +50,13 @@ const WEEKDAYS = [
   { dow: 7, label: 'Sat' },
   { dow: 1, label: 'Sun' },
 ];
+// why an order was handed over without its code (backend utilities/onlineTill.js)
+const NO_CODE_LABELS = {
+  receipt_lost: 'Receipt or code lost',
+  printer_failed: 'The receipt didn’t print',
+  phone_died: 'Their phone is off',
+  other: 'Other',
+};
 const VOID_LABELS = {
   itemRemoved: 'Line removed',
   quantityReduced: 'Quantity reduced',
@@ -604,6 +611,9 @@ const CashierDetail = ({ seller, filters, onBack }) => {
             {duration(r.averageService)}, {r.voids} void(s) worth{' '}
             {formatMoney(r.voidValue, currency)}, {r.registered} customer(s)
             registered
+            {r.noCodeHandovers
+              ? `, ${r.noCodeHandovers} order(s) handed over without a code`
+              : ''}
             {r.cash.count
               ? `, ${r.cash.count} cash count(s): ${formatMoney(r.cash.short, currency)} short, ${formatMoney(r.cash.over, currency)} over`
               : ', no cash counts'}
@@ -716,6 +726,45 @@ const CashierDetail = ({ seller, filters, onBack }) => {
                     {v.items.map((x) => `${x.quantity} x ${x.name}`).join(', ')}
                   </td>
                   <td className={td}>{formatMoney(v.value, currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {d.noCode?.length > 0 && (
+        <section className="mx-3 sm:mx-5 rounded-xl border border-gray-border overflow-x-auto">
+          <h3 className="font-semibold px-3 sm:px-4 pt-3">
+            Handed over without a code
+          </h3>
+          <p className="px-3 sm:px-4 text-xs text-text-gray">
+            Online and kiosk orders the customer couldn&apos;t show the code
+            for, each approved by a manager or admin. Not scored.
+          </p>
+          <table className="w-full text-sm mt-2">
+            <thead className="bg-gray-shadow10">
+              <tr>
+                <th className={`${th} text-left`}>When</th>
+                <th className={`${th} text-left`}>Order</th>
+                <th className={`${th} text-left`}>Why</th>
+                <th className={`${th} text-left`}>Approved by</th>
+                <th className={`${th} text-right`}>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.noCode.map((x, i) => (
+                <tr key={i} className="border-t border-gray-border">
+                  <td className="px-3 py-2 whitespace-nowrap">
+                    {new Date(x.at).toLocaleString()}
+                  </td>
+                  <td className="px-3 py-2">{x.orderNumber}</td>
+                  <td className="px-3 py-2">
+                    {NO_CODE_LABELS[x.reason] || x.reason}
+                    {x.note ? `: ${x.note}` : ''}
+                  </td>
+                  <td className="px-3 py-2">{x.approvedBy || '-'}</td>
+                  <td className={td}>{formatMoney(x.value, currency)}</td>
                 </tr>
               ))}
             </tbody>

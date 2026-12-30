@@ -11,7 +11,8 @@ import { Kpi } from '../../staff-reports/cashier-scorecard/CashierScorecard';
   SmartCo customer app, counted by the day they paid. Money as it was settled (what customers
   paid, the service fee they paid, the service charge the store bears, what reaches the bank), what
   happened to them since (waiting to be collected, collected, refunded and why), by branch, day,
-  product and pick-up hour, and the problems customers reported.
+  product and pick-up hour, and how many problems customers reported (the list is on the Customer
+  problems tab).
   (controllers/onlineStoreReportController.js)
 */
 const th =
@@ -75,8 +76,11 @@ const HowItWorks = () => (
         <strong>Paid</strong> is what customers paid: the items at your shelf
         prices, plus the <strong>service fee</strong> when the branch passes the
         service charge on to customers. The <strong>service charge</strong>{' '}
-        comes out of your share; <strong>to your bank</strong> is what is sent
-        to the branch&apos;s (or the business&apos;s) bank account.
+        (Paystack&apos;s) comes out of your share, and so does{' '}
+        <strong>SmartCo&apos;s fee</strong> when SmartCo charges one (it is
+        shown only then, and given back on anything refunded: SmartCo earns only
+        on orders that go through). <strong>To your bank</strong> is what is
+        sent to the branch&apos;s (or the business&apos;s) bank account.
       </p>
       <p>
         Refunded orders were paid but could not be booked (for example the
@@ -93,6 +97,15 @@ const HowItWorks = () => (
         No-shows. <strong>Cancelled after paying</strong>: the customer
         cancelled before preparation would start and was refunded the same way
         (less the service charge); also left out of the money.
+      </p>
+      <p>
+        <strong>Taken back for refunds</strong>: Paystack takes every refund on
+        an online order from SmartCo&apos;s account, not yours, so SmartCo takes
+        it back out of your next online payments. It is shown under To your
+        bank, which is already less it. Paystack keeps its charge on a refunded
+        payment; who pays it depends on why the order was refunded (see the
+        terms). The Online store page (Payouts tab) lists what was refunded and
+        taken back.
       </p>
       <p>
         An order becomes a sale (payment type &quot;Online&quot;) when it is
@@ -141,8 +154,12 @@ const OnlineSales = ({ filters, onLoaded }) => {
     if (!data) return;
     const s = data.summary;
     const c = data.currency;
+    const fees =
+      s.platformFee > 0
+        ? "the service charge and SmartCo's fee"
+        : 'the service charge';
     let insight = s.orders
-      ? `${periodName}: ${formatCount(s.orders)} online orders paid, ${formatMoney(s.paid, c)} in all (${formatMoney(s.storeGets, c)} to your bank after the service charge).`
+      ? `${periodName}: ${formatCount(s.orders)} online orders paid, ${formatMoney(s.paid, c)} in all (${formatMoney(s.storeGets - (s.recovery?.taken || 0), c)} to your bank after ${fees}${s.recovery?.taken ? ' and refunds taken back' : ''}).`
       : `${periodName}: no online orders paid.`;
     if (s.waiting) insight += ` ${s.waiting} still to be collected.`;
     if (s.refunded)
@@ -151,6 +168,10 @@ const OnlineSales = ({ filters, onLoaded }) => {
       insight += ` ${s.noShows} not collected (refunded less the service charge).`;
     if (data.rewards?.orders)
       insight += ` ${data.rewards.orders} used a reward.`;
+    if (s.recovery?.taken)
+      insight += ` ${formatMoney(s.recovery.taken, c)} was taken back for refunds SmartCo paid for you.`;
+    if (s.recovery?.due > 0)
+      insight += ` ${formatMoney(s.recovery.due, c)} is still to be taken back.`;
     if (s.disputesOpen)
       insight += ` ${s.disputesOpen} problem(s) reported by customers are with SmartCo care.`;
     onLoaded({
@@ -176,9 +197,11 @@ const OnlineSales = ({ filters, onLoaded }) => {
           Reward: o.reward || '',
           Amount: o.paid,
           Refunded: o.refundAmount ?? '',
+          ...(s.platformFee > 0 ? { 'SmartCo fee': o.platformFee || 0 } : {}),
+          'Taken back for refunds': o.recovery || 0,
           'To your bank': ['refunded', 'no_show'].includes(o.status)
             ? 0
-            : o.storeGets,
+            : Math.max(0, o.storeGets - (o.recovery || 0)),
         })),
       },
     });
@@ -240,8 +263,17 @@ const OnlineSales = ({ filters, onLoaded }) => {
         />
         <Kpi
           label="To your bank"
-          value={money(s.storeGets)}
-          note={`after ${money(s.paystackFee)} service charges`}
+          value={money(s.storeGets - (s.recovery?.taken || 0))}
+          note={[
+            `after ${money(s.paystackFee)} service charges`,
+            s.platformFee > 0 ? `${money(s.platformFee)} SmartCo fee` : '',
+            s.recovery?.taken
+              ? `${money(s.recovery.taken)} taken back for refunds`
+              : '',
+            s.recovery?.due > 0 ? `${money(s.recovery.due)} still due` : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         />
         <Kpi
           label="Collected"
@@ -282,7 +314,9 @@ const OnlineSales = ({ filters, onLoaded }) => {
           label="Problems reported"
           value={formatCount(s.disputes)}
           note={
-            s.disputesOpen ? `${s.disputesOpen} with SmartCo care` : 'none open'
+            s.disputesOpen
+              ? `${s.disputesOpen} with SmartCo care · see Customer Problems`
+              : 'none open'
           }
         />
       </section>
@@ -299,6 +333,9 @@ const OnlineSales = ({ filters, onLoaded }) => {
                 <th className={`${th} text-right`}>Paid</th>
                 <th className={`${th} text-right`}>Average</th>
                 <th className={`${th} text-right`}>Service charge</th>
+                {s.platformFee > 0 && (
+                  <th className={`${th} text-right`}>SmartCo fee</th>
+                )}
                 <th className={`${th} text-right`}>To your bank</th>
                 <th className={`${th} text-right`}>Collected</th>
                 <th className={`${th} text-right`}>To collect</th>
@@ -314,7 +351,12 @@ const OnlineSales = ({ filters, onLoaded }) => {
                     {b.average === null ? '-' : money(b.average)}
                   </td>
                   <td className={td}>{money(b.paystackFee)}</td>
-                  <td className={td}>{money(b.storeGets)}</td>
+                  {s.platformFee > 0 && (
+                    <td className={td}>{money(b.platformFee)}</td>
+                  )}
+                  <td className={td}>
+                    {money(b.storeGets - (b.recovery || 0))}
+                  </td>
                   <td className={td}>{formatCount(b.collected)}</td>
                   <td className={td}>{formatCount(b.waiting)}</td>
                 </tr>

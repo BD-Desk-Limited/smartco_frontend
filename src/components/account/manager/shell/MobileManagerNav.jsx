@@ -39,9 +39,9 @@ const MobileManagerNav = () => {
             role="dialog"
             aria-label="More pages"
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-0 inset-x-0 bg-white rounded-t-2xl p-3 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] flex flex-col gap-1"
+            className="absolute bottom-0 inset-x-0 bg-white rounded-t-2xl p-3 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] flex flex-col gap-1 max-h-[85dvh]"
           >
-            <div className="flex items-center justify-between px-2 pb-1">
+            <div className="shrink-0 flex items-center justify-between px-2 pb-1">
               <span className="text-sm font-semibold text-text-gray">More</span>
               <button
                 type="button"
@@ -52,28 +52,30 @@ const MobileManagerNav = () => {
                 <FaTimes />
               </button>
             </div>
-            {more.map((menu) => {
-              const Icon = menu.Icon;
-              const active = activeMenu === menu.name;
-              return (
-                <button
-                  key={menu.name}
-                  type="button"
-                  onClick={() => go(menu)}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm ${active ? 'bg-green-shadow7 text-brand-green font-semibold' : 'text-text-black hover:bg-gray-shadow10'}`}
-                >
-                  <Icon className="text-lg shrink-0" />
-                  <span className="flex flex-col">
-                    {menu.label}
-                    {menu.description && (
-                      <span className="text-[11px] text-text-gray font-normal">
-                        {menu.description}
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-1">
+              {more.map((menu) => {
+                const Icon = menu.Icon;
+                const active = activeMenu === menu.name;
+                return (
+                  <button
+                    key={menu.name}
+                    type="button"
+                    onClick={() => go(menu)}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm ${active ? 'bg-green-shadow7 text-brand-green font-semibold' : 'text-text-black hover:bg-gray-shadow10'}`}
+                  >
+                    <Icon className="text-lg shrink-0" />
+                    <span className="flex flex-col">
+                      {menu.label}
+                      {menu.description && (
+                        <span className="text-[11px] text-text-gray font-normal">
+                          {menu.description}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

@@ -161,6 +161,7 @@ const MANAGER_COPIES = [
     '/pages/account/manager/inter-branch-transfers',
   ],
   ['/pages/account/admin/my-shifts', '/pages/account/manager/my-shifts'],
+  ['/pages/account/admin/help', '/pages/account/manager/help'], // complaints to SmartCo
 ];
 const linkFor = (link, user) =>
   user?.role === 'manager'

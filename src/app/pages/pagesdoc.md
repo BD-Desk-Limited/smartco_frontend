@@ -46,6 +46,7 @@ is the map. Support staff use the manual in `docs/support-manual/` instead.
 | `/pages/splash/splash1`, `splash2` | Intro screens |
 | `/pages/splash/splash3` | Welcome: log in, sign up, the sales point, the app version |
 | `/pages/splash/open-pages/customer-self-registration` | A customer registers from the QR code on a receipt |
+| `/screen` | The kitchen screen (Premium `self_service`): a device signed in with the business name and a screen code, not anyone's account (`isOpenPath` in `src/contexts/authContext.jsx`) |
 | `/pages/auth/login` | Console sign-in (email, OTP, MFA) |
 | `/pages/auth/login/sales-point`, `.../login-new` | Sales point sign-in (staff ID and PIN) and first sign-in on a device |
 | `/pages/auth/sign-up` | A new business |
@@ -76,6 +77,7 @@ is the map. Support staff use the manual in `docs/support-manual/` instead.
 | `/cash-reconciliation` | `Finance_Management` | `cash_reconciliation` | Cash declarations, pickups and cash-ups for finance |
 | `/expenses` | `Expenses_Management` | | Indirect costs (used by Net profit) |
 | `/online-store` | `Online_Store_Management` | `online_store` | The store: branches, listing, groups, links, payouts, store settings |
+| `/screens` | `Branch_Management` | `self_service` | Screen codes for the kitchen screen, kiosk and waiting screen; who is signed in, sign out, the log (listed without the feature too, so screens can be signed out) |
 | `/reports` | `Reports` | some tabs | Sales reports |
 | `/reports/inventory` | `Reports` | some tabs | Stock levels (with bulk set levels), reconciliation, movements, conversions, waste |
 | `/reports/profit` | `Reports` | some tabs | Gross profit, bridge, net profit, packaging, insights |
@@ -104,6 +106,7 @@ All need the manager role; data is limited to the manager's branches.
 | `/cash-reconciliation` | `cash_reconciliation` | Cash declarations |
 | `/expenses` | (`Expenses_Management` given to the manager) | Indirect costs at their branches |
 | `/online-store` | `online_store` | Their branches' stores |
+| `/screens` | `self_service` | Screen codes and screens at their branches |
 | `/reports`, `/reports/inventory`, `/reports/profit`, `/reports/operations`, `/reports/staff` | as the admin tabs | Reports for their branches |
 | `/my-profile` | | Own details, sales point PIN, sessions |
 

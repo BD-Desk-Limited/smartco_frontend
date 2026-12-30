@@ -87,6 +87,13 @@ export const setBranchStoreEnabledService = (branch, enabled) =>
     { enabled }
   );
 
+// the branch's self-service kiosks take orders or not (Premium), whether the store is on or off
+// -> the branch's store
+export const setBranchKioskService = (branch, enabled) =>
+  request('PUT', `/online-store/branches/${encodeURIComponent(branch)}/kiosk`, {
+    enabled,
+  });
+
 // { products: [ids], listed?, prepMinutes? } at the branch -> the branch's store
 // (prepMinutes: this branch's own time for made-to-order products; null: the product's time)
 export const setBranchProductsService = (branch, body) =>
@@ -205,6 +212,15 @@ export const findOnlineOrderByCodeService = (branch, code) =>
 export const markOnlineOrderReadyService = (id) =>
   request('POST', `/online-store/till/orders/${encodeURIComponent(id)}/ready`);
 // -> { order, sale: { orderId, total } }
+// handed over without the code, a manager or admin approving: { reason, note?, approver?:
+// { staffId, pin } } (none: the person signed in is a manager or admin) -> { order, sale }
+export const collectWithoutCodeService = (id, body, shift) =>
+  request(
+    'POST',
+    `/online-store/till/orders/${encodeURIComponent(id)}/collect-no-code`,
+    { ...body, ...(shift ? { shift } : {}) }
+  );
+
 export const collectOnlineOrderService = (id, code, shift) =>
   request(
     'POST',
@@ -229,6 +245,11 @@ export const answerNowOrderService = (id, accept, reason) =>
     `/online-store/till/orders/${encodeURIComponent(id)}/accept`,
     { accept, reason }
   );
+
+// a self-service kiosk order to pay at the counter: the cashier takes it (it is kept while they
+// take the money) -> { order } with each line's product and choice ids, to load into the cart
+export const takeKioskOrderService = (id) =>
+  request('POST', `/online-store/till/orders/${encodeURIComponent(id)}/take`);
 
 /* ---- big online orders waiting for a manager's OK ---- */
 

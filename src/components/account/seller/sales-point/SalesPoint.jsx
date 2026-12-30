@@ -321,6 +321,9 @@ const SalesPoint = ({
     handleCheckout,
     workBranch,
     workBranchKey,
+    // the Scheduled orders tabs show where the badge's orders are
+    onlineDueCount: onlineDue.count,
+    onlineAttention: onlineDue.attention,
   };
 
   // map active menu item to content component

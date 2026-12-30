@@ -10,9 +10,12 @@ import {
   FaSearch,
   FaUserSlash,
   FaGift,
+  FaCashRegister,
+  FaTabletAlt,
 } from 'react-icons/fa';
 import Spinner from '@/components/account/common/Spinner';
 import { useConfirm } from '@/components/account/common/ConfirmModal';
+import NoCodeHandover from './NoCodeHandover';
 import { useNotification } from '@/contexts/notificationContext';
 import { useAuth } from '@/contexts/authContext';
 import { useShift } from '../shift-management/ShiftContext';
@@ -21,10 +24,12 @@ import { commaNumberFormat } from '@/utilities/numbersUtils';
 import {
   answerNowOrderService,
   collectOnlineOrderService,
+  collectWithoutCodeService,
   fetchTillOnlineOrdersService,
   findOnlineOrderByCodeService,
   markOnlineOrderNoShowService,
   markOnlineOrderReadyService,
+  takeKioskOrderService,
 } from '@/services/onlineStoreServices';
 
 /*
@@ -40,6 +45,12 @@ import {
   server records the till sale (paid "Online", the stock off) on whoever is logged in, and their shift.
   The till is never sent the code. A cashier sees today; a manager or admin can pick dates and mark a
   no-show once the pick-up time has passed.
+  Self-service kiosk orders (Premium): handed over with their collection code too (on the kiosk's
+  end screen and receipt). At the counter: those the customer chose to pay here; scanning the code
+  finds one too; Take payment loads one into the cart (locked, like a restored scheduled order) and
+  the cashier takes the money the usual way; the sale names it (kioskOrder) and it is made from
+  then. Not paid within 30 minutes of being placed: it runs out (a sale from a till that was
+  offline still brings it back).
 */
 // what the customer paid for the items (less a reward's money off)
 const paidOf = (o) => (o?.amounts?.items || 0) - (o?.amounts?.discount || 0);
@@ -47,6 +58,7 @@ const paidOf = (o) => (o?.amounts?.items || 0) - (o?.amounts?.discount || 0);
 const VIEWS = [
   { key: 'open', label: 'Waiting' },
   { key: 'to_accept', label: 'To accept' },
+  { key: 'counter', label: 'At the counter' },
   { key: 'collected', label: 'Collected' },
   { key: 'no_show', label: 'No-shows' },
 ];
@@ -88,6 +100,7 @@ const StatusChip = ({ order, now }) => {
     collected: ['Collected', 'bg-gray-200 text-gray-700'],
     no_show: ['No-show', 'bg-amber-100 text-amber-800'],
     awaiting_till: ['Pick up now: accept?', 'bg-amber-100 text-amber-800'],
+    awaiting_counter: ['Pay at the counter', 'bg-sky-100 text-sky-800'],
   }[order.status] || [order.status, 'bg-gray-200 text-gray-700'];
   return (
     <span className={`text-xs rounded px-1.5 py-0.5 ${chip[1]}`}>
@@ -96,11 +109,57 @@ const StatusChip = ({ order, now }) => {
   );
 };
 
+/*
+  A kiosk order -> the till's cart lines, from the till's own product list (its prices, its
+  options: each component's choice matched by the material the customer chose; a required one with
+  one choice comes with it; an optional one not chosen: none). -> { items, missing: [names] }
+*/
+// the time and a new till order id (outside render, for the handlers)
+const nowMs = () => Date.now();
+const newOrderId = () =>
+  `ID-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+const kioskCartItems = (order, products) => {
+  const byId = new Map((products || []).map((p) => [String(p._id), p]));
+  const missing = [];
+  const items = [];
+  (order.items || []).forEach((line, n) => {
+    const product = byId.get(String(line.productId));
+    if (!product) {
+      missing.push(line.name);
+      return;
+    }
+    const picked = new Set((line.choices || []).map((c) => String(c.choiceId)));
+    const choices = (product.components || []).map((comp) => {
+      const options = comp.materialChoices || [];
+      const hit = options.find((m) =>
+        picked.has(String(m.material?._id ?? m.material))
+      );
+      if (hit) return { choice: hit };
+      if (!comp.isOptional && options.length === 1)
+        return { choice: options[0] };
+      return { choice: ' ' };
+    });
+    items.push({
+      cartItemId: `${Date.now()}-${n}-${Math.random().toString(36).slice(2)}`,
+      isPromo: false,
+      product,
+      quantity: line.quantity,
+      choices,
+    });
+  });
+  return { items, missing };
+};
+
 const OnlineOrdersTab = ({
   workBranch,
   mode,
   lightThemeStyle,
   darkThemeStyle,
+  cart,
+  setCart,
+  products,
+  setActiveMenuItem,
 }) => {
   const { showNotification } = useNotification();
   const { user } = useAuth();
@@ -130,6 +189,7 @@ const OnlineOrdersTab = ({
   const [found, setFound] = React.useState(null); // an order found by its code
   const [codeText, setCodeText] = React.useState('');
   const [collectCode, setCollectCode] = React.useState('');
+  const [noCodeOpen, setNoCodeOpen] = React.useState(false); // "No code?" (a manager approves)
   const [busy, setBusy] = React.useState(false);
   const [done, setDone] = React.useState(null); // the last order collected here
   const [now, setNow] = React.useState(() => Date.now());
@@ -180,6 +240,7 @@ const OnlineOrdersTab = ({
     : orders;
   const selected = found || orders.find((o) => o._id === selectedId) || null;
   const isOpen = ['paid', 'ready'].includes(selected?.status);
+  const isKiosk = selected?.channel === 'kiosk';
 
   const replace = (order) => {
     setData((d) => ({
@@ -269,6 +330,100 @@ const OnlineOrdersTab = ({
     setCollectCode('');
     setRefresh((n) => n + 1);
     codeRef.current?.focus();
+  };
+
+  // no code (lost, the receipt didn't print...): a manager or admin approves (NoCodeHandover)
+  const collectWithoutCode = async (body) => {
+    if (shift.enabled && !shift.shift) {
+      showNotification(
+        'warning',
+        'You are not on a shift',
+        'Ask your manager to put you on an open shift to hand over orders.',
+        4000
+      );
+      return;
+    }
+    setBusy(true);
+    const r = await collectWithoutCodeService(
+      selected._id,
+      body,
+      shift.shift?._id
+    );
+    setBusy(false);
+    if (r.error) {
+      showNotification('error', 'Not handed over', r.error, 6000);
+      return;
+    }
+    setNoCodeOpen(false);
+    setDone(r.data.order);
+    setFound(null);
+    setSelectedId(null);
+    setCollectCode('');
+    setRefresh((n) => n + 1);
+  };
+
+  // a kiosk order to pay at the counter: into the cart, then the usual checkout
+  const takeToCart = async () => {
+    if (cart?.items?.length > 0) {
+      showNotification(
+        'warning',
+        'The cart is not empty',
+        'Pend or clear the order in the cart first.',
+        4000
+      );
+      return;
+    }
+    if (shift.canAdd && !shift.canAdd(nowMs())) {
+      showNotification(
+        'warning',
+        shift.shift
+          ? 'Sales are closed on this shift'
+          : 'You are not on a shift',
+        'Ask your manager to put you on an open shift to take payments.',
+        4000
+      );
+      return;
+    }
+    setBusy(true);
+    const r = await takeKioskOrderService(selected._id);
+    setBusy(false);
+    if (r.error) {
+      showNotification('error', 'Not taken', r.error, 5000);
+      setSelectedId(null);
+      setRefresh((n) => n + 1);
+      return;
+    }
+    const order = r.data.order;
+    const { items, missing } = kioskCartItems(order, products);
+    if (missing.length) {
+      showNotification(
+        'error',
+        'Not on this till',
+        `${missing.join(', ')} isn't on this till's product list. Refresh the till, or ring the order up by hand.`,
+        7000
+      );
+      return;
+    }
+    const startedAt = new Date().toISOString();
+    setCart({
+      linkedCustomer: null,
+      items,
+      orderId: newOrderId(),
+      orderStartTime: startedAt,
+      kioskOrder: order._id,
+      kioskOrderNumber: order.orderNumber,
+      // printed on the till receipt too: a second copy of the kiosk's code
+      kioskCode: r.data.collectionCode || null,
+      kioskName: order.contact?.name || '',
+      kioskTotal: money(order, paidOf(order)),
+    });
+    showNotification(
+      'success',
+      'Kiosk order in the cart',
+      `${order.orderNumber}: take the payment. It goes to the kitchen once paid.`,
+      4000
+    );
+    setActiveMenuItem?.('cart');
   };
 
   const noShow = async () => {
@@ -478,7 +633,14 @@ const OnlineOrdersTab = ({
                 >
                   <span className="flex flex-col">
                     <span className="font-semibold flex items-center gap-2">
-                      <FaGlobe className="text-brand-green" />
+                      {o.channel === 'kiosk' ? (
+                        <FaTabletAlt
+                          className="text-sky-600"
+                          title="Placed on the self-service kiosk"
+                        />
+                      ) : (
+                        <FaGlobe className="text-brand-green" />
+                      )}
                       {o.contact?.name || 'Online customer'}
                       <StatusChip order={o} now={now} />
                       {o.note && (
@@ -496,11 +658,13 @@ const OnlineOrdersTab = ({
                       <FaClock />
                       {view === 'to_accept'
                         ? `Answer by ${timeOf(o.till?.by)}`
-                        : view === 'open'
-                          ? `Pick up ${timeOf(o.pickup?.at)}`
-                          : view === 'collected'
-                            ? `Collected ${timeOf(o.collected?.at)}`
-                            : `Pick-up was ${timeOf(o.pickup?.at)}`}
+                        : view === 'counter'
+                          ? `Pay by ${timeOf(o.holdUntil)}, or it is removed`
+                          : view === 'open'
+                            ? `Pick up ${timeOf(o.pickup?.at)}`
+                            : view === 'collected'
+                              ? `Collected ${timeOf(o.collected?.at)}`
+                              : `Pick-up was ${timeOf(o.pickup?.at)}`}
                     </span>
                   </span>
                   <span className="text-sm font-semibold">
@@ -516,11 +680,13 @@ const OnlineOrdersTab = ({
               ? `No online orders match "${search}".`
               : view === 'to_accept'
                 ? 'No "pick up now" orders to answer.'
-                : view === 'open'
-                  ? 'No online orders waiting.'
-                  : view === 'collected'
-                    ? 'No online orders collected on these dates.'
-                    : 'No no-shows on these dates.'}
+                : view === 'counter'
+                  ? 'No kiosk orders waiting to be paid here.'
+                  : view === 'open'
+                    ? 'No online orders waiting.'
+                    : view === 'collected'
+                      ? 'No online orders collected on these dates.'
+                      : 'No no-shows on these dates.'}
           </p>
         )}
       </div>
@@ -532,9 +698,10 @@ const OnlineOrdersTab = ({
               <FaCheckCircle /> {done.orderNumber} collected
             </p>
             <p className="mt-1">
-              The sale is recorded: {money(done, paidOf(done))} paid online, the
-              stock taken off. Hand the order to{' '}
-              {done.contact?.name || 'the customer'}.
+              {done.counterPaid
+                ? 'It was paid at the counter, so its sale is already made. '
+                : `The sale is recorded: ${money(done, paidOf(done))} paid online, the stock taken off. `}
+              Hand the order to {done.contact?.name || 'the customer'}.
             </p>
           </div>
         )}
@@ -545,7 +712,10 @@ const OnlineOrdersTab = ({
                 <p className="font-semibold text-base">
                   {selected.contact?.name || 'Online customer'}
                 </p>
-                <p className="opacity-70">{selected.orderNumber}</p>
+                <p className="opacity-70">
+                  {selected.orderNumber}
+                  {isKiosk ? ' · self-service kiosk' : ''}
+                </p>
               </div>
               <StatusChip order={selected} now={now} />
             </div>
@@ -621,13 +791,20 @@ const OnlineOrdersTab = ({
               <span>
                 {selected.status === 'awaiting_till'
                   ? 'To pay online once accepted'
-                  : 'Paid online'}
+                  : selected.status === 'awaiting_counter'
+                    ? 'To pay here'
+                    : selected.counterPaid
+                      ? 'Paid at the counter'
+                      : isKiosk
+                        ? 'Paid on the kiosk'
+                        : 'Paid online'}
               </span>
               <span>{money(selected, paidOf(selected))}</span>
             </p>
             {selected.readyAt && isOpen && (
               <p className="text-xs opacity-70">
                 Marked ready {timeOf(selected.readyAt)}
+                {selected.readyOnKitchen ? ' on the kitchen screen' : ''}
               </p>
             )}
             {selected.collected && (
@@ -636,6 +813,17 @@ const OnlineOrdersTab = ({
                 {selected.collected.by
                   ? ` · tilled by ${selected.collected.by}`
                   : ''}
+              </p>
+            )}
+            {selected.collected?.noCode && (
+              <p className="text-xs rounded-md bg-amber-50 text-amber-900 px-2 py-1">
+                Handed over without a code (
+                {selected.collected.noCode.reasonLabel}
+                {selected.collected.noCode.note
+                  ? `: ${selected.collected.noCode.note}`
+                  : ''}
+                ), approved by{' '}
+                {selected.collected.noCode.approvedBy || 'a manager'}.
               </p>
             )}
             {selected.noShow && (
@@ -706,11 +894,31 @@ const OnlineOrdersTab = ({
               </div>
             )}
 
+            {selected.status === 'awaiting_counter' && (
+              <div className="flex flex-col gap-2 mt-1">
+                <p className="text-sky-900">
+                  The customer chose to pay here. Take payment puts it in the
+                  cart; take the money as usual. It goes to the kitchen once
+                  paid. Not paid by {timeOf(selected.holdUntil)}: removed.
+                </p>
+                <button
+                  type="button"
+                  onClick={takeToCart}
+                  disabled={busy}
+                  className="px-3 py-2 rounded-md bg-brand-green text-white flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <FaCashRegister /> {busy ? 'Working…' : 'Take payment'}
+                </button>
+              </div>
+            )}
+
             {isOpen && (
               <>
                 <form onSubmit={collect} className="flex flex-col gap-2 mt-1">
                   <label className="text-xs opacity-70" htmlFor="collect-code">
-                    Customer&apos;s collection code (in their app)
+                    {isKiosk
+                      ? `Call out ${selected.orderNumber} (${selected.contact?.name || 'kiosk'}). Collection code (on their kiosk receipt)`
+                      : "Customer's collection code (in their app)"}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -742,7 +950,17 @@ const OnlineOrdersTab = ({
                       Mark ready
                     </button>
                   )}
-                  {manages && pickupPassed && (
+                  {selected.status === 'ready' && (
+                    <button
+                      type="button"
+                      onClick={() => setNoCodeOpen(true)}
+                      disabled={busy}
+                      className="px-3 py-1.5 rounded-md border border-amber-500 text-amber-700 disabled:opacity-50"
+                    >
+                      No code?
+                    </button>
+                  )}
+                  {manages && pickupPassed && !selected.counterPaid && (
                     <button
                       type="button"
                       onClick={noShow}
@@ -753,6 +971,15 @@ const OnlineOrdersTab = ({
                     </button>
                   )}
                 </div>
+                {noCodeOpen && (
+                  <NoCodeHandover
+                    order={selected}
+                    manages={manages}
+                    busy={busy}
+                    onCancel={() => setNoCodeOpen(false)}
+                    onSubmit={collectWithoutCode}
+                  />
+                )}
                 {data.noShowMinutes && (
                   <p className="text-xs opacity-70">
                     Not collected {data.noShowMinutes} minutes after its pick-up

@@ -22,6 +22,11 @@ const publicPaths = [
   '/pages/splash/',
   '/pages/account/admin/subscription',
   '/pages/account/admin/my-profile',
+  // Help: complaints to SmartCo (the Chatbox) at any time
+  '/pages/account/admin/help',
+  '/pages/account/manager/help',
+  // the kitchen screen: a device signed in with a screen code, no one's account
+  '/screen',
 ];
 
 // Roles that are exempt from setup restrictions

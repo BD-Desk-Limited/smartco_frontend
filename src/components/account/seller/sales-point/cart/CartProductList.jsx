@@ -25,6 +25,16 @@ const CartProductList = ({
   const { showNotification } = useNotification();
 
   const handleQuantityIncrease = (item) => {
+    // a kiosk order: what the customer chose (the kitchen makes that); to change it, they order again
+    if (cart?.kioskOrder) {
+      showNotification(
+        'warning',
+        'Kiosk order in the cart',
+        'A kiosk order can’t be changed here. Take the payment, or put it back and let the customer order again.',
+        6000
+      );
+      return;
+    }
     if (cart?.restoredFromScheduledOrder) {
       showNotification(
         'warning',
@@ -46,6 +56,16 @@ const CartProductList = ({
   };
 
   const handleQuantityDecrease = (item) => {
+    // a kiosk order: what the customer chose (the kitchen makes that); to change it, they order again
+    if (cart?.kioskOrder) {
+      showNotification(
+        'warning',
+        'Kiosk order in the cart',
+        'A kiosk order can’t be changed here. Take the payment, or put it back and let the customer order again.',
+        6000
+      );
+      return;
+    }
     if (cart?.restoredFromScheduledOrder) {
       showNotification(
         'warning',
@@ -68,6 +88,16 @@ const CartProductList = ({
   };
 
   const handleRemoveFromCart = (item) => {
+    // a kiosk order: what the customer chose (the kitchen makes that); to change it, they order again
+    if (cart?.kioskOrder) {
+      showNotification(
+        'warning',
+        'Kiosk order in the cart',
+        'A kiosk order can’t be changed here. Take the payment, or put it back and let the customer order again.',
+        6000
+      );
+      return;
+    }
     // if item has been paid for, prevent removal and show alert
     if (cart?.restoredFromScheduledOrder) {
       showNotification(

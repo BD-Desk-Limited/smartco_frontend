@@ -14,6 +14,7 @@ import {
   FaUserClock,
   FaReceipt,
   FaStore,
+  FaTv,
 } from 'react-icons/fa';
 
 export const MANAGER_BASE_PATH = '/pages/account/manager';
@@ -159,6 +160,17 @@ export const MANAGER_MENU = [
     feature: 'online_store',
     description:
       'Your branches’ store in the customer app: what is listed, and the link to share with customers.',
+  },
+  {
+    name: 'screens',
+    Icon: FaTv,
+    ActiveIcon: FaTv,
+    link: '/screens',
+    label: 'Screens',
+    feature: 'self_service',
+    mobileTab: false, // under More on phones
+    description:
+      'Sign in the kitchen screen, self-service kiosk and waiting screen at your branch with a code.',
   },
   {
     name: 'my-materials',

@@ -184,19 +184,25 @@ const Cart = ({
     const scheduled = Boolean(cart?.restoredFromScheduledOrder);
     const lines = cart?.items?.length || 0;
     const yes = await confirm(
-      scheduled
+      cart?.kioskOrder
         ? {
-            title: 'Put this order back?',
-            message:
-              'It comes off the cart and stays a scheduled order. You can bring it back from Scheduled orders.',
+            title: 'Put this kiosk order back?',
+            message: `It comes off the cart and waits under Scheduled orders › Online › At the counter, until it is paid or its time runs out.`,
             confirmText: 'Put it back',
           }
-        : {
-            title: 'Clear the cart?',
-            message: `All ${lines} product line(s) will be taken off this order.`,
-            confirmText: 'Clear cart',
-            danger: true,
-          }
+        : scheduled
+          ? {
+              title: 'Put this order back?',
+              message:
+                'It comes off the cart and stays a scheduled order. You can bring it back from Scheduled orders.',
+              confirmText: 'Put it back',
+            }
+          : {
+              title: 'Clear the cart?',
+              message: `All ${lines} product line(s) will be taken off this order.`,
+              confirmText: 'Clear cart',
+              danger: true,
+            }
     );
     if (!yes) return;
     logTillEvent(scheduled ? 'scheduledPutBack' : 'cartCleared', { cart });
@@ -287,6 +293,15 @@ const Cart = ({
         ) : (
           <div className="w-full h-full flex flex-row items-center justify-center">
             <div className="w-4/5 h-full rounded-lg mx-3 flex flex-col relative">
+              {cart?.kioskOrder && (
+                <p className="mt-2 rounded-md border border-sky-300 bg-sky-50 text-sky-900 px-2 py-1 text-sm">
+                  Kiosk order <b>{cart.kioskOrderNumber}</b>
+                  {cart.kioskName ? ` for ${cart.kioskName}` : ''}. Take the
+                  payment as usual; it goes to the kitchen once paid.
+                  {cart.kioskTotal != null &&
+                    ` The kiosk showed ${cart.kioskTotal}.`}
+                </p>
+              )}
               <div className="w-full justify-between flex flex-row items-center gap-2">
                 {/* Customer look-up/linking section */}
                 {linkedCustomerData &&
@@ -322,7 +337,7 @@ const Cart = ({
                     onClick={handleClearCart}
                   >
                     <FaTrashAlt className="inline-block mr-1" />
-                    {cart?.restoredFromScheduledOrder
+                    {cart?.restoredFromScheduledOrder || cart?.kioskOrder
                       ? 'Put back'
                       : 'Clear cart'}
                   </button>

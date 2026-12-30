@@ -255,6 +255,23 @@ const SuccessfullPaymentCard = ({
             value: money(unpaidBalance),
           }
         : false,
+      // made-to-order items sent to the kitchen screen: the number called out
+      paidOrderDetails?.kitchenTicket?.number
+        ? {
+            label: 'Your order number:',
+            value: paidOrderDetails.kitchenTicket.number,
+          }
+        : false,
+      // a kiosk order paid here: its number and collection code (a second copy of the kiosk's)
+      paidOrderDetails?.kioskOrderNumber
+        ? { label: 'Kiosk order:', value: paidOrderDetails.kioskOrderNumber }
+        : false,
+      paidOrderDetails?.kioskCode
+        ? {
+            label: 'Collection code:',
+            value: paidOrderDetails.kioskCode,
+          }
+        : false,
     ].filter(Boolean),
     footer: receiptNote(user, isScheduled),
   });

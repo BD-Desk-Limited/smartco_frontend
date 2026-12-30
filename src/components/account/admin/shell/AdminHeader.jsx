@@ -8,6 +8,8 @@ import Image from 'next/image';
 import AppSearch from './AppSearch';
 import { PageDescriptionButton } from '@/components/account/common/PageDescriptionSlot';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import Link from 'next/link';
+import { LuHeadphones } from 'react-icons/lu';
 
 // Top bar on every admin page. Fixed height (h-14) so sticky sub headers can sit
 // right under it (top-14). On phones the Back label and the greeting are hidden,
@@ -35,6 +37,14 @@ const Header = () => {
       <div className="flex flex-row gap-3 md:gap-5 items-center min-w-0">
         <AppSearch />
         <PageDescriptionButton />
+        <Link
+          href="/pages/account/admin/help"
+          aria-label="Help: complaints to SmartCo"
+          title="Help: complaints to SmartCo"
+          className="text-lg hover:text-green-shadow1"
+        >
+          <LuHeadphones />
+        </Link>
         <NotificationBell className="hover:text-green-shadow1" />
 
         {/* user profile */}

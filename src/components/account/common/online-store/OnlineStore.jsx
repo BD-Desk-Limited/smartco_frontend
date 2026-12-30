@@ -396,6 +396,8 @@ const Overview = ({ side, onOpen, askedTab }) => {
         {current === 'payouts' && (
           <CompanyPayout
             payout={data.companyPayout}
+            refunds={data.refunds}
+            feePercent={data.smartcoFeePercent}
             confirm={confirm}
             onSaved={(next, text) => {
               setData(next);

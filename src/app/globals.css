@@ -76,6 +76,28 @@
   display: none; /* Safari and Chrome */
 }
 
+/* the side menus' list (a dark background): a light bar, shown whenever the list is longer than
+   the menu, so it is clear there is more to scroll to */
+.menu-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.55) rgba(255, 255, 255, 0.12);
+  scrollbar-gutter: stable;
+}
+
+.menu-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menu-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+.menu-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.55);
+  border-radius: 9999px;
+}
+
 /* thin scrollbar (kept for existing markup; every scrollbar is thin now) */
 .scrollbar-thin {
   scrollbar-width: thin;

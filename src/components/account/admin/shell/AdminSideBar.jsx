@@ -63,14 +63,14 @@ const AdminSideBar = ({ selectedMenu, openSideBar }) => {
         onMouseLeave={handleMouseLeave}
         onTransitionEnd={handleTransitionEnd}
         // whitespace-nowrap keeps labels on one line while the panel is still narrow.
-        className={`bg-brand-blue h-full flex flex-col justify-center items-center absolute inset-y-0 left-0 z-[70] overflow-hidden whitespace-nowrap transition-[width,box-shadow] duration-[500ms] ease-in-out ${isOpen ? 'w-48 shadow-xl' : 'w-16'}`}
+        className={`bg-brand-blue h-full flex flex-col justify-start items-center absolute inset-y-0 left-0 z-[70] overflow-hidden whitespace-nowrap transition-[width,box-shadow] duration-[500ms] ease-in-out ${isOpen ? 'w-48 shadow-xl' : 'w-16'}`}
       >
         {/* Click toggles too, for touch screens where there is no hover */}
         <button
           type="button"
           onClick={() => (isOpen ? closePanel() : openPanel())}
           aria-label={isOpen ? 'Collapse menu' : 'Expand menu'}
-          className="flex justify-between items-center px-4 pt-5 pb-16 gap-2 cursor-pointer"
+          className="shrink-0 flex justify-between items-center px-4 pt-5 pb-10 gap-2 cursor-pointer"
         >
           <span className="flex flex-row justify-center items-center">
             <Image
@@ -96,8 +96,8 @@ const AdminSideBar = ({ selectedMenu, openSideBar }) => {
           )}
         </button>
 
-        <div className="h-full flex flex-col justify-between w-full text-text-white">
-          <div className="flex flex-col gap-1">
+        <div className="flex-1 min-h-0 flex flex-col justify-between w-full text-text-white">
+          <div className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto overflow-x-hidden menu-scrollbar">
             {visibleMenus.map((menu) => {
               const active = activeMenu === menu.name;
               const Icon = active ? menu.ActiveIcon : menu.Icon;
@@ -131,7 +131,7 @@ const AdminSideBar = ({ selectedMenu, openSideBar }) => {
           </div>
 
           {/* footer section */}
-          <div className="flex flex-col gap-5 py-5 mx-5 border-t border-text-white justify-between">
+          <div className="shrink-0 flex flex-col gap-5 py-5 mx-5 border-t border-text-white justify-between">
             <div className="flex flex-col gap-2">
               <button
                 type="button"

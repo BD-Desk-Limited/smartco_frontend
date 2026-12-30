@@ -21,6 +21,8 @@ const EXCLUDED = [
   ({ pathname, setupComplete }) =>
     pathname.replace(/\/+$/, '') === MANAGER_BASE_PATH &&
     setupComplete !== true,
+  // Help (the Chatbox to SmartCo): full screen, with its own "Go to Dashboard"
+  ({ pathname }) => pathname.startsWith(`${MANAGER_BASE_PATH}/help`),
 ];
 
 // Frame for every page under /pages/account/manager (managers only),

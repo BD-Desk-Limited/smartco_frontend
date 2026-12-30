@@ -9,6 +9,7 @@ import {
   FaTrashAlt,
 } from 'react-icons/fa';
 import Spinner from '@/components/account/common/Spinner';
+import { usePlan } from '@/utilities/planFeatures';
 import { useConfirm } from '@/components/account/common/ConfirmModal';
 import {
   createStoreGroupService,
@@ -18,6 +19,7 @@ import {
   setBranchProductsService,
   setBranchLinkService,
   setBranchStoreEnabledService,
+  setBranchKioskService,
   setGroupHiddenService,
   updateStoreGroupService,
 } from '@/services/onlineStoreServices';
@@ -36,7 +38,9 @@ import {
 } from './storeLink';
 
 /*
-  One branch's online store: its store switch, the products sold at the branch (listed online or
+  One branch's online store: its store switch (and, on Premium, its own switch for ordering on the
+  branch's self-service kiosks, which work with the online store off), the products sold at the
+  branch (listed online or
   not, and how long each takes to prepare), arranged in the store groups the whole company shares.
     everyone (admins, the branch's managers): list / unlist, one product, a selection or a whole
       group at once; this branch's own preparation time for made-to-order products; hide a group
@@ -175,6 +179,7 @@ const BranchStore = ({ branchId, onBack }) => {
   const [openNow, setOpenNow] = useState(() => new Map()); // group sections folded this visit
   const [tab, pickTab] = useStoredTab('onlineStore.branchTab', 'products');
   const [confirm, confirmModal] = useConfirm();
+  const plan = usePlan(); // the kiosk switch: Premium only
 
   const reload = useCallback(async () => {
     const response = await fetchBranchStoreService(branchId);
@@ -330,6 +335,18 @@ const BranchStore = ({ branchId, onBack }) => {
     }
     run(() => setBranchStoreEnabledService(branchId, enabled));
   };
+  const switchKiosk = async (enabled) => {
+    if (!enabled) {
+      const yes = await confirm({
+        title: 'Turn kiosk ordering off',
+        message: `Stop taking orders on the self-service kiosks at ${branch.name}? The kiosks ask customers to order at the counter until it is turned on again.`,
+        confirmText: 'Turn off',
+        danger: true,
+      });
+      if (!yes) return;
+    }
+    run(() => setBranchKioskService(branchId, enabled));
+  };
 
   const moveGroup = (index, by) => {
     const ids = data.groups.map((g) => g._id);
@@ -391,15 +408,31 @@ const BranchStore = ({ branchId, onBack }) => {
               : ''}
           </p>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          Store {branch.enabled ? 'on' : 'off'}
-          <Switch
-            on={branch.enabled}
-            disabled={busy}
-            onChange={switchStore}
-            label="Online store at this branch"
-          />
-        </label>
+        <div className="flex flex-col items-end gap-2">
+          <label className="flex items-center gap-2 text-sm">
+            Store {branch.enabled ? 'on' : 'off'}
+            <Switch
+              on={branch.enabled}
+              disabled={busy}
+              onChange={switchStore}
+              label="Online store at this branch"
+            />
+          </label>
+          {plan.has('self_service') && (
+            <label
+              className="flex items-center gap-2 text-sm"
+              title="Ordering on this branch's self-service kiosks. Works with the online store off."
+            >
+              Kiosk ordering {branch.kioskOn ? 'on' : 'off'}
+              <Switch
+                on={branch.kioskOn}
+                disabled={busy}
+                onChange={switchKiosk}
+                label="Self-service kiosk ordering at this branch"
+              />
+            </label>
+          )}
+        </div>
       </section>
 
       {message && (
@@ -994,6 +1027,7 @@ const BranchStore = ({ branchId, onBack }) => {
             branch={branch}
             canManage={data.canManagePayouts}
             companyHasPayout={data.companyHasPayout}
+            feePercent={data.smartcoFeePercent}
             confirm={confirm}
             onSaved={(next, text) => {
               setData(next);

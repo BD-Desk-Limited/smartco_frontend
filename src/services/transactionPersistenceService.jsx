@@ -175,6 +175,7 @@ const persistToAPIWithRetry = async (transactions) => {
   let lastSuccessMessage = 'Transactions recorded successfully';
   let singleTransaction = transactions?.length === 1;
   let customerRegToken = null;
+  let kitchenTicket = null; // { number }: sent to the kitchen screen
 
   // Log initial attempt for each transaction
   for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
@@ -206,6 +207,7 @@ const persistToAPIWithRetry = async (transactions) => {
             response?.message || 'Transactions recorded successfully';
           if (singleTransaction) {
             customerRegToken = response?.data?.customerRegToken || null; // API returns a customer registration token to be used for post-transaction customer self-registration
+            kitchenTicket = response?.data?.kitchenTicket || null;
           }
 
           //delete local IDB record after successful API persistence
@@ -225,6 +227,7 @@ const persistToAPIWithRetry = async (transactions) => {
         layer: 'API',
         message: lastSuccessMessage,
         customerRegToken: customerRegToken,
+        kitchenTicket,
       };
     } catch (err) {
       const isLastAttempt = attempt === MAX_RETRY_ATTEMPTS - 1;
@@ -643,6 +646,7 @@ const persistTransactionMultiLayer = async (transaction) => {
     persistedTo: [],
     userMessage: '',
     customerRegToken: null,
+    kitchenTicket: null,
   };
 
   try {
@@ -673,6 +677,7 @@ const persistTransactionMultiLayer = async (transaction) => {
         results.success = true;
         results.userMessage = 'Transaction saved to backend';
         results.customerRegToken = apiResult?.customerRegToken || null;
+        results.kitchenTicket = apiResult?.kitchenTicket || null;
         return results;
       }
     }

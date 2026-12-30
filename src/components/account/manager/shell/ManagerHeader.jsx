@@ -6,6 +6,8 @@ import { useAuth } from '@/contexts/authContext';
 import { firstName, initials } from '@/utilities/stringUtils';
 import { PageDescriptionButton } from '@/components/account/common/PageDescriptionSlot';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import Link from 'next/link';
+import { LuHeadphones } from 'react-icons/lu';
 
 // Top bar on every manager page, laid out like the admin header (h-14). On phones the Back label and
 // the greeting are hidden, and Log out is here because there is no sidebar.
@@ -27,6 +29,14 @@ const ManagerHeader = () => {
 
       <div className="flex flex-row gap-3 md:gap-5 items-center min-w-0">
         <PageDescriptionButton />
+        <Link
+          href="/pages/account/manager/help"
+          aria-label="Help: complaints to SmartCo"
+          title="Help: complaints to SmartCo"
+          className="text-lg hover:text-green-shadow1"
+        >
+          <LuHeadphones />
+        </Link>
         <NotificationBell className="hover:text-green-shadow1" />
         <span className="flex flex-row gap-2 items-center p-1 shrink-0">
           {user?.profilePictureUrl ? (

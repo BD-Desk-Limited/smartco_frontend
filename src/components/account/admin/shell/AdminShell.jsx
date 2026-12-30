@@ -24,6 +24,8 @@ const EXCLUDED = [
   // URL shows these until setup is finished, and they are full-screen flows.
   ({ pathname, setupComplete }) =>
     pathname.replace(/\/+$/, '') === ADMIN_BASE_PATH && setupComplete !== true,
+  // Help (the Chatbox to SmartCo): full screen, with its own "Go to Dashboard"
+  ({ pathname }) => pathname.startsWith(`${ADMIN_BASE_PATH}/help`),
 ];
 
 // Frame for every page under /pages/account/admin:

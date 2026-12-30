@@ -85,6 +85,16 @@ const SalesPointProducts = ({
   ]);
 
   const handleProductClick = (product) => {
+    // a kiosk order: what the customer chose (the kitchen makes that); to change it, they order again
+    if (cart?.kioskOrder) {
+      showNotification(
+        'warning',
+        'Kiosk order in the cart',
+        'A kiosk order can’t be changed here. Take the payment, or put it back and let the customer order again.',
+        6000
+      );
+      return;
+    }
     if (cart?.restoredFromScheduledOrder) {
       showNotification(
         'warning',

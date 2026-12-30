@@ -1,6 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import Link from 'next/link';
+
+// the welcome page's chat button: the Chatbox (complaints to SmartCo, no sign-in on a trusted device)
 
 const ChatIcon = () => {
   return (
@@ -16,13 +19,18 @@ const ChatIcon = () => {
         ease: 'easeInOut',
       }}
     >
-      <Image
-        src="/assets/chatbox.png"
-        alt=""
-        width={80}
-        height={70}
-        style={{ height: 'auto' }}
-      />
+      <Link
+        href="/pages/splash/open-pages/support"
+        aria-label="Chat with SmartCo support"
+      >
+        <Image
+          src="/assets/chatbox.png"
+          alt=""
+          width={80}
+          height={70}
+          style={{ height: 'auto' }}
+        />
+      </Link>
     </motion.div>
   );
 };

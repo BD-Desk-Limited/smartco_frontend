@@ -14,6 +14,7 @@ import {
   FaUserClock,
   FaReceipt,
   FaStore,
+  FaTv,
 } from 'react-icons/fa';
 
 export const ADMIN_BASE_PATH = '/pages/account/admin';
@@ -135,6 +136,16 @@ export const ADMIN_MENU = [
     requiredAccess: 'Online_Store_Management',
   },
   {
+    // a branch's kitchen screen, self-service kiosk and waiting screen: codes to sign them in (Premium)
+    name: 'screens',
+    Icon: FaTv,
+    ActiveIcon: FaTv,
+    link: '/screens',
+    label: 'Screens',
+    feature: 'self_service',
+    requiredAccess: 'Branch_Management',
+  },
+  {
     name: 'tax-management',
     Icon: FaPercent,
     ActiveIcon: FaPercent,
@@ -172,6 +183,8 @@ export const menuNameForPath = (pathname = '') => {
 // Pages a subscription manager may open while no plan is in force (user.plan.access)
 export const pageOpenWithoutPlan = (pathname = '', access) => {
   const rest = pathname.replace(ADMIN_BASE_PATH, '').replace(/\/+$/, '');
+  // Help (complaints to SmartCo) is always open: billing problems come here too
+  if (rest === '/help' || rest.startsWith('/help/')) return true;
   if (!access?.manage) return false;
   if (rest === '/subscription' || rest.startsWith('/subscription/'))
     return true;

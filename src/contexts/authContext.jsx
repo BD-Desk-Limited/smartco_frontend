@@ -12,6 +12,14 @@ import {
 // Create a context for authentication
 const AuthContext = createContext(null);
 
+// pages open without signing in: sign-in, the splash pages, and the kitchen screen (/screen: a
+// device signed in with a screen code, not a person: components/screen/KitchenScreen.jsx)
+const isOpenPath = (pathname) =>
+  pathname.startsWith('/pages/auth') ||
+  pathname.startsWith('/pages/splash') ||
+  pathname === '/screen' ||
+  pathname.startsWith('/screen/');
+
 export const AuthProvider = ({ children }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -108,11 +116,7 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
       setIsLoading(false);
 
-      if (
-        pathname &&
-        !pathname.startsWith('/pages/auth') &&
-        !pathname.startsWith('/pages/splash')
-      ) {
+      if (pathname && !isOpenPath(pathname)) {
         router.push('/pages/splash/splash3');
       }
     };
@@ -153,12 +157,7 @@ export const AuthProvider = ({ children }) => {
     router.push('/pages/auth/login/sales-point');
   };
 
-  if (
-    !isAuthenticated &&
-    pathname &&
-    !pathname.startsWith('/pages/auth') &&
-    !pathname.startsWith('/pages/splash')
-  ) {
+  if (!isAuthenticated && pathname && !isOpenPath(pathname)) {
     return <div>Loading...</div>;
   }
 
