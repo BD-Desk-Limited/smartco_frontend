@@ -381,6 +381,10 @@ const permissions = async (method, path, body, fallback) => {
   }
 };
 
+// every permission, from the server (the only list): -> { data: { permissions: [{ name, label, about, roles }] } }
+export const fetchPermissionListService = () =>
+  permissions('GET', '/permissions/list', null, 'Could not load permissions.');
+
 // -> { data: { permissions, users: [{ ..., cells: { [name]: { granted, canGrant, grantedBy, grantedOn } } }], viewer } }
 export const fetchPermissionsService = () =>
   permissions('GET', '/permissions', null, 'Could not load permissions.');

@@ -1,13 +1,34 @@
 import React from 'react';
 import { useAuth } from '@/contexts/authContext';
-import { allAccess } from '@/utilities/accessLevels';
+import { fetchPermissionListService } from '@/services/usersServices';
 import ErrorInterface from '@/components/account/common/errorInterface';
 import ResponsiveTable from '@/components/account/admin/ui/ResponsiveTable';
 
 const UserPermissionsManagement = ({ updatedUserData, setUpdatedUserData }) => {
   const [accessLevels, setAccessLevels] = React.useState([]);
   const [error, setError] = React.useState(null);
+  // every permission, from the server (utilities/permissions.js is the only list)
+  const [permissionList, setPermissionList] = React.useState([]);
   const { user } = useAuth();
+
+  React.useEffect(() => {
+    let alive = true;
+    fetchPermissionListService().then(
+      (r) => alive && r.data && setPermissionList(r.data.permissions || [])
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // the permissions this user's role can hold
+  const role = updatedUserData?.role;
+  const allAccess = permissionList
+    .filter((p) => !role || !p.roles || p.roles.includes(role))
+    .map((p) => ({ accessName: p.name }));
+  const labelOf = (name) =>
+    permissionList.find((p) => p.name === name)?.label ||
+    String(name || '').replace(/_/g, ' ');
 
   React.useEffect(() => {
     setAccessLevels(updatedUserData?.accessLevel || []);
@@ -101,7 +122,7 @@ const UserPermissionsManagement = ({ updatedUserData, setUpdatedUserData }) => {
 
     if (!authUserAccessAllowedGrantOthers(accessName)) {
       setError(
-        `You do not have permission to change the access for ${accessName.split('_')[0] + ' ' + accessName.split('_')[1]}.`
+        `You do not have permission to change the access for ${labelOf(accessName)}.`
       );
       return;
     }
@@ -161,7 +182,7 @@ const UserPermissionsManagement = ({ updatedUserData, setUpdatedUserData }) => {
     // Check if the authenticated user has permission to change the allowed to grant others for this access level
     if (!authUserAccessAllowedGrantOthers(accessName)) {
       setError(
-        `You do not have permission to change the allowed to grant others for ${accessName.split('_')[0] + ' ' + accessName.split('_')[1]}.`
+        `You do not have permission to change the allowed to grant others for ${labelOf(accessName)}.`
       );
       return;
     }
@@ -172,9 +193,7 @@ const UserPermissionsManagement = ({ updatedUserData, setUpdatedUserData }) => {
     )?.accessGranted;
     if (!accessGranted) {
       setError(
-        `Please grant user ${
-          accessName.split('_')[0] + ' ' + accessName.split('_')[1]
-        } ${
+        `Please grant user ${labelOf(accessName)} ${
           accessName !== 'All_Access' ? 'access' : ''
         } before trying to allow them grant others.`
       );
@@ -254,8 +273,7 @@ const UserPermissionsManagement = ({ updatedUserData, setUpdatedUserData }) => {
                 header: 'Access Name',
                 align: 'left',
                 mobile: 'title',
-                cell: (a) =>
-                  a.accessName.split('_')[0] + ' ' + a.accessName.split('_')[1],
+                cell: (a) => labelOf(a.accessName),
               },
               {
                 key: 'granted',
@@ -329,10 +347,7 @@ const UserPermissionsManagement = ({ updatedUserData, setUpdatedUserData }) => {
                       header: 'Access Name',
                       align: 'left',
                       mobile: 'title',
-                      cell: (a) =>
-                        a.accessName.split('_')[0] +
-                        ' ' +
-                        a.accessName.split('_')[1],
+                      cell: (a) => labelOf(a.accessName),
                     },
                     {
                       key: 'grant',
